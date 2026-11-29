@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.1")]
+    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.2")]
     [BepInDependency("com.SPT.core", "4.1.6")]
     public sealed class NativeStorageProbe : BaseUnityPlugin, ISurvivalStoragePlacement, ISurvivalWorkbench
     {

@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "656f0f98d80a697f855d34b1",
+  "arc": "Keep Moving",
+  "progression": "transport-corridor line; never uses BTR stash delivery (blocked in Survival); actual BTR rides are not required by any objective; route verification pending",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "fuel-for-the-road",
+        "route-woods"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "route-customs",
+        "ambush-alley",
+        "batteries-for-the-radio"
+      ],
+      "after": [
+        "fuel-for-the-road",
+        "route-woods"
+      ]
+    },
+    {
+      "quests": [
+        "route-streets",
+        "street-ambush",
+        "route-shoreline",
+        "a-roadside-cache"
+      ],
+      "after": [
+        "route-customs",
+        "ambush-alley",
+        "batteries-for-the-radio"
+      ]
+    },
+    {
+      "quests": [
+        "fuel-conditioner",
+        "route-ground-zero"
+      ],
+      "after": [
+        "route-streets",
+        "street-ambush",
+        "route-shoreline",
+        "a-roadside-cache"
+      ]
+    },
+    {
+      "quests": [
+        "keep-moving"
+      ],
+      "after": [
+        "fuel-conditioner",
+        "route-ground-zero"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.02,
+    "cashBaseRubles": 30000,
+    "cashStepRubles": 6000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 600,
+    "experienceStep": 120
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "street-ambush",
+      "template": "590c661e86f7741e566b646a",
+      "name": "Car first aid kit",
+      "quantity": 2
+    }
+  ],
+  "quests": [
+    {
+      "id": "fuel-for-the-road",
+      "title": "Fuel for the Road",
+      "brief": "A BTR moves on fuel and favours. Bring a spark plug and a corrugated hose and we'll talk.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3c0a86f774385a33c450",
+          "count": 1,
+          "foundInRaid": false
+        },
+        {
+          "type": "handover",
+          "template": "59e35cbb86f7741778269d83",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "The engine coughs less. Good."
+    },
+    {
+      "id": "route-woods",
+      "title": "Route: Woods",
+      "brief": "Scavs have started stepping into the road at the sawmill to wave me down. Thin them out on Woods, three will do, so I can keep rolling.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 3
+        }
+      ],
+      "finish": "Road's quiet. Good."
+    },
+    {
+      "id": "route-customs",
+      "title": "Route: Customs",
+      "brief": "Ride or walk to Customs and report back.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "Road's open. I'll tell the others."
+    },
+    {
+      "id": "ambush-alley",
+      "title": "Ambush Alley",
+      "brief": "Three scavs keep ambushing traffic at Customs.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "bigmap",
+          "count": 3
+        }
+      ],
+      "finish": "Fewer bullet holes in my armour now."
+    },
+    {
+      "id": "route-streets",
+      "title": "Route: Streets",
+      "brief": "The city streets: is there still a way through?",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "Rubble everywhere, but there's a way."
+    },
+    {
+      "id": "street-ambush",
+      "title": "Street Ambush",
+      "brief": "Four scavs on Streets. They shoot at anything with wheels.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "TarkovStreets",
+          "count": 4
+        }
+      ],
+      "finish": "Wheels keep turning."
+    },
+    {
+      "id": "batteries-for-the-radio",
+      "title": "Batteries for the Radio",
+      "brief": "Two D-size batteries. I talk to my customers by radio.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5672cb304bdc2dc2088b456a",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Clear signal."
+    },
+    {
+      "id": "route-shoreline",
+      "title": "Route: Shoreline",
+      "brief": "Go to Shoreline. I want to run a coastal line.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Coastal line. Nice view, at least."
+    },
+    {
+      "id": "a-roadside-cache",
+      "title": "Roadside Repairs",
+      "brief": "This engine eats spark plugs. Bring me two and I'll remember who kept me running.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3c0a86f774385a33c450",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "She'll idle smoother now."
+    },
+    {
+      "id": "fuel-conditioner",
+      "title": "Fuel Conditioner",
+      "brief": "A bottle of fuel conditioner. Old diesel, old engine.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b36a186f7742523398433",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "She purrs."
+    },
+    {
+      "id": "route-ground-zero",
+      "title": "Route: Ground Zero",
+      "brief": "The city centre. Use the high approach to Ground Zero.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Sandbox_high",
+          "count": 1
+        }
+      ],
+      "finish": "The centre. Not many drive there anymore."
+    },
+    {
+      "id": "keep-moving",
+      "title": "Keep Moving",
+      "brief": "Last job. Two corrugated hoses for the cooling line, and show your face on Lighthouse so I know the western route is passable.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e35cbb86f7741778269d83",
+          "count": 2,
+          "foundInRaid": false
+        },
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "You keep moving, I keep moving. That's the deal."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "Schema": 1,
+  "TraderId": "54cb57776803fa99248b456e",
+  "CurrencyTemplate": "5449016a4bdc2d6f028b456f",
+  "RestockSeconds": 3600,
+  "Offers": [
+    {
+      "Id": "aseptic-bandage",
+      "Template": "544fb25a4bdc2dfb738b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "army-bandage",
+      "Template": "5751a25924597722c463c472",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "esmarch-tourniquet",
+      "Template": "5e831507ea0a7c419c2f9bd9",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "immobilizing-splint",
+      "Template": "544fb3364bdc2d34748b456a",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "ai-2-medkit",
+      "Template": "5755356824597772cb798962",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "car-first-aid-kit",
+      "Template": "590c661e86f7741e566b646a",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "ifak-individual-first-aid-kit",
+      "Template": "590c678286f77426c9660122",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "analgin-painkillers",
+      "Template": "544fb37f4bdc2dee738b4567",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "morphine-injector",
+      "Template": "544fb3f34bdc2d03748b456a",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "bottle-of-water-0-6l",
+      "Template": "5448fee04bdc2dbc018b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "pack-of-oat-flakes",
+      "Template": "57347d90245977448f7b7f65",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 1.5
+    },
+    {
+      "Id": "can-of-green-peas",
+      "Template": "57347d692459774491567cf1",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 1.5
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Custom trader models (Claude, 2026-11-23) are built with MPFB / MakeHuman (makehumancommunity.org).
+MakeHuman base mesh, skins, eyes, eyebrows, shoes, overalls and CC0 asset packs: CC0.
+
+CC-BY 4.0 clothing used by the shipped traders (author: items):
+- Elvaerwyn: hooded sweat jacket, male flat cap, male trouser, untucked shirt, bootcut jeans, trilby hat,
+  slouchy beanie, braid bun hair
+- Mindfront: long open cardigan, female trousers, knitted sweater, lusekofta, sherpa hat, knitted hat, patrol cap
+- DredNicolson: short-tail camo tee
+- punkduck: male classic jeans
+CC0 items used: Cortu cargo pants; MargaretToigo fisherman sweater, wool pants, basic tucked t-shirt, short gloves,
+round glasses; culturalibre hero hood; MrGreaterThan M1 helmet; namuhekam polo shirt; kwnet_at optical glasses;
+frankyaye library glasses; spamrakuen Sagerfrog's glasses.
+Textures were tinted for the traders.

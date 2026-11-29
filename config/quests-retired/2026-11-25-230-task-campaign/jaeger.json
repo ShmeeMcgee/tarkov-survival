@@ -1,0 +1,639 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "5c0647fdd443bc2504c2d371",
+  "arc": "Learn the Land",
+  "progression": "Woods hunting and foraging first, then regional survival across Shoreline, Lighthouse, Customs and Reserve; ordinary scav counts only; no construction objectives; Customs/Reserve route verification pending",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "first-fire",
+        "a-patch-of-ground",
+        "a-bed-under-pines"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "walls-of-pine",
+        "a-roof-over-you",
+        "a-door-that-closes",
+        "water-is-life",
+        "oats-and-peas"
+      ],
+      "after": [
+        "first-fire",
+        "a-patch-of-ground",
+        "a-bed-under-pines"
+      ]
+    },
+    {
+      "quests": [
+        "forest-vermin",
+        "a-hunters-stash",
+        "fire-starters",
+        "rope-and-knots"
+      ],
+      "after": [
+        "walls-of-pine",
+        "a-roof-over-you",
+        "a-door-that-closes",
+        "water-is-life",
+        "oats-and-peas"
+      ]
+    },
+    {
+      "quests": [
+        "the-coast-path",
+        "a-coastal-camp",
+        "coastal-poachers",
+        "salted-fish"
+      ],
+      "after": [
+        "forest-vermin",
+        "a-hunters-stash",
+        "fire-starters",
+        "rope-and-knots"
+      ]
+    },
+    {
+      "quests": [
+        "healing-the-land",
+        "boil-the-water",
+        "the-north-trail",
+        "a-northern-camp"
+      ],
+      "after": [
+        "the-coast-path",
+        "a-coastal-camp",
+        "coastal-poachers",
+        "salted-fish"
+      ]
+    },
+    {
+      "quests": [
+        "rogue-country",
+        "high-ground",
+        "a-bridge-of-boards",
+        "winter-stores"
+      ],
+      "after": [
+        "healing-the-land",
+        "boil-the-water",
+        "the-north-trail",
+        "a-northern-camp"
+      ]
+    },
+    {
+      "quests": [
+        "customs-trail",
+        "customs-pack",
+        "a-medic-in-the-bag",
+        "reserve-woods"
+      ],
+      "after": [
+        "rogue-country",
+        "high-ground",
+        "a-bridge-of-boards",
+        "winter-stores"
+      ]
+    },
+    {
+      "quests": [
+        "reserve-pack",
+        "geiger-counter",
+        "a-well-built-home"
+      ],
+      "after": [
+        "customs-trail",
+        "customs-pack",
+        "a-medic-in-the-bag",
+        "reserve-woods"
+      ]
+    },
+    {
+      "quests": [
+        "learn-the-land"
+      ],
+      "after": [
+        "reserve-pack",
+        "geiger-counter",
+        "a-well-built-home"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.02,
+    "cashBaseRubles": 20000,
+    "cashStepRubles": 4500,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 450,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "forest-vermin",
+      "template": "61f7c9e189e6fb1a5e3ea78d",
+      "name": "MP-18 rifle",
+      "quantity": 1,
+      "nativePreset": "629792f0fd6eda47d6466fe8",
+      "conditionFraction": 0.55
+    },
+    {
+      "quest": "forest-vermin",
+      "template": "5887431f2459777e1612938f",
+      "name": "7.62x54mm R LPS gzh",
+      "quantity": 15
+    },
+    {
+      "quest": "reserve-pack",
+      "template": "5c501a4d2e221602b412b540",
+      "name": "VPO-101 carbine",
+      "quantity": 1,
+      "nativePreset": "5c98bf9186f7740cf708c509",
+      "conditionFraction": 0.5
+    }
+  ],
+  "quests": [
+    {
+      "id": "first-fire",
+      "title": "First Fire",
+      "brief": "Before anything else, fire. Bring me a box of hunting matches. Not the cheap ones.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af2bc86f7746d3f3c33fc",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good. You'll be warm tonight."
+    },
+    {
+      "id": "a-patch-of-ground",
+      "title": "Know Your Ground",
+      "brief": "Before you learn the forest, learn who else walks it. Take three scavs on Woods.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 3
+        }
+      ],
+      "finish": "Now you know the ground is contested."
+    },
+    {
+      "id": "a-bed-under-pines",
+      "title": "A Night Under Pines",
+      "brief": "A cold night kills more people than bullets. Bring two boxes of hunting matches.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af2bc86f7746d3f3c33fc",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Keep one for yourself."
+    },
+    {
+      "id": "walls-of-pine",
+      "title": "Pine and Twine",
+      "brief": "Snares, shelters, slings, all need cord. One paracord.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c12688486f77426843c7d32",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good cord. Don't waste it."
+    },
+    {
+      "id": "a-roof-over-you",
+      "title": "Weather Watch",
+      "brief": "Rain is coming. Three boxes of classic matches, dry ones.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347b8b24597737dd42e192",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Dry matches are worth gold out here."
+    },
+    {
+      "id": "a-door-that-closes",
+      "title": "Close Quarters",
+      "brief": "Scavs have been creeping on the hunters' cabins. Clear five of them on Woods.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 5
+        }
+      ],
+      "finish": "The cabins can breathe again."
+    },
+    {
+      "id": "water-is-life",
+      "title": "Water Is Life",
+      "brief": "Two bottles of water. Even hunters drink.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "60098b1705871270cd5352a1",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Drink before you're thirsty. Remember that."
+    },
+    {
+      "id": "oats-and-peas",
+      "title": "Oats and Peas",
+      "brief": "A pack of oat flakes and a can of green peas. Simple food lasts longest.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347d90245977448f7b7f65",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347d692459774491567cf1",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good food for the long walk."
+    },
+    {
+      "id": "forest-vermin",
+      "title": "Forest Vermin",
+      "brief": "Three scavs are robbing people on the forest paths. Make the Woods safe.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 3
+        }
+      ],
+      "finish": "Good. Take this rifle. Old, worn, honest."
+    },
+    {
+      "id": "a-hunters-stash",
+      "title": "A Hunter's Pantry",
+      "brief": "Two cans of green peas. A hunter eats when the hunt fails.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347d692459774491567cf1",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Simple food, honest food."
+    },
+    {
+      "id": "fire-starters",
+      "title": "Fire Starters",
+      "brief": "Two lighters and two boxes of matches. Fire is never too much.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "56742c284bdc2d98058b456d",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347b8b24597737dd42e192",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Spread them around your caches."
+    },
+    {
+      "id": "rope-and-knots",
+      "title": "Rope and Knots",
+      "brief": "Two lengths of paracord. Every hunter carries rope.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c12688486f77426843c7d32",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Tie a snare. Tie a shelter. Tie your boots."
+    },
+    {
+      "id": "the-coast-path",
+      "title": "The Coast Path",
+      "brief": "Walk to Shoreline. Learn how the land turns to sea.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Salt air. Different animals, different dangers."
+    },
+    {
+      "id": "a-coastal-camp",
+      "title": "Coastal Camp",
+      "brief": "Travel to Shoreline and take three scavs there. Learn the coast the hard way.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 3
+        }
+      ],
+      "finish": "Now the coast knows you too."
+    },
+    {
+      "id": "coastal-poachers",
+      "title": "Coastal Poachers",
+      "brief": "Four scavs are poaching on the coast. Remove them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 4
+        }
+      ],
+      "finish": "The coast is a little wilder again. Good."
+    },
+    {
+      "id": "salted-fish",
+      "title": "Salted Fish",
+      "brief": "Two cans of sprats. A coastal camp should taste like the coast.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5bc9c29cd4351e003562b8a3",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Ha. Fishermen's food."
+    },
+    {
+      "id": "healing-the-land",
+      "title": "Healing the Land",
+      "brief": "A bottle of multivitamins. Hunters fall ill like anyone.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "62a0a043cf4a99369e2624a5",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Stay healthy. The forest needs you."
+    },
+    {
+      "id": "boil-the-water",
+      "title": "Boil the Water",
+      "brief": "A water filter. Streams carry more than fish.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b385e86f774252167b98a",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now you can drink from any stream."
+    },
+    {
+      "id": "the-north-trail",
+      "title": "The North Trail",
+      "brief": "Walk to Lighthouse. The north is harsh and beautiful.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "Harsh and beautiful. Like me."
+    },
+    {
+      "id": "a-northern-camp",
+      "title": "Northern Camp",
+      "brief": "Go north to Lighthouse and bring me one emergency water ration. Water is the first thing to run out.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "60098b1705871270cd5352a1",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "You'll survive the north."
+    },
+    {
+      "id": "rogue-country",
+      "title": "Rogue Country",
+      "brief": "Four scavs on Lighthouse are scaring off travellers. Deal with it carefully.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 4
+        }
+      ],
+      "finish": "Careful work. The north respects that."
+    },
+    {
+      "id": "high-ground",
+      "title": "High Ground",
+      "brief": "Shooters on the Woods ridges think nobody sees them. Take four scavs on Woods.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 4
+        }
+      ],
+      "finish": "High ground means nothing without patience."
+    },
+    {
+      "id": "a-bridge-of-boards",
+      "title": "Clean Water",
+      "brief": "The streams are fouled. One water filter.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b385e86f774252167b98a",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "This will save lives."
+    },
+    {
+      "id": "winter-stores",
+      "title": "Winter Stores",
+      "brief": "Two cans of large beef stew. Winter is long.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347da92459774491567cf5",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Store it well."
+    },
+    {
+      "id": "customs-trail",
+      "title": "Customs Trail",
+      "brief": "Customs is not wild, but you need to know it. Walk there.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "Concrete and rust. Hunt the edges."
+    },
+    {
+      "id": "customs-pack",
+      "title": "Customs Pack",
+      "brief": "Five scavs at Customs. They move in packs; so do you.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "bigmap",
+          "count": 5
+        }
+      ],
+      "finish": "A pack, thinned. Good hunting."
+    },
+    {
+      "id": "a-medic-in-the-bag",
+      "title": "A Medic in the Bag",
+      "brief": "A Salewa first aid kit. Hunters bleed.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb45d4bdc2dee738b4568",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Keep one for yourself next time."
+    },
+    {
+      "id": "reserve-woods",
+      "title": "Reserve Woods",
+      "brief": "The edge of the military base is still forest. Walk to Reserve.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "Forest grows over everything eventually."
+    },
+    {
+      "id": "reserve-pack",
+      "title": "Reserve Pack",
+      "brief": "Five scavs near Reserve. Approach from cover.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "RezervBase",
+          "count": 5
+        }
+      ],
+      "finish": "Clean work. Here, a proper hunting rifle."
+    },
+    {
+      "id": "geiger-counter",
+      "title": "Geiger Counter",
+      "brief": "A Geiger counter. Some places should not be hunted.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5672cb724bdc2dc2088b456b",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Listen to it. Trust it."
+    },
+    {
+      "id": "a-well-built-home",
+      "title": "A Well-Stocked Larder",
+      "brief": "Winter is long. Two cans of large beef stew and two packs of oat flakes.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347da92459774491567cf5",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347d90245977448f7b7f65",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now you're thinking like a survivor."
+    },
+    {
+      "id": "learn-the-land",
+      "title": "Learn the Land",
+      "brief": "Final test. Walk Shoreline, Lighthouse and Reserve. A hunter who knows only one forest is a tourist.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "You've learned the land. Keep learning."
+    }
+  ]
+}

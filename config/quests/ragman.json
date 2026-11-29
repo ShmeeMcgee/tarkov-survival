@@ -1,0 +1,296 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "5ac3b934156ae10c4430e83c",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-disguise"
+   ],
+   "after": [
+    "peacekeeper:sb-a-forged-name",
+    "mechanic:sb-the-convoy-ledger",
+    "jaeger:sb-old-trails",
+    "therapist:sb-supplies-for-brandt"
+   ]
+  },
+  {
+   "quests": [
+    "sb-mall-rats"
+   ],
+   "after": [
+    "sb-disguise"
+   ]
+  },
+  {
+   "quests": [
+    "sb-fabric"
+   ],
+   "after": [
+    "sb-mall-rats"
+   ]
+  },
+  {
+   "quests": [
+    "sb-paracord"
+   ],
+   "after": [
+    "sb-fabric"
+   ]
+  },
+  {
+   "quests": [
+    "sb-boots-for-the-road"
+   ],
+   "after": [
+    "sb-paracord"
+   ]
+  },
+  {
+   "quests": [
+    "sb-ripstop"
+   ],
+   "after": [
+    "sb-boots-for-the-road"
+   ]
+  },
+  {
+   "quests": [
+    "sb-goshan-sweep"
+   ],
+   "after": [
+    "sb-ripstop"
+   ]
+  },
+  {
+   "quests": [
+    "sb-uniform-patches"
+   ],
+   "after": [
+    "sb-goshan-sweep"
+   ]
+  },
+  {
+   "quests": [
+    "sb-pikes-jacket"
+   ],
+   "after": [
+    "sb-uniform-patches"
+   ]
+  },
+  {
+   "quests": [
+    "sb-last-seen-at-the-mall"
+   ],
+   "after": [
+    "sb-pikes-jacket"
+   ]
+  },
+  {
+   "quests": [
+    "sb-dark-clothes"
+   ],
+   "after": [
+    "sb-last-seen-at-the-mall",
+    "fence:sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "therapist:sb-still-holding",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-nobody-asks-your-name"
+   ],
+   "after": [
+    "sb-dark-clothes"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.025,
+  "cashBaseRubles": 22000,
+  "cashStepRubles": 4500,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 450,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-disguise",
+   "title": "Disguise",
+   "brief": "Come to Interchange. Dressed like that, nobody will trade with you.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Interchange",
+     "count": 1
+    }
+   ],
+   "finish": "We'll fix your look."
+  },
+  {
+   "id": "sb-mall-rats",
+   "title": "Mall Rats",
+   "brief": "Six scavs in my mall.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Interchange",
+     "count": 6
+    }
+   ],
+   "finish": "Shoppers are back."
+  },
+  {
+   "id": "sb-fabric",
+   "title": "Fabric",
+   "brief": "Three fleece fabric.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af47786f7746d404f3aaa",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Warm coats for the winter."
+  },
+  {
+   "id": "sb-paracord",
+   "title": "Paracord",
+   "brief": "Three paracord.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c12688486f77426843c7d32",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Good."
+  },
+  {
+   "id": "sb-boots-for-the-road",
+   "title": "Boots for the Road",
+   "brief": "Two aramid fabric.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af4d286f7746d4159f07a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Boots that last."
+  },
+  {
+   "id": "sb-ripstop",
+   "title": "Ripstop",
+   "brief": "Two ripstop fabric.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af4a786f7746d3f3c3400",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Tents for the road."
+  },
+  {
+   "id": "sb-goshan-sweep",
+   "title": "Goshan Sweep",
+   "brief": "Eight scavs at Goshan.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Interchange",
+     "count": 8
+    }
+   ],
+   "finish": "Goshan is open."
+  },
+  {
+   "id": "sb-uniform-patches",
+   "title": "Uniform Patches",
+   "brief": "Three rolls of duct tape.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347c1124597737fb1379e3",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Patched."
+  },
+  {
+   "id": "sb-pikes-jacket",
+   "title": "Pike's Jacket",
+   "brief": "A jacket came in with a team patch like yours. Two military cables and it's yours.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d0375ff86f774186372f685",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The patch says PIKE. There's a radio in the pocket."
+  },
+  {
+   "id": "sb-last-seen-at-the-mall",
+   "title": "Last Seen at the Mall",
+   "brief": "The radio's dead. Two circuit boards and my boy can fix it.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590a3b0486f7743954552bdb",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Last channel used: yours. He was looking for you too."
+  },
+  {
+   "id": "sb-dark-clothes",
+   "title": "Dark Clothes",
+   "brief": "Three fleece fabric for night clothes.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af47786f7746d404f3aaa",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Dark and warm."
+  },
+  {
+   "id": "sb-nobody-asks-your-name",
+   "title": "Nobody Asks Your Name",
+   "brief": "Two aramid fabric for the last coat.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af4d286f7746d4159f07a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Nobody will ask your name."
+  }
+ ]
+}

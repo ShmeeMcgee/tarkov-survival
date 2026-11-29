@@ -1,0 +1,615 @@
+{
+  "schema": 1,
+  "status": "authored draft; native export and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "54cb57776803fa99248b456e",
+  "arc": "A Place to Recover",
+  "progression": "explicit regional unlock groups; accept a region's tasks together before travel; no vanilla prerequisites or PMC-level gates",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "clean-start",
+        "water-for-the-waiting",
+        "yellow-boxes"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "dry-ground",
+        "a-place-for-supplies",
+        "the-pain-shelf",
+        "stay-to-recover",
+        "meals-not-promises",
+        "under-a-roof"
+      ],
+      "after": [
+        "clean-start",
+        "water-for-the-waiting",
+        "yellow-boxes"
+      ]
+    },
+    {
+      "quests": [
+        "a-clear-approach"
+      ],
+      "after": [
+        "stay-to-recover"
+      ]
+    },
+    {
+      "quests": [
+        "coastal-contact",
+        "coastal-cupboard",
+        "coastal-rest",
+        "better-dressings",
+        "clean-instruments",
+        "room-to-breathe"
+      ],
+      "after": [
+        "under-a-roof",
+        "a-clear-approach"
+      ]
+    },
+    {
+      "quests": [
+        "lighthouse-route",
+        "a-third-cupboard",
+        "a-third-place-to-rest",
+        "needles-in-short-supply",
+        "lighthouse-breathing-space"
+      ],
+      "after": [
+        "coastal-contact",
+        "coastal-cupboard",
+        "coastal-rest"
+      ]
+    },
+    {
+      "quests": [
+        "city-bound",
+        "city-delivery",
+        "ground-zero-revisited"
+      ],
+      "after": [
+        "lighthouse-route",
+        "a-third-cupboard",
+        "a-third-place-to-rest"
+      ]
+    },
+    {
+      "quests": [
+        "supplies-at-every-stop",
+        "enough-for-the-week",
+        "beyond-first-aid",
+        "a-steady-table",
+        "keeping-the-route"
+      ],
+      "after": [
+        "lighthouse-route",
+        "a-third-cupboard",
+        "a-third-place-to-rest"
+      ]
+    },
+    {
+      "quests": [
+        "a-place-to-recover"
+      ],
+      "after": [
+        "supplies-at-every-stop",
+        "city-bound",
+        "ground-zero-revisited"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.03,
+    "cashBaseRubles": 20000,
+    "cashStepRubles": 5000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 500,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "stay-to-recover",
+      "template": "5448bd6b4bdc2dfc2f8b4569",
+      "name": "PM pistol",
+      "quantity": 1,
+      "nativePreset": "58414967245977598f1ad391",
+      "conditionFraction": 0.7
+    },
+    {
+      "quest": "stay-to-recover",
+      "template": "5737201124597760fc4431f1",
+      "name": "9x18mm PM Pst gzh",
+      "quantity": 32
+    },
+    {
+      "quest": "coastal-cupboard",
+      "template": "5648a7494bdc2d9d488b4583",
+      "name": "PACA soft armor",
+      "quantity": 1,
+      "conditionFraction": 0.8
+    },
+    {
+      "quest": "a-place-to-recover",
+      "template": "5448bd6b4bdc2dfc2f8b4569",
+      "name": "PM pistol",
+      "quantity": 1,
+      "nativePreset": "58414967245977598f1ad391",
+      "conditionFraction": 0.7
+    },
+    {
+      "quest": "a-place-to-recover",
+      "template": "5737201124597760fc4431f1",
+      "name": "9x18mm PM Pst gzh",
+      "quantity": 32
+    }
+  ],
+  "quests": [
+    {
+      "id": "clean-start",
+      "title": "A Clean Start",
+      "brief": "I cannot reopen a clinic with old cloth and good intentions. Bring me two sealed bandages. Start small, and come back alive.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb25a4bdc2dfb738b4567",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Clean dressings. That is how a clinic begins."
+    },
+    {
+      "id": "water-for-the-waiting",
+      "title": "Water for the Waiting",
+      "brief": "People arrive here thirsty before they tell me where it hurts. Find two bottles of water for the waiting room.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5448fee04bdc2dbc018b4567",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Someone will have an easier night because you carried these."
+    },
+    {
+      "id": "yellow-boxes",
+      "title": "Yellow Boxes",
+      "brief": "The old yellow kits are ordinary, and that is precisely why we need them. Bring one usable AI-2 kit for the people who cannot afford anything better.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5755356824597772cb798962",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "We will put it to work before sunset."
+    },
+    {
+      "id": "dry-ground",
+      "title": "Tourniquets",
+      "brief": "Bleeding kills fastest. Bring two Esmarch tourniquets.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e831507ea0a7c419c2f9bd9",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "These will save someone today."
+    },
+    {
+      "id": "a-place-for-supplies",
+      "title": "Supplies on Hand",
+      "brief": "A car first aid kit. They're common, and still people die without one.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c661e86f7741e566b646a",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Every kit counts."
+    },
+    {
+      "id": "the-pain-shelf",
+      "title": "The Pain Shelf",
+      "brief": "We cannot repair every injury today. We can at least take the edge off. Bring two packets of Analgin.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb37f4bdc2dee738b4567",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Thank you. They will not sit on the shelf for long."
+    },
+    {
+      "id": "stay-to-recover",
+      "title": "Splints",
+      "brief": "Fractures are frequent out here. Two immobilizing splints.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb3364bdc2d34748b456a",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Thank you. These are needed."
+    },
+    {
+      "id": "a-clear-approach",
+      "title": "A Clear Approach",
+      "brief": "Scavs have made the forest approaches frightening for anyone carrying medicine. Deal with three ordinary scavs in Woods. I am not asking you to chase a boss.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 3
+        }
+      ],
+      "finish": "The road will not stay clear forever, but you bought us time."
+    },
+    {
+      "id": "meals-not-promises",
+      "title": "Meals, Not Promises",
+      "brief": "Recovery takes more than tablets. Bring two Iskra ration packs for people who have not eaten properly in days.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c5d4b86f774784e1b9c45",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "A proper meal changes the expression on a person's face."
+    },
+    {
+      "id": "under-a-roof",
+      "title": "Rations for the Sick",
+      "brief": "The sick can't forage. One emergency water ration.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "60098b1705871270cd5352a1",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "It will keep someone alive."
+    },
+    {
+      "id": "coastal-contact",
+      "title": "Coastal Contact",
+      "brief": "I have heard from people sheltering near the coast. Travel to Shoreline through the transit network and find out whether the route is still passable.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Then there is still a road between us."
+    },
+    {
+      "id": "coastal-cupboard",
+      "title": "Coastal Clinic",
+      "brief": "Travel to Shoreline. The resort infirmary needs three army bandages.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5751a25924597722c463c472",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good work on the coast."
+    },
+    {
+      "id": "coastal-rest",
+      "title": "Coastal Rounds",
+      "brief": "Scavs keep raiding the resort clinic. Three of them on Shoreline.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 3
+        }
+      ],
+      "finish": "The patients can rest."
+    },
+    {
+      "id": "better-dressings",
+      "title": "Better Dressings",
+      "brief": "The more serious cases need more than a pocket kit. Bring two Salewa kits. They do not need to be pristine trophies from a firefight.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb45d4bdc2dee738b4568",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "These give me options I did not have yesterday."
+    },
+    {
+      "id": "clean-instruments",
+      "title": "Clean Instruments",
+      "brief": "I am tired of choosing which tool to clean for the next patient. Bring one set of medical tools.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "619cc01e0a7c3a1a2731940c",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Small things make competent work possible."
+    },
+    {
+      "id": "lighthouse-route",
+      "title": "Lighthouse Route",
+      "brief": "The Lighthouse settlements are a long way from reliable help. Travel there and establish that the route can be used by a person carrying supplies.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "I will send word that the route is open."
+    },
+    {
+      "id": "a-third-cupboard",
+      "title": "Lighthouse Clinic",
+      "brief": "Go to Lighthouse with medical tools. One set.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "619cc01e0a7c3a1a2731940c",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The clinic there will make use of it."
+    },
+    {
+      "id": "a-third-place-to-rest",
+      "title": "Lighthouse Rounds",
+      "brief": "Three scavs harassing the Lighthouse wounded. Deal with them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 3
+        }
+      ],
+      "finish": "Thank you. Truly."
+    },
+    {
+      "id": "needles-in-short-supply",
+      "title": "Needles in Short Supply",
+      "brief": "Sealed syringes are becoming harder to find. Bring three. Do not waste your time trying to bring me an entire hospital.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b3f2d86f774253763b735",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Enough to get through the next arrivals. Thank you."
+    },
+    {
+      "id": "room-to-breathe",
+      "title": "Room to Breathe",
+      "brief": "Reduce scav pressure on Shoreline. Four ordinary scavs are enough for this contract; avoid the bosses if you are not equipped for them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 4
+        }
+      ],
+      "finish": "There will be fewer gunshots near the supply route tonight."
+    },
+    {
+      "id": "city-bound",
+      "title": "City Bound",
+      "brief": "People still live on the Streets, however much everyone prefers to forget them. Reach the city through a transit point and check that we can still get someone in.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "They have not been cut off completely. That matters."
+    },
+    {
+      "id": "city-delivery",
+      "title": "City Delivery",
+      "brief": "Prepare water and a proper medical kit for the next city run. Bring me three bottles and one Salewa; I will arrange the distribution.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5448fee04bdc2dbc018b4567",
+          "count": 3,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "544fb45d4bdc2dee738b4568",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "These are spoken for already. Your payment is ready."
+    },
+    {
+      "id": "lighthouse-breathing-space",
+      "title": "Lighthouse Breathing Space",
+      "brief": "Ordinary scavs have begun threatening the Lighthouse supply approaches. Deal with four, not the Rogues. I want a route cleared, not a reckless assault.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 4
+        }
+      ],
+      "finish": "Knowing which fight to leave alone is a useful skill."
+    },
+    {
+      "id": "supplies-at-every-stop",
+      "title": "Supplies at Every Stop",
+      "brief": "Two Salewa kits and three AI-2s, for every stop on the route.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb45d4bdc2dee738b4568",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5755356824597772cb798962",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now every stop has supplies."
+    },
+    {
+      "id": "enough-for-the-week",
+      "title": "Enough for the Week",
+      "brief": "Bring four bandages and two AI-2 kits for the reserve shelf. There is no deadline; I would rather you arrive safely with the whole order.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb25a4bdc2dfb738b4567",
+          "count": 4,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5755356824597772cb798962",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "For once, I can think beyond the next patient."
+    },
+    {
+      "id": "ground-zero-revisited",
+      "title": "Ground Zero Revisited",
+      "brief": "The people in the business district are still asking whether anyone remembers them. Reach Ground Zero through the established transit route.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Sandbox_high",
+          "count": 1
+        }
+      ],
+      "finish": "I will tell them we have not forgotten."
+    },
+    {
+      "id": "beyond-first-aid",
+      "title": "Beyond First Aid",
+      "brief": "Bring two sets of medical tools and two packets of painkillers. We can begin treating people properly instead of merely sending them away bandaged.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "619cc01e0a7c3a1a2731940c",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "544fb37f4bdc2dee738b4567",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "This is the kind of delivery that changes what a clinic can do."
+    },
+    {
+      "id": "a-steady-table",
+      "title": "A Steady Table",
+      "brief": "We are short of ordinary meals again. Bring four Iskra packs and two bottles of water. Keep the exotic supplies for someone who actually needs them.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c5d4b86f774784e1b9c45",
+          "count": 4,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5448fee04bdc2dbc018b4567",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "It is a quiet delivery. Those are often the most important ones."
+    },
+    {
+      "id": "keeping-the-route",
+      "title": "Keeping the Route",
+      "brief": "Give the Woods route another clear day. Deal with five ordinary scavs. You have nothing to prove to the men guarding the bosses.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 5
+        }
+      ],
+      "finish": "The next delivery can get through. That is what the fighting was for."
+    },
+    {
+      "id": "a-place-to-recover",
+      "title": "A Place to Recover",
+      "brief": "For the first time I can plan supplies for more than one shelter. Bring three Salewas and three water bottles for the regional reserve. Then we can start thinking about keeping this place alive.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb45d4bdc2dee738b4568",
+          "count": 3,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5448fee04bdc2dbc018b4567",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "You helped turn a few safe corners into somewhere people can survive. Do not underestimate that."
+    }
+  ]
+}

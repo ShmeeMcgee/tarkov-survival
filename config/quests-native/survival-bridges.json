@@ -1,0 +1,156 @@
+[
+ {
+  "questId": "6d19bb0dc4b575884ab547c3",
+  "conditionId": "04fa18e013603388e8509447",
+  "trader": "579dc571d53a0658a154fbec",
+  "draftQuest": "sb-introductions",
+  "objective": {
+   "type": "visit_map",
+   "map": "TarkovStreets",
+   "count": 1
+  }
+ },
+ {
+  "questId": "5a62048c8753ef1d594286a8",
+  "conditionId": "7bd818be520fec00d8caf9b1",
+  "trader": "5c0647fdd443bc2504c2d371",
+  "draftQuest": "sb-bed-under-pines",
+  "objective": {
+   "type": "visit_map",
+   "map": "Woods",
+   "count": 1
+  }
+ },
+ {
+  "questId": "a59dfd8e54c90ab277548dd0",
+  "conditionId": "5dbb54a116477d2b849a0c39",
+  "trader": "5c0647fdd443bc2504c2d371",
+  "draftQuest": "sb-long-walk",
+  "objective": {
+   "type": "visit_map",
+   "map": "Shoreline",
+   "count": 1
+  }
+ },
+ {
+  "questId": "56b8868cfabc2aa381afa4ac",
+  "conditionId": "046fb24bed53de6f7c84f82e",
+  "trader": "5c0647fdd443bc2504c2d371",
+  "draftQuest": "sb-pikes-trail-goes-cold",
+  "objective": {
+   "type": "visit_map",
+   "map": "Interchange",
+   "count": 1
+  }
+ },
+ {
+  "questId": "92786d55072f24e4f8fe19f7",
+  "conditionId": "58e5c28ed3ac1edde83860b7",
+  "trader": "5c0647fdd443bc2504c2d371",
+  "draftQuest": "sb-the-walk-out",
+  "objective": {
+   "type": "visit_map",
+   "map": "Lighthouse",
+   "count": 1
+  }
+ },
+ {
+  "questId": "20eaeec9f1c75bb848b5506a",
+  "conditionId": "759b0c0268f731b78f71e076",
+  "trader": "5a7c2eca46aef81a7ca2145d",
+  "draftQuest": "sb-factory-floor",
+  "objective": {
+   "type": "visit_map",
+   "map": "factory4_day",
+   "count": 1
+  }
+ },
+ {
+  "questId": "a6327f3371dbd78401cd7c5b",
+  "conditionId": "b01586d96e24e9e50f0881b0",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "draftQuest": "sb-paperwork",
+  "objective": {
+   "type": "visit_map",
+   "map": "bigmap",
+   "count": 1
+  }
+ },
+ {
+  "questId": "2501c40bc7b147db5763a92c",
+  "conditionId": "937bb8232b23151b6ef6f22d",
+  "trader": "5935c25fb3acc3127c3d8cd9",
+  "draftQuest": "sb-courier",
+  "objective": {
+   "type": "visit_map",
+   "map": "RezervBase",
+   "count": 1
+  }
+ },
+ {
+  "questId": "9fd6273596d12452ab2a318c",
+  "conditionId": "05c0b2d5ed7c19c010864009",
+  "trader": "54cb50c76803fa8b248b4571",
+  "draftQuest": "sb-quartermaster",
+  "objective": {
+   "type": "visit_map",
+   "map": "RezervBase",
+   "count": 1
+  }
+ },
+ {
+  "questId": "a3ac131b6471398f66692a05",
+  "conditionId": "9efbb4f7429598b5202fb967",
+  "trader": "54cb50c76803fa8b248b4571",
+  "draftQuest": "sb-night-pass",
+  "objective": {
+   "type": "visit_map",
+   "map": "RezervBase",
+   "count": 1
+  }
+ },
+ {
+  "questId": "0198a91e0e8eab065b086f80",
+  "conditionId": "b0c1243a11569676c17517f6",
+  "trader": "5ac3b934156ae10c4430e83c",
+  "draftQuest": "sb-disguise",
+  "objective": {
+   "type": "visit_map",
+   "map": "Interchange",
+   "count": 1
+  }
+ },
+ {
+  "questId": "4ba1e28f167fc584e6e2961c",
+  "conditionId": "c144b9e82d3adffcbe5ac17c",
+  "trader": "58330581ace78e27b8b10cee",
+  "draftQuest": "sb-coastline",
+  "objective": {
+   "type": "visit_map",
+   "map": "Shoreline",
+   "count": 1
+  }
+ },
+ {
+  "questId": "1422e226d16b72b3329c8e72",
+  "conditionId": "c5a47db456bf0b699771ef9a",
+  "trader": "58330581ace78e27b8b10cee",
+  "draftQuest": "sb-lighthouse-recon",
+  "objective": {
+   "type": "visit_map",
+   "map": "Lighthouse",
+   "count": 1
+  }
+ },
+ {
+  "questId": "b3f07734b8e32014273057b0",
+  "conditionId": "e2da88f34e9c32f693060659",
+  "trader": "54cb57776803fa99248b456e",
+  "draftQuest": "sb-clinic-run",
+  "objective": {
+   "type": "visit_map",
+   "map": "bigmap",
+   "count": 1
+  }
+ }
+]

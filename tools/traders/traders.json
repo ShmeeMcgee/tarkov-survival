@@ -1,0 +1,390 @@
+{
+  "Prapor": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.78,
+      "weight": 0.85,
+      "muscle": 0.55,
+      "height": 0.45,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:old_caucasian_male",
+    "eyebrows": "EYEBROWS:dark",
+    "eyes": "EYES:brown",
+    "clothes": [
+      "drednicolson_short-tail_camo_tee/drednicolson_short-tail_camo_tee.mhclo",
+      "cortu_cargo_pants/cortu_cargo_pants.mhclo",
+      "mindfront_patrol_cap/mindfront_patrol_cap.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "cargo": [
+        0.36,
+        0.38,
+        0.27,
+        0.85
+      ],
+      "patrol": [
+        0.33,
+        0.36,
+        0.25,
+        0.85
+      ]
+    }
+  },
+  "Therapist": {
+    "phenotype": {
+      "gender": 0.0,
+      "age": 0.72,
+      "weight": 0.6,
+      "muscle": 0.35,
+      "height": 0.45,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:old_caucasian_female",
+    "eyebrows": "EYEBROWS:light",
+    "eyes": "EYES:green",
+    "hair": "elvs_braid_bun/elvs_braid_bun.mhclo",
+    "clothes": [
+      "mindfront_cardigan_long_open_front/mindfront_cardigan_long_open_front.mhclo",
+      "toigo_basic_tucked_t-shirt/toigo_basic_tucked_t-shirt.mhclo",
+      "mindfront_female_trousers_1/mindfront_female_trousers_1.mhclo",
+      "kwnet_at_optical_glasses/kwnet_at_optical_glasses.mhclo",
+      "shoes04/shoes04.mhclo"
+    ],
+    "tints": {
+      "cardigan": [
+        0.95,
+        0.95,
+        0.93,
+        0.9
+      ],
+      "tucked": [
+        0.55,
+        0.65,
+        0.68,
+        0.7
+      ],
+      "trousers": [
+        0.22,
+        0.23,
+        0.26,
+        0.8
+      ],
+      "braid": [
+        0.42,
+        0.36,
+        0.32,
+        0.85
+      ]
+    }
+  },
+  "Fence": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.6,
+      "weight": 0.45,
+      "muscle": 0.5,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:middleage_caucasian_male",
+    "eyebrows": "EYEBROWS:dark",
+    "eyes": "EYES:grey",
+    "hair": "short02/short02.mhclo",
+    "clothes": [
+      "elvs_crude_t-shirt_male/elvs_crude_t-shirt_male.mhclo",
+      "elvs_hooded_sweat_jacket1/elvs_hooded_sweat_jacket1.mhclo",
+      "punkduck_male_classic_jeans/punkduck_male_classic_jeans.mhclo",
+      "elvs_slouchy_beanie1/elvs_slouchy_beanie1.mhclo",
+      "toigo_gloves_short/toigo_gloves_short.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "hooded": [
+        0.2,
+        0.21,
+        0.2,
+        0.9
+      ],
+      "crude": [
+        0.32,
+        0.3,
+        0.26,
+        0.85
+      ],
+      "jeans": [
+        0.18,
+        0.2,
+        0.24,
+        0.6
+      ],
+      "beanie": [
+        0.12,
+        0.12,
+        0.12,
+        0.95
+      ],
+      "gloves": [
+        0.14,
+        0.13,
+        0.12,
+        0.9
+      ],
+      "short02": [
+        0.25,
+        0.22,
+        0.2,
+        0.6
+      ]
+    }
+  },
+  "Skier": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.62,
+      "weight": 0.65,
+      "muscle": 0.7,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:middleage_caucasian_male",
+    "eyebrows": "EYEBROWS:dark",
+    "eyes": "EYES:blue",
+    "clothes": [
+      "mindfront_knitted_sweater_01/mindfront_knitted_sweater_01.mhclo",
+      "elvs_male_trouser/elvs_male_trouser.mhclo",
+      "elvs_male_flat_cap1/elvs_male_flat_cap1.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "sweater": [
+        0.16,
+        0.17,
+        0.2,
+        0.9
+      ],
+      "trouser": [
+        0.12,
+        0.12,
+        0.13,
+        0.9
+      ],
+      "flat_cap": [
+        0.2,
+        0.18,
+        0.16,
+        0.8
+      ]
+    },
+    "hair": "short04/short04.mhclo"
+  },
+  "Peacekeeper": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.55,
+      "weight": 0.5,
+      "muscle": 0.65,
+      "height": 0.6,
+      "race": {
+        "caucasian": 0.7,
+        "african": 0.3,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:middleage_caucasian_male",
+    "eyebrows": "EYEBROWS:dark",
+    "eyes": "EYES:brown",
+    "clothes": [
+      "namuhekam_male_polo_shirt/namuhekam_male_polo_shirt.mhclo",
+      "cortu_cargo_pants/cortu_cargo_pants.mhclo",
+      "mindfront_patrol_cap/mindfront_patrol_cap.mhclo",
+      "spamrakuen_sagerfrogs_glasses_02/spamrakuen_sagerfrogs_glasses_02.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "polo": [
+        0.62,
+        0.56,
+        0.42,
+        0.85
+      ],
+      "cargo": [
+        0.58,
+        0.52,
+        0.4,
+        0.8
+      ]
+    },
+    "colors": {
+      "patrol_cap": [
+        0.25,
+        0.5,
+        0.85
+      ]
+    }
+  },
+  "Mechanic": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.5,
+      "weight": 0.3,
+      "muscle": 0.4,
+      "height": 0.55,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:young_caucasian_male",
+    "eyebrows": "EYEBROWS:dark",
+    "eyes": "EYES:brown",
+    "clothes": [
+      "male_worksuit01/male_worksuit01.mhclo",
+      "elvs_slouchy_beanie1/elvs_slouchy_beanie1.mhclo",
+      "frankyaye_glasses_library_male/frankyaye_glasses_library_male.mhclo",
+      "toigo_gloves_short/toigo_gloves_short.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "worksuit": [
+        0.14,
+        0.17,
+        0.24,
+        0.9
+      ],
+      "beanie": [
+        0.15,
+        0.15,
+        0.16,
+        0.9
+      ],
+      "gloves": [
+        0.25,
+        0.22,
+        0.18,
+        0.8
+      ]
+    }
+  },
+  "Ragman": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.55,
+      "weight": 0.55,
+      "muscle": 0.55,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:middleage_caucasian_male",
+    "eyebrows": "EYEBROWS:dark",
+    "eyes": "EYES:brown",
+    "clothes": [
+      "elvs_male_shirt_untucked_bd1/elvs_male_shirt_untucked_bd1.mhclo",
+      "elvs_jeans_bootcut/elvs_jeans_bootcut.mhclo",
+      "elvs_male_trilby_hat/elvs_male_trilby_hat.mhclo",
+      "spamrakuen_sagerfrogs_glasses_01/spamrakuen_sagerfrogs_glasses_01.mhclo",
+      "shoes01/shoes01.mhclo"
+    ],
+    "tints": {
+      "untucked": [
+        0.52,
+        0.18,
+        0.16,
+        0.6
+      ]
+    }
+  },
+  "Jaeger": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.92,
+      "weight": 0.5,
+      "muscle": 0.5,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:old_caucasian_male",
+    "eyebrows": "EYEBROWS:light",
+    "eyes": "EYES:blue",
+    "clothes": [
+      "mindfront_lusekofta/mindfront_lusekofta.mhclo",
+      "toigo_wool_pants/toigo_wool_pants.mhclo",
+      "mindfront_sherpa_hat/mindfront_sherpa_hat.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "wool_pants": [
+        0.3,
+        0.3,
+        0.24,
+        0.8
+      ]
+    }
+  },
+  "Storyteller": {
+    "phenotype": {
+      "gender": 1.0,
+      "age": 0.97,
+      "weight": 0.4,
+      "muscle": 0.35,
+      "height": 0.4,
+      "race": {
+        "caucasian": 1.0,
+        "african": 0.0,
+        "asian": 0.0
+      }
+    },
+    "skin_mhmat": "SKIN:old_caucasian_male",
+    "eyebrows": "EYEBROWS:light",
+    "eyes": "EYES:grey",
+    "clothes": [
+      "toigo_fisherman_sweater/toigo_fisherman_sweater.mhclo",
+      "toigo_wool_pants/toigo_wool_pants.mhclo",
+      "mindfront_knitted_hat_01/mindfront_knitted_hat_01.mhclo",
+      "toigo_round_glasses_leopard/toigo_round_glasses_leopard.mhclo",
+      "BOOTS"
+    ],
+    "tints": {
+      "fisherman": [
+        0.45,
+        0.4,
+        0.33,
+        0.85
+      ],
+      "wool_pants": [
+        0.22,
+        0.21,
+        0.19,
+        0.85
+      ],
+      "knitted_hat": [
+        0.4,
+        0.15,
+        0.12,
+        0.7
+      ]
+    }
+  }
+}

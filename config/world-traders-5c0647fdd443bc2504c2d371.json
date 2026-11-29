@@ -1,0 +1,92 @@
+{
+  "Schema": 1,
+  "TraderId": "5c0647fdd443bc2504c2d371",
+  "CurrencyTemplate": "5449016a4bdc2d6f028b456f",
+  "RestockSeconds": 3600,
+  "Offers": [
+    {
+      "Id": "can-of-beef-stew-small",
+      "Template": "57347d7224597744596b4e72",
+      "MaximumStock": 2,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "can-of-sprats",
+      "Template": "5bc9c29cd4351e003562b8a3",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "bottle-of-water-0-6l",
+      "Template": "5448fee04bdc2dbc018b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "crickent-lighter",
+      "Template": "56742c284bdc2d98058b456d",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "classic-matches",
+      "Template": "57347b8b24597737dd42e192",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "esmarch-tourniquet",
+      "Template": "5e831507ea0a7c419c2f9bd9",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "immobilizing-splint",
+      "Template": "544fb3364bdc2d34748b456a",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "7-62x39mm-ps-gzh-ammo-pack-20-pcs",
+      "Template": "5649ed104bdc2d3d1c8b458b",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "12-70-7mm-buckshot-ammo-pack-25-pcs",
+      "Template": "657024361419851aef03e6fa",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "12-70-5-25mm-buckshot-ammo-pack-25-pcs",
+      "Template": "65702426cfc010a0f50069f8",
+      "MaximumStock": 4,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "surv12-field-surgical-kit",
+      "Template": "5d02797c86f774203f38e30a",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "mp-133-12ga-pump-action-shotgun",
+      "Template": "54491c4f4bdc2db1078b4568",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 3.15
+    },
+    {
+      "Id": "ushanka-ear-flap-hat",
+      "Template": "59e7708286f7742cbd762753",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "duffle-bag",
+      "Template": "56e33634d2720bd8058b456b",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    }
+  ]
+}

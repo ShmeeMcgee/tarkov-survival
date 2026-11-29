@@ -1,0 +1,12 @@
+{
+  "status": "Core placement/persistence tests passed; native crafting and attachment-operation prototype compiled, disabled by default, live QA in progress",
+  "allowedMaps": ["Woods", "Shoreline", "Lighthouse"],
+  "proposedWoodCost": 30,
+  "interactionRangeMetres": 3,
+  "purpose": "Open native weapon modification at an owned placed base workbench and return to the same active world.",
+  "inventoryScope": "Carried native items only initially; no menu stash, free parts, hidden inventory or trader stock access.",
+  "compatibility": "Use installed EFT attachment slots, native restrictions and actual item identities/state.",
+  "durability": "Modding does not repair weapons or create attachment items.",
+  "persistence": "Persist workbench placement per map and make every attachment transfer durable with the player inventory in one transaction.",
+  "verificationRequired": ["native UI hook reconnaissance", "placement and failed-cost safety", "compatible/incompatible attachments", "blocked-save recovery", "death and transit while open", "cold restart and exact weapon build", "no stash access or item duplication"]
+}

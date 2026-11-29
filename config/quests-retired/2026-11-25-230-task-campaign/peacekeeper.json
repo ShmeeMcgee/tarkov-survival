@@ -1,0 +1,539 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "5935c25fb3acc3127c3d8cd9",
+  "arc": "Lines of Contact",
+  "progression": "reconnaissance batches outward from Woods; Labs visit consumes the native access card; route verification pending for every non-Woods destination; rewards in roubles for consistency with other lines",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "hello-from-the-blue-helmets",
+        "roadblock-check",
+        "radio-silence"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "contact-customs",
+        "contact-shoreline",
+        "cigarette-diplomacy",
+        "observation-post"
+      ],
+      "after": [
+        "hello-from-the-blue-helmets",
+        "roadblock-check",
+        "radio-silence"
+      ]
+    },
+    {
+      "quests": [
+        "thin-the-checkpoint",
+        "contact-lighthouse",
+        "batteries-for-the-relay",
+        "contact-interchange"
+      ],
+      "after": [
+        "contact-customs",
+        "contact-shoreline",
+        "cigarette-diplomacy",
+        "observation-post"
+      ]
+    },
+    {
+      "quests": [
+        "a-quiet-corridor",
+        "field-dressing",
+        "contact-reserve",
+        "gyroscope-for-the-drone"
+      ],
+      "after": [
+        "thin-the-checkpoint",
+        "contact-lighthouse",
+        "batteries-for-the-relay",
+        "contact-interchange"
+      ]
+    },
+    {
+      "quests": [
+        "reserve-perimeter",
+        "a-network-of-camps",
+        "lamp-for-the-tent",
+        "contact-streets"
+      ],
+      "after": [
+        "a-quiet-corridor",
+        "field-dressing",
+        "contact-reserve",
+        "gyroscope-for-the-drone"
+      ]
+    },
+    {
+      "quests": [
+        "street-patrol",
+        "data-for-my-employers",
+        "contact-ground-zero",
+        "supplies-for-the-centre",
+        "a-coastal-shelter"
+      ],
+      "after": [
+        "reserve-perimeter",
+        "a-network-of-camps",
+        "lamp-for-the-tent",
+        "contact-streets"
+      ]
+    },
+    {
+      "quests": [
+        "filters-for-the-masks",
+        "contact-labs"
+      ],
+      "after": [
+        "street-patrol",
+        "data-for-my-employers",
+        "contact-ground-zero",
+        "supplies-for-the-centre",
+        "a-coastal-shelter"
+      ]
+    },
+    {
+      "quests": [
+        "lines-of-contact"
+      ],
+      "after": [
+        "filters-for-the-masks",
+        "contact-labs"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.026,
+    "cashBaseRubles": 26000,
+    "cashStepRubles": 5000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 600,
+    "experienceStep": 120
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "a-quiet-corridor",
+      "template": "5df8a2ca86f7740bfe6df777",
+      "name": "6B2 body armor (Flora)",
+      "quantity": 1,
+      "conditionFraction": 0.6
+    },
+    {
+      "quest": "reserve-perimeter",
+      "template": "590c678286f77426c9660122",
+      "name": "IFAK individual first aid kit",
+      "quantity": 1
+    },
+    {
+      "quest": "contact-labs",
+      "template": "544fb45d4bdc2dee738b4568",
+      "name": "Salewa first aid kit",
+      "quantity": 2
+    }
+  ],
+  "quests": [
+    {
+      "id": "hello-from-the-blue-helmets",
+      "title": "Hello from the Blue Helmets",
+      "brief": "I prefer to work with people who can follow a simple instruction. Bring me two aseptic bandages. It shows you can find what is asked.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb25a4bdc2dfb738b4567",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Simple, and done. That is rare here."
+    },
+    {
+      "id": "roadblock-check",
+      "title": "Roadblock Check",
+      "brief": "The UN roadblock on Woods is being harassed. Remove four scavs there and the contract continues.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 4
+        }
+      ],
+      "finish": "Checkpoint secure. Good."
+    },
+    {
+      "id": "radio-silence",
+      "title": "Radio Silence",
+      "brief": "Our relay needs a power cord and a bundle of wires. Communication is everything.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e36c6f86f774176c10a2a7",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5c06779c86f77426e00dd782",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "We hear the region again. Thank you."
+    },
+    {
+      "id": "contact-customs",
+      "title": "Contact: Customs",
+      "brief": "Report from Customs. I want to know if it is passable.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "Passable, you say. Noted on my map."
+    },
+    {
+      "id": "contact-shoreline",
+      "title": "Contact: Shoreline",
+      "brief": "Report from Shoreline. The coast matters for supply.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Good. The coast is still reachable."
+    },
+    {
+      "id": "cigarette-diplomacy",
+      "title": "Cigarette Diplomacy",
+      "brief": "Locals talk more with a cigarette in hand. Bring three packs of Wilston.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "573476f124597737e04bf328",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Diplomacy, the old-fashioned way."
+    },
+    {
+      "id": "observation-post",
+      "title": "Observation Post",
+      "brief": "Travel to Shoreline and take three scavs. I need eyes on that coast.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 3
+        }
+      ],
+      "finish": "Observation noted."
+    },
+    {
+      "id": "thin-the-checkpoint",
+      "title": "Thin the Checkpoint",
+      "brief": "Scavs are robbing travellers on Shoreline. Remove three of them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 3
+        }
+      ],
+      "finish": "Travellers will thank you, even if they never know your name."
+    },
+    {
+      "id": "contact-lighthouse",
+      "title": "Contact: Lighthouse",
+      "brief": "Report from Lighthouse. I have heard there is someone there who controls more than the light.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "Interesting. Keep your distance from him for now."
+    },
+    {
+      "id": "batteries-for-the-relay",
+      "title": "Batteries for the Relay",
+      "brief": "Three D-size batteries. Radios eat them.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5672cb304bdc2dc2088b456a",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The relay is stable."
+    },
+    {
+      "id": "contact-interchange",
+      "title": "Contact: Interchange",
+      "brief": "Report from Interchange. Large places attract large problems.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Interchange",
+          "count": 1
+        }
+      ],
+      "finish": "Large problems indeed. Good report."
+    },
+    {
+      "id": "a-quiet-corridor",
+      "title": "A Quiet Corridor",
+      "brief": "Four scavs at Interchange keep shooting at convoys. Make the corridor quiet.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Interchange",
+          "count": 4
+        }
+      ],
+      "finish": "Quiet corridors are my favourite kind. Take this; armour is wise."
+    },
+    {
+      "id": "field-dressing",
+      "title": "Field Dressing",
+      "brief": "Our medic needs an immobilizing splint and two Esmarch tourniquets.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb3364bdc2d34748b456a",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5e831507ea0a7c419c2f9bd9",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "You may have saved a life today."
+    },
+    {
+      "id": "contact-reserve",
+      "title": "Contact: Reserve",
+      "brief": "Report from the military reserve. My employers are very interested.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "My employers will be pleased. I am pleased."
+    },
+    {
+      "id": "gyroscope-for-the-drone",
+      "title": "Gyroscope for the Drone",
+      "brief": "A military gyrotachometer. Our drone is blind without it.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d03784a86f774203e7e0c4d",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "It flies again. We see further now."
+    },
+    {
+      "id": "reserve-perimeter",
+      "title": "Reserve Perimeter",
+      "brief": "Five scavs are sitting around the Reserve perimeter. Clear them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "RezervBase",
+          "count": 5
+        }
+      ],
+      "finish": "A clean perimeter. Very good work."
+    },
+    {
+      "id": "a-network-of-camps",
+      "title": "A Network of Contacts",
+      "brief": "Contacts like gifts. Three packs of Wilston cigarettes.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "573476f124597737e04bf328",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "They will remember the gesture."
+    },
+    {
+      "id": "lamp-for-the-tent",
+      "title": "Lamp for the Tent",
+      "brief": "An ultraviolet lamp. Our medical tent needs to stay clean.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3d9c86f774385926e510",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Clean light. Thank you."
+    },
+    {
+      "id": "contact-streets",
+      "title": "Contact: Streets",
+      "brief": "Report from the city streets. Many people still live there, I think.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "Many people, many guns. Noted."
+    },
+    {
+      "id": "street-patrol",
+      "title": "Street Patrol",
+      "brief": "Four scavs on Streets are extorting civilians. Stop them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "TarkovStreets",
+          "count": 4
+        }
+      ],
+      "finish": "The civilians will sleep a little."
+    },
+    {
+      "id": "data-for-my-employers",
+      "title": "Data for My Employers",
+      "brief": "A secure flash drive. Any data might be useful.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c621186f774138d11ea29",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "I will not tell you what is on it. I may not know myself."
+    },
+    {
+      "id": "contact-ground-zero",
+      "title": "Contact: Ground Zero",
+      "brief": "Report from the city centre, Ground Zero. Take the high road in.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Sandbox_high",
+          "count": 1
+        }
+      ],
+      "finish": "So it is still standing. Remarkable."
+    },
+    {
+      "id": "supplies-for-the-centre",
+      "title": "Supplies for the Centre",
+      "brief": "Two Car first aid kits for the people near Ground Zero.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c661e86f7741e566b646a",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "They will reach the right hands."
+    },
+    {
+      "id": "a-coastal-shelter",
+      "title": "Coastal Watch",
+      "brief": "Visit Lighthouse and bring a power cord for the radio post there.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "59e36c6f86f774176c10a2a7",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Watch post online."
+    },
+    {
+      "id": "filters-for-the-masks",
+      "title": "Filters for the Masks",
+      "brief": "Two gas mask air filters. Labs air is not air.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c595c86f7747884343ad7",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Hopefully we never need them."
+    },
+    {
+      "id": "contact-labs",
+      "title": "Contact: Labs",
+      "brief": "The laboratory. You will need an access card. Go in, look, and come back alive.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "laboratory",
+          "count": 1
+        }
+      ],
+      "finish": "You came back. Many do not. I am impressed."
+    },
+    {
+      "id": "lines-of-contact",
+      "title": "Lines of Contact",
+      "brief": "Final assignment. One secure flash drive, then walk Reserve and report back.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c621186f774138d11ea29",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "You are now a reliable line of contact."
+    }
+  ]
+}

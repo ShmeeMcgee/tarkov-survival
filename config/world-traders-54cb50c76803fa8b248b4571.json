@@ -1,0 +1,98 @@
+{
+  "Schema": 1,
+  "TraderId": "54cb50c76803fa8b248b4571",
+  "CurrencyTemplate": "5449016a4bdc2d6f028b456f",
+  "RestockSeconds": 3600,
+  "Offers": [
+    {
+      "Id": "army-bandage",
+      "Template": "5751a25924597722c463c472",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "ai-2-medkit",
+      "Template": "5755356824597772cb798962",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "iskra-ration-pack",
+      "Template": "590c5d4b86f774784e1b9c45",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "can-of-beef-stew-small",
+      "Template": "57347d7224597744596b4e72",
+      "MaximumStock": 2,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "bottle-of-water-0-6l",
+      "Template": "5448fee04bdc2dbc018b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "rgd-5-hand-grenade",
+      "Template": "5448be9a4bdc2dfd2f8b456a",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "5-45x39mm-ps-gs-ammo-pack-30-pcs",
+      "Template": "57372ebf2459776862260582",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "7-62x39mm-ps-gzh-ammo-pack-20-pcs",
+      "Template": "5649ed104bdc2d3d1c8b458b",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "9x18mm-pm-pst-gzh-ammo-pack-16-pcs",
+      "Template": "573727c624597765cc785b5b",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "makarov-pm-9x18pm-pistol",
+      "Template": "5448bd6b4bdc2dfc2f8b4569",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 4.53
+    },
+    {
+      "Id": "ak-74-5-45x39-6l23-30-round-magazine",
+      "Template": "55d480c04bdc2d1d4e8b456a",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "ssh-68-steel-helmet-olive-drab",
+      "Template": "5c06c6a80db834001b735491",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 40.0
+    },
+    {
+      "Id": "6b2-body-armor-flora",
+      "Template": "5df8a2ca86f7740bfe6df777",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 20.0
+    },
+    {
+      "Id": "pp-19-01-vityaz-9x19-submachine-gun",
+      "Template": "59984ab886f7743e98271174",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "9x19mm-luger-cci-ammo-pack-50-pcs",
+      "Template": "6570259bc5d7d4cb4d07857f",
+      "MaximumStock": 4,
+      "HandbookPriceMultiplier": 2.0
+    }
+  ]
+}

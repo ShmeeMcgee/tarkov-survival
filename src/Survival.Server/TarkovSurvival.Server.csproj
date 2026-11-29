@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>0.9.1</Version>
+    <Authors>Shmees</Authors>
+    <Product>Tarkov Survival</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="SPTarkov.Common" HintPath="$(SptRuntimeDir)/SPTarkov.Common.dll" Private="false" />
+    <Reference Include="SPTarkov.DI" HintPath="$(SptRuntimeDir)/SPTarkov.DI.dll" Private="false" />
+    <Reference Include="SPTarkov.Server.Core" HintPath="$(SptRuntimeDir)/SPTarkov.Server.Core.dll" Private="false" />
+    <Reference Include="SemanticVersioning" HintPath="$(SptRuntimeDir)/SemanticVersioning.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(SptRuntimeDir)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>

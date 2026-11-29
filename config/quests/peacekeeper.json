@@ -1,0 +1,434 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "5935c25fb3acc3127c3d8cd9",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-paperwork"
+   ],
+   "after": [
+    "jaeger:sb-tracks-by-the-lake",
+    "therapist:sb-brandt-was-here"
+   ]
+  },
+  {
+   "quests": [
+    "sb-dorms-patrol"
+   ],
+   "after": [
+    "sb-paperwork"
+   ]
+  },
+  {
+   "quests": [
+    "sb-fuel-for-the-convoy"
+   ],
+   "after": [
+    "sb-dorms-patrol"
+   ]
+  },
+  {
+   "quests": [
+    "sb-customs-seals"
+   ],
+   "after": [
+    "sb-fuel-for-the-convoy"
+   ]
+  },
+  {
+   "quests": [
+    "sb-checkpoint-rumours"
+   ],
+   "after": [
+    "sb-customs-seals"
+   ]
+  },
+  {
+   "quests": [
+    "sb-blue-helmets"
+   ],
+   "after": [
+    "sb-checkpoint-rumours"
+   ]
+  },
+  {
+   "quests": [
+    "sb-spare-batteries"
+   ],
+   "after": [
+    "sb-blue-helmets"
+   ]
+  },
+  {
+   "quests": [
+    "sb-radio-parts"
+   ],
+   "after": [
+    "sb-spare-batteries"
+   ]
+  },
+  {
+   "quests": [
+    "sb-who-paid-the-ambush"
+   ],
+   "after": [
+    "sb-radio-parts"
+   ]
+  },
+  {
+   "quests": [
+    "sb-a-forged-name"
+   ],
+   "after": [
+    "sb-who-paid-the-ambush"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-second-pass"
+   ],
+   "after": [
+    "sb-a-forged-name",
+    "mechanic:sb-the-convoy-ledger",
+    "jaeger:sb-old-trails",
+    "therapist:sb-supplies-for-brandt"
+   ]
+  },
+  {
+   "quests": [
+    "sb-stamps"
+   ],
+   "after": [
+    "sb-the-second-pass"
+   ]
+  },
+  {
+   "quests": [
+    "sb-courier"
+   ],
+   "after": [
+    "sb-stamps"
+   ]
+  },
+  {
+   "quests": [
+    "sb-papers-half-done"
+   ],
+   "after": [
+    "sb-courier"
+   ]
+  },
+  {
+   "quests": [
+    "sb-clean-papers"
+   ],
+   "after": [
+    "sb-papers-half-done",
+    "fence:sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "therapist:sb-still-holding",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-exit-stamp"
+   ],
+   "after": [
+    "sb-clean-papers"
+   ]
+  },
+  {
+   "quests": [
+    "sb-last-payment"
+   ],
+   "after": [
+    "sb-exit-stamp"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-pass"
+   ],
+   "after": [
+    "sb-last-payment"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.026,
+  "cashBaseRubles": 26000,
+  "cashStepRubles": 5000,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 600,
+  "experienceStep": 120
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-paperwork",
+   "title": "Paperwork",
+   "brief": "Everything here starts with paper. Come to Customs and we will talk.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "bigmap",
+     "count": 1
+    }
+   ],
+   "finish": "You came. Good. That is a beginning."
+  },
+  {
+   "id": "sb-dorms-patrol",
+   "title": "Dorms Patrol",
+   "brief": "The dorms are full of scavs who shoot my couriers. Five of them.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "bigmap",
+     "count": 5
+    }
+   ],
+   "finish": "My couriers thank you."
+  },
+  {
+   "id": "sb-fuel-for-the-convoy",
+   "title": "Fuel for the Convoy",
+   "brief": "Nothing moves without fuel. Two metal fuel tanks.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b36a186f7742523398433",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The convoy will run."
+  },
+  {
+   "id": "sb-customs-seals",
+   "title": "Customs Seals",
+   "brief": "Seals and stamps live on flash drives now. Three of them.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5a29357286f77409c705e025",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Very useful."
+  },
+  {
+   "id": "sb-checkpoint-rumours",
+   "title": "Checkpoint Rumours",
+   "brief": "Six scavs at the old checkpoint know too much. They shouldn't.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "bigmap",
+     "count": 6
+    }
+   ],
+   "finish": "Rumours stop with them."
+  },
+  {
+   "id": "sb-blue-helmets",
+   "title": "Blue Helmets",
+   "brief": "My radios die. Bring me a military battery.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d03794386f77420415576f5",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Now I can call my people."
+  },
+  {
+   "id": "sb-spare-batteries",
+   "title": "Spare Batteries",
+   "brief": "And four AA batteries for the small ones.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5672cb124bdc2d1a0f8b4568",
+     "count": 4,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Thank you."
+  },
+  {
+   "id": "sb-radio-parts",
+   "title": "Radio Parts",
+   "brief": "Two capacitors for a radio that has seen better days.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c06782b86f77426df5407d2",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "It speaks again."
+  },
+  {
+   "id": "sb-who-paid-the-ambush",
+   "title": "Who Paid the Ambush",
+   "brief": "You want to know who sold your route. Information has a price. A secure flash drive.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c621186f774138d11ea29",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The money came through a company with no name. Same as yours, Kestrel."
+  },
+  {
+   "id": "sb-a-forged-name",
+   "title": "A Forged Name",
+   "brief": "A man without papers cannot leave. Bolts and screw nuts for my printer press - two of each.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347c5b245977448d35f6e1",
+     "count": 2,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "57347c77245977448d35f6e2",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "A name, half made. The rest will cost more."
+  },
+  {
+   "id": "sb-the-second-pass",
+   "title": "The Second Pass",
+   "brief": "Your papers need a second page. Two flash drives.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5a29357286f77409c705e025",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Page two."
+  },
+  {
+   "id": "sb-stamps",
+   "title": "Stamps",
+   "brief": "Two packs of printer paper.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "577e1c9d2459773cd707c525",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Stamped."
+  },
+  {
+   "id": "sb-courier",
+   "title": "Courier",
+   "brief": "Take a message to Reserve for me. Just go.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "RezervBase",
+     "count": 1
+    }
+   ],
+   "finish": "Delivered."
+  },
+  {
+   "id": "sb-papers-half-done",
+   "title": "Papers Half Done",
+   "brief": "Two golden neck chains. My forger likes gold.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5734758f24597738025ee253",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Half done. The last page is expensive."
+  },
+  {
+   "id": "sb-clean-papers",
+   "title": "Clean Papers",
+   "brief": "Three flash drives for the final scan.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5a29357286f77409c705e025",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Clean."
+  },
+  {
+   "id": "sb-exit-stamp",
+   "title": "Exit Stamp",
+   "brief": "Two printer paper.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "577e1c9d2459773cd707c525",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Stamped."
+  },
+  {
+   "id": "sb-last-payment",
+   "title": "Last Payment",
+   "brief": "A physical bitcoin. My last price.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59faff1d86f7746c51718c9c",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Paid."
+  },
+  {
+   "id": "sb-the-pass",
+   "title": "The Pass",
+   "brief": "Your pass. One LEDX and we are done.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c0530ee86f774697952d952",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Your name is clean. Go home, Kestrel."
+  }
+ ]
+}

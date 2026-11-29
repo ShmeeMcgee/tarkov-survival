@@ -1,0 +1,42 @@
+{
+  "Enabled": true,
+  "Notes": "Tarkov Survival balance (Claude, 2026-11-23). User: keep combat, meds, survival, player health and stamina at the game's normal values; only skills change. Factors multiply the game's own values at server start (1.0 = unchanged). Loot/gear scarcity is separate (economy.json).",
+  "Ammo": {
+    "Damage": 1.0,
+    "ArmorDamage": 1.0,
+    "HeavyBleedingDeltaAdd": 0.0,
+    "LightBleedingDeltaAdd": 0.0,
+    "DurabilityBurnModificator": 1.0
+  },
+  "Armor": {
+    "Durability": 1.0,
+    "BluntThroughput": 1.0
+  },
+  "Meds": {
+    "MedkitHpResource": 1.0,
+    "MedkitHealRate": 1.0,
+    "UseTime": 1.0
+  },
+  "Survival": {
+    "EnergyDrain": 1.0,
+    "HydrationDrain": 1.0,
+    "HeavyBleedDamage": 1.0,
+    "LightBleedDamage": 1.0,
+    "BulletFractureChance": 1.0
+  },
+  "Stamina": {
+    "Capacity": 1.0,
+    "SprintDrainRate": 1.0,
+    "BaseRestorationRate": 1.0
+  },
+  "Bots": {
+    "BossHealth": 1.0,
+    "FollowerHealth": 1.0,
+    "ScavHealth": 1.0
+  },
+  "Skills": {
+    "ProgressRate": 2.5,
+    "WeaponProgressRate": 2.0,
+    "RemoveFatigue": true
+  }
+}

@@ -1,0 +1,694 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "5a7c2eca46aef81a7ca2145d",
+  "arc": "Things Worth Repairing",
+  "progression": "tool/electronics batches toward the repair-shop theme; weapon-modification objectives deliberately excluded until the native workbench passes full lifecycle verification; route verification pending for Factory, Interchange and Streets",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "bench-basics",
+        "a-clean-workspace",
+        "insulation"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "a-place-for-parts",
+        "capacitor-shortage",
+        "wires-and-relays",
+        "cpu-salvage"
+      ],
+      "after": [
+        "bench-basics",
+        "a-clean-workspace",
+        "insulation"
+      ]
+    },
+    {
+      "quests": [
+        "cooling",
+        "drives-and-data",
+        "measure-twice",
+        "a-wall-against-wind"
+      ],
+      "after": [
+        "a-place-for-parts",
+        "capacitor-shortage",
+        "wires-and-relays",
+        "cpu-salvage"
+      ]
+    },
+    {
+      "quests": [
+        "the-pliers-problem",
+        "battery-bank",
+        "a-proper-toolset"
+      ],
+      "after": [
+        "cooling",
+        "drives-and-data",
+        "measure-twice",
+        "a-wall-against-wind"
+      ]
+    },
+    {
+      "quests": [
+        "factory-salvage",
+        "factory-squatters",
+        "a-shoreline-workshop",
+        "gunpowder-kite",
+        "weapon-parts-bin"
+      ],
+      "after": [
+        "the-pliers-problem",
+        "battery-bank",
+        "a-proper-toolset"
+      ]
+    },
+    {
+      "quests": [
+        "electric-motor",
+        "light-the-bench",
+        "magnet-hunt",
+        "interchange-electronics"
+      ],
+      "after": [
+        "factory-salvage",
+        "factory-squatters",
+        "a-shoreline-workshop",
+        "gunpowder-kite",
+        "weapon-parts-bin"
+      ]
+    },
+    {
+      "quests": [
+        "mall-security",
+        "lcd-salvage",
+        "a-lighthouse-bench",
+        "pressure-gauge"
+      ],
+      "after": [
+        "electric-motor",
+        "light-the-bench",
+        "magnet-hunt",
+        "interchange-electronics"
+      ]
+    },
+    {
+      "quests": [
+        "filing-it-down",
+        "street-workshops",
+        "military-circuits",
+        "military-cable"
+      ],
+      "after": [
+        "mall-security",
+        "lcd-salvage",
+        "a-lighthouse-bench",
+        "pressure-gauge"
+      ]
+    },
+    {
+      "quests": [
+        "a-ratchet-for-the-bench",
+        "graphics-card"
+      ],
+      "after": [
+        "filing-it-down",
+        "street-workshops",
+        "military-circuits",
+        "military-cable"
+      ]
+    },
+    {
+      "quests": [
+        "things-worth-repairing"
+      ],
+      "after": [
+        "a-ratchet-for-the-bench",
+        "graphics-card"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.02,
+    "cashBaseRubles": 22000,
+    "cashStepRubles": 4500,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 500,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "a-proper-toolset",
+      "template": "5448bd6b4bdc2dfc2f8b4569",
+      "name": "PM pistol",
+      "quantity": 1,
+      "nativePreset": "58414967245977598f1ad391",
+      "conditionFraction": 0.6
+    },
+    {
+      "quest": "a-proper-toolset",
+      "template": "5737201124597760fc4431f1",
+      "name": "9x18mm PM Pst gzh",
+      "quantity": 32
+    },
+    {
+      "quest": "military-circuits",
+      "template": "5bfd297f0db834001a669119",
+      "name": "Mosin infantry rifle",
+      "quantity": 1,
+      "nativePreset": "5c0c1e7486f7744dba7a289b",
+      "conditionFraction": 0.55
+    },
+    {
+      "quest": "military-circuits",
+      "template": "5887431f2459777e1612938f",
+      "name": "7.62x54mm R LPS gzh",
+      "quantity": 20
+    }
+  ],
+  "quests": [
+    {
+      "id": "bench-basics",
+      "title": "Bench Basics",
+      "brief": "Everything starts with screws. Two packs of screws and a screwdriver, please.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e35ef086f7741777737012",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "590c2d8786f774245b1f03f3",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The first tools of a long list."
+    },
+    {
+      "id": "a-clean-workspace",
+      "title": "Clean Contacts",
+      "brief": "Every repair starts with insulation. Three rolls of insulating tape.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734795124597738002c6176",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Clean work. Thank you."
+    },
+    {
+      "id": "insulation",
+      "title": "Insulation",
+      "brief": "Three rolls of insulating tape. Exposed wires kill more people than bullets in my shop.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734795124597738002c6176",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Safety first. Then everything else."
+    },
+    {
+      "id": "a-place-for-parts",
+      "title": "Parts Bin",
+      "brief": "I'm out of fasteners. Three packs of screws and two bolts.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e35ef086f7741777737012",
+          "count": 3,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347c5b245977448d35f6e1",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Order restored to the bins."
+    },
+    {
+      "id": "capacitor-shortage",
+      "title": "Capacitor Shortage",
+      "brief": "Four capacitors. Old radios, new problems.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c06782b86f77426df5407d2",
+          "count": 4,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The radio hums again."
+    },
+    {
+      "id": "wires-and-relays",
+      "title": "Wires and Relays",
+      "brief": "A phase control relay and a bundle of wires.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b313086f77425227d1678",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5c06779c86f77426e00dd782",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now the generator stops trying to burn the shop down."
+    },
+    {
+      "id": "cpu-salvage",
+      "title": "CPU Salvage",
+      "brief": "Two PC CPUs. Computation is cheap if you scavenge it.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "573477e124597737dd42e191",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good silicon. I can use these."
+    },
+    {
+      "id": "cooling",
+      "title": "Cooling",
+      "brief": "Two CPU fans. Hot electronics die young.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734779624597737e04bf329",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Quiet and cool. Perfect."
+    },
+    {
+      "id": "drives-and-data",
+      "title": "Drives and Data",
+      "brief": "A damaged hard drive and a DVD drive. Some data can still be read.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a386e86f77429692b27ab",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5734781f24597737e04bf32a",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Half of it is garbage. The other half might be useful."
+    },
+    {
+      "id": "measure-twice",
+      "title": "Measure Twice",
+      "brief": "A construction measuring tape. Half the parts I get are cut by eye, and it shows.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c2c9c86f774245b1f03f2",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Straight lines at last."
+    },
+    {
+      "id": "a-wall-against-wind",
+      "title": "Spare Wiring",
+      "brief": "Two bundles of wires. Everything I fix needs more of it.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c06779c86f77426e00dd782",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Wire it right, it lasts."
+    },
+    {
+      "id": "the-pliers-problem",
+      "title": "The Pliers Problem",
+      "brief": "Two pairs of pliers. They always disappear.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c2b4386f77425357b6123",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "I'll chain these to the bench."
+    },
+    {
+      "id": "battery-bank",
+      "title": "Battery Bank",
+      "brief": "Two rechargeable batteries. A bench without power is a table.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a358486f77429692b2790",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Lights on. Soldering iron on."
+    },
+    {
+      "id": "a-proper-toolset",
+      "title": "A Proper Toolset",
+      "brief": "A toolset. Then you'll see real work.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c2e1186f77425357b6124",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Real tools. Real work. Take this pistol: worn, but I tuned it."
+    },
+    {
+      "id": "factory-salvage",
+      "title": "Factory Salvage",
+      "brief": "The factory still has machines. Go and look at what's left.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "factory4_day",
+          "count": 1
+        }
+      ],
+      "finish": "Most of it is scrap. Scrap is my favourite word."
+    },
+    {
+      "id": "factory-squatters",
+      "title": "Factory Squatters",
+      "brief": "Three scavs at the factory keep stealing parts. Make them stop.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "factory4_day",
+          "count": 3
+        }
+      ],
+      "finish": "Fewer thieves, more parts."
+    },
+    {
+      "id": "a-shoreline-workshop",
+      "title": "Shoreline Pickup",
+      "brief": "The resort's electronics are rotting. Go to Shoreline and bring three capacitors.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5c06782b86f77426df5407d2",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Useful parts, saved from the salt."
+    },
+    {
+      "id": "gunpowder-kite",
+      "title": "Gunpowder Kite",
+      "brief": "Two bottles of Kite gunpowder. For reloading, nothing more.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c5a7286f7747884343aea",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Careful work only. Thank you."
+    },
+    {
+      "id": "weapon-parts-bin",
+      "title": "Weapon Parts Bin",
+      "brief": "Weapon parts. Any kind, as long as they're marked as such.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1c819a86f774771b0acd6c",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Springs, pins, one strange bolt. All useful."
+    },
+    {
+      "id": "electric-motor",
+      "title": "Electric Motor",
+      "brief": "An electric motor. I want to build a proper lathe.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b2fa286f77425227d1674",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The lathe will turn. So will my fortunes."
+    },
+    {
+      "id": "light-the-bench",
+      "title": "Light the Bench",
+      "brief": "Two light bulbs. I can't fix what I can't see.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b392c86f77425243e98fe",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Much better. Now I can see how bad your rifle is."
+    },
+    {
+      "id": "magnet-hunt",
+      "title": "Magnet Hunt",
+      "brief": "Two magnets. Small screws hide everywhere.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a391c86f774385a33c404",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Found three screws already."
+    },
+    {
+      "id": "interchange-electronics",
+      "title": "Interchange Electronics",
+      "brief": "The mall had electronics stores. Go to Interchange and look.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Interchange",
+          "count": 1
+        }
+      ],
+      "finish": "Looted, I'm sure. But looters miss things."
+    },
+    {
+      "id": "mall-security",
+      "title": "Mall Security",
+      "brief": "Four scavs at Interchange are guarding the electronics shops. Remove them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Interchange",
+          "count": 4
+        }
+      ],
+      "finish": "The shelves are ours."
+    },
+    {
+      "id": "lcd-salvage",
+      "title": "LCD Salvage",
+      "brief": "A broken LCD. The backlight is still good.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b309586f77425227d1676",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Perfect. The screen was the least interesting part."
+    },
+    {
+      "id": "a-lighthouse-bench",
+      "title": "Lighthouse Pickup",
+      "brief": "Lighthouse's substation still has relays. Visit and bring me two phase control relays.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5d1b313086f77425227d1678",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Those will keep the generators honest."
+    },
+    {
+      "id": "pressure-gauge",
+      "title": "Pressure Gauge",
+      "brief": "A pressure gauge. My compressor lies to me.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b327086f7742525194449",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Honest numbers. Rare."
+    },
+    {
+      "id": "filing-it-down",
+      "title": "Filing It Down",
+      "brief": "A set of Master files. Fine work needs fine tools.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "62a0a0bb621468534a797ad5",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Lovely. Like holding history."
+    },
+    {
+      "id": "street-workshops",
+      "title": "Street Workshops",
+      "brief": "The city has workshops on every block. Go to Streets.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "So many workshops. So many broken things."
+    },
+    {
+      "id": "military-circuits",
+      "title": "Military Circuits",
+      "brief": "A military circuit board. Good hardware lasts.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d0376a486f7747d8050965c",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Proper military quality. Here, a rifle that deserves a second life."
+    },
+    {
+      "id": "military-cable",
+      "title": "Military Cable",
+      "brief": "A military cable. My radio wants to talk further.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d0375ff86f774186372f685",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now we reach the coast without static."
+    },
+    {
+      "id": "a-ratchet-for-the-bench",
+      "title": "A Ratchet for the Bench",
+      "brief": "A ratchet wrench. My wrist is tired.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "60391afc25aff57af81f7085",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "My wrist thanks you."
+    },
+    {
+      "id": "graphics-card",
+      "title": "Graphics Card",
+      "brief": "One graphics card. Don't ask. Fine, I'll tell you: I like games.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347ca924597744596b4e71",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Don't tell anyone. Here's your payment."
+    },
+    {
+      "id": "things-worth-repairing",
+      "title": "Things Worth Repairing",
+      "brief": "Last request. One electric motor and one toolset. Then we talk as equals.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b2fa286f77425227d1674",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "590c2e1186f77425357b6124",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Some things are worth repairing. You are one of them."
+    }
+  ]
+}

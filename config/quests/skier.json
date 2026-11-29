@@ -1,0 +1,474 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "58330581ace78e27b8b10cee",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-coastline"
+   ],
+   "after": [
+    "prapor:sb-the-order-to-close",
+    "ragman:sb-last-seen-at-the-mall",
+    "mechanic:sb-tuning-in",
+    "peacekeeper:sb-papers-half-done",
+    "jaeger:sb-pikes-trail-goes-cold"
+   ]
+  },
+  {
+   "quests": [
+    "sb-resort-watch"
+   ],
+   "after": [
+    "sb-coastline"
+   ]
+  },
+  {
+   "quests": [
+    "sb-smugglers-fuel"
+   ],
+   "after": [
+    "sb-resort-watch"
+   ]
+  },
+  {
+   "quests": [
+    "sb-outboard-parts"
+   ],
+   "after": [
+    "sb-smugglers-fuel"
+   ]
+  },
+  {
+   "quests": [
+    "sb-weather-station"
+   ],
+   "after": [
+    "sb-outboard-parts"
+   ]
+  },
+  {
+   "quests": [
+    "sb-pier-guards"
+   ],
+   "after": [
+    "sb-weather-station"
+   ]
+  },
+  {
+   "quests": [
+    "sb-rope-and-nets"
+   ],
+   "after": [
+    "sb-pier-guards"
+   ]
+  },
+  {
+   "quests": [
+    "sb-bilge-pump"
+   ],
+   "after": [
+    "sb-rope-and-nets"
+   ]
+  },
+  {
+   "quests": [
+    "sb-running-lights"
+   ],
+   "after": [
+    "sb-bilge-pump"
+   ]
+  },
+  {
+   "quests": [
+    "sb-hull-patch"
+   ],
+   "after": [
+    "sb-running-lights"
+   ]
+  },
+  {
+   "quests": [
+    "sb-charts"
+   ],
+   "after": [
+    "sb-hull-patch"
+   ]
+  },
+  {
+   "quests": [
+    "sb-someone-at-the-resort"
+   ],
+   "after": [
+    "sb-charts"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-boat"
+   ],
+   "after": [
+    "sb-someone-at-the-resort",
+    "fence:sb-the-timetable",
+    "therapist:sb-still-holding",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-engine-overhaul"
+   ],
+   "after": [
+    "sb-the-boat"
+   ]
+  },
+  {
+   "quests": [
+    "sb-lighthouse-recon"
+   ],
+   "after": [
+    "sb-engine-overhaul"
+   ]
+  },
+  {
+   "quests": [
+    "sb-rogues-on-the-water"
+   ],
+   "after": [
+    "sb-lighthouse-recon"
+   ]
+  },
+  {
+   "quests": [
+    "sb-life-vests"
+   ],
+   "after": [
+    "sb-rogues-on-the-water"
+   ]
+  },
+  {
+   "quests": [
+    "sb-signal-flares"
+   ],
+   "after": [
+    "sb-life-vests"
+   ]
+  },
+  {
+   "quests": [
+    "sb-clear-the-pier"
+   ],
+   "after": [
+    "sb-signal-flares"
+   ]
+  },
+  {
+   "quests": [
+    "sb-a-seat-on-the-boat"
+   ],
+   "after": [
+    "sb-clear-the-pier"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.03,
+  "cashBaseRubles": 24000,
+  "cashStepRubles": 5000,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 500,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-coastline",
+   "title": "Coastline",
+   "brief": "Come to the coast.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Shoreline",
+     "count": 1
+    }
+   ],
+   "finish": "So you are the one Fence talks about."
+  },
+  {
+   "id": "sb-resort-watch",
+   "title": "Resort Watch",
+   "brief": "Eight scavs at the resort.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Shoreline",
+     "count": 8
+    }
+   ],
+   "finish": "The resort is mine."
+  },
+  {
+   "id": "sb-smugglers-fuel",
+   "title": "Smuggler's Fuel",
+   "brief": "Two metal fuel tanks.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b36a186f7742523398433",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Boats run on fuel."
+  },
+  {
+   "id": "sb-outboard-parts",
+   "title": "Outboard Parts",
+   "brief": "Two spark plugs.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590a3c0a86f774385a33c450",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The outboard starts."
+  },
+  {
+   "id": "sb-weather-station",
+   "title": "Weather Station",
+   "brief": "Two CPU fans for the weather station.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5734779624597737e04bf329",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Forecast: clear."
+  },
+  {
+   "id": "sb-pier-guards",
+   "title": "Pier Guards",
+   "brief": "Ten scavs on the piers.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Shoreline",
+     "count": 10
+    }
+   ],
+   "finish": "Piers are safe."
+  },
+  {
+   "id": "sb-rope-and-nets",
+   "title": "Rope and Nets",
+   "brief": "Three paracord.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c12688486f77426843c7d32",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Nets mended."
+  },
+  {
+   "id": "sb-bilge-pump",
+   "title": "Bilge Pump",
+   "brief": "Two corrugated hoses.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e35cbb86f7741778269d83",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "No more water in the boat."
+  },
+  {
+   "id": "sb-running-lights",
+   "title": "Running Lights",
+   "brief": "Four AA batteries.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5672cb124bdc2d1a0f8b4568",
+     "count": 4,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Lights work."
+  },
+  {
+   "id": "sb-hull-patch",
+   "title": "Hull Patch",
+   "brief": "Three rolls of duct tape.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347c1124597737fb1379e3",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Holding."
+  },
+  {
+   "id": "sb-charts",
+   "title": "Charts",
+   "brief": "Two diaries. For the charts.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c645c86f77412b01304d9",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Course plotted."
+  },
+  {
+   "id": "sb-someone-at-the-resort",
+   "title": "Someone at the Resort",
+   "brief": "My men found writing on a wall at the resort. Clear the six scavs around it and read it yourself.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Shoreline",
+     "count": 6
+    }
+   ],
+   "finish": "It says 'Still holding. Come back.' Signed H."
+  },
+  {
+   "id": "sb-the-boat",
+   "title": "The Boat",
+   "brief": "The boat needs fuel for a long crossing. Two metal fuel tanks.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b36a186f7742523398433",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Tanks full."
+  },
+  {
+   "id": "sb-engine-overhaul",
+   "title": "Engine Overhaul",
+   "brief": "A toolset and two spark plugs.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c2e1186f77425357b6124",
+     "count": 1,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "590a3c0a86f774385a33c450",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Engine purrs."
+  },
+  {
+   "id": "sb-lighthouse-recon",
+   "title": "Lighthouse Recon",
+   "brief": "Go and look at the Lighthouse. That's where we leave.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Lighthouse",
+     "count": 1
+    }
+   ],
+   "finish": "You've seen it."
+  },
+  {
+   "id": "sb-rogues-on-the-water",
+   "title": "Rogues on the Water",
+   "brief": "Eight scavs on the Lighthouse shore.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Lighthouse",
+     "count": 8
+    }
+   ],
+   "finish": "Shore clear."
+  },
+  {
+   "id": "sb-life-vests",
+   "title": "Life Vests",
+   "brief": "Two ripstop fabric.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af4a786f7746d3f3c3400",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Vests stitched."
+  },
+  {
+   "id": "sb-signal-flares",
+   "title": "Signal Flares",
+   "brief": "Two flare cartridges.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "62178be9d0050232da3485d9",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Signals ready."
+  },
+  {
+   "id": "sb-clear-the-pier",
+   "title": "Clear the Pier",
+   "brief": "Ten scavs at the Lighthouse.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Lighthouse",
+     "count": 10
+    }
+   ],
+   "finish": "Pier clear."
+  },
+  {
+   "id": "sb-a-seat-on-the-boat",
+   "title": "A Seat on the Boat",
+   "brief": "A seat on my boat. A graphics card - my last price.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347ca924597744596b4e71",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Your seat is waiting."
+  }
+ ]
+}

@@ -1,0 +1,479 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "5a7c2eca46aef81a7ca2145d",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-bolts-and-nuts"
+   ],
+   "after": [
+    "jaeger:sb-tracks-by-the-lake",
+    "therapist:sb-brandt-was-here"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-lathe"
+   ],
+   "after": [
+    "sb-bolts-and-nuts"
+   ]
+  },
+  {
+   "quests": [
+    "sb-factory-floor"
+   ],
+   "after": [
+    "sb-the-lathe"
+   ]
+  },
+  {
+   "quests": [
+    "sb-night-shift"
+   ],
+   "after": [
+    "sb-factory-floor"
+   ]
+  },
+  {
+   "quests": [
+    "sb-wiring"
+   ],
+   "after": [
+    "sb-night-shift"
+   ]
+  },
+  {
+   "quests": [
+    "sb-gunpowder"
+   ],
+   "after": [
+    "sb-wiring"
+   ]
+  },
+  {
+   "quests": [
+    "sb-gas-tank"
+   ],
+   "after": [
+    "sb-gunpowder"
+   ]
+  },
+  {
+   "quests": [
+    "sb-tools-of-the-trade"
+   ],
+   "after": [
+    "sb-gas-tank"
+   ]
+  },
+  {
+   "quests": [
+    "sb-staging-area"
+   ],
+   "after": [
+    "sb-tools-of-the-trade"
+   ]
+  },
+  {
+   "quests": [
+    "sb-spent-casings"
+   ],
+   "after": [
+    "sb-staging-area"
+   ]
+  },
+  {
+   "quests": [
+    "sb-engine-parts"
+   ],
+   "after": [
+    "sb-spent-casings"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-convoy-ledger"
+   ],
+   "after": [
+    "sb-engine-parts"
+   ]
+  },
+  {
+   "quests": [
+    "sb-signal-booster"
+   ],
+   "after": [
+    "sb-the-convoy-ledger",
+    "peacekeeper:sb-a-forged-name",
+    "jaeger:sb-old-trails",
+    "therapist:sb-supplies-for-brandt"
+   ]
+  },
+  {
+   "quests": [
+    "sb-frequency"
+   ],
+   "after": [
+    "sb-signal-booster"
+   ]
+  },
+  {
+   "quests": [
+    "sb-antenna"
+   ],
+   "after": [
+    "sb-frequency"
+   ]
+  },
+  {
+   "quests": [
+    "sb-tuning-in"
+   ],
+   "after": [
+    "sb-antenna"
+   ]
+  },
+  {
+   "quests": [
+    "sb-running-without-lights"
+   ],
+   "after": [
+    "sb-tuning-in",
+    "fence:sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "therapist:sb-still-holding",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-muffler"
+   ],
+   "after": [
+    "sb-running-without-lights"
+   ]
+  },
+  {
+   "quests": [
+    "sb-spare-fuel"
+   ],
+   "after": [
+    "sb-muffler"
+   ]
+  },
+  {
+   "quests": [
+    "sb-sea-trial"
+   ],
+   "after": [
+    "sb-spare-fuel"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.02,
+  "cashBaseRubles": 22000,
+  "cashStepRubles": 4500,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 500,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-bolts-and-nuts",
+   "title": "Bolts and Nuts",
+   "brief": "I build. I need bolts. Four packs.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347c5b245977448d35f6e1",
+     "count": 4,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Good start."
+  },
+  {
+   "id": "sb-the-lathe",
+   "title": "The Lathe",
+   "brief": "My lathe needs three packs of screw nuts and two corrugated hoses.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347c77245977448d35f6e2",
+     "count": 3,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "59e35cbb86f7741778269d83",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "It turns again."
+  },
+  {
+   "id": "sb-factory-floor",
+   "title": "Factory Floor",
+   "brief": "Come to the factory. See where I work.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "factory4_day",
+     "count": 1
+    }
+   ],
+   "finish": "Welcome to my workshop."
+  },
+  {
+   "id": "sb-night-shift",
+   "title": "Night Shift",
+   "brief": "Scavs on my factory floor. Six.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "factory4_day",
+     "count": 6
+    }
+   ],
+   "finish": "Floor's clean."
+  },
+  {
+   "id": "sb-wiring",
+   "title": "Wiring",
+   "brief": "Three bundles of wires.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c06779c86f77426e00dd782",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Light again."
+  },
+  {
+   "id": "sb-gunpowder",
+   "title": "Gunpowder",
+   "brief": "Two cans of Eagle gunpowder. I reload my own.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d6fc78386f77449d825f9dc",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Precision ammunition. Thank you."
+  },
+  {
+   "id": "sb-gas-tank",
+   "title": "Pressure",
+   "brief": "Two pressure gauges for the compressor.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b327086f7742525194449",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Holding pressure."
+  },
+  {
+   "id": "sb-tools-of-the-trade",
+   "title": "Tools of the Trade",
+   "brief": "A toolset. A real one.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c2e1186f77425357b6124",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Now I can teach you something."
+  },
+  {
+   "id": "sb-staging-area",
+   "title": "Staging Area",
+   "brief": "The men who ambushed you used my factory to stage. Their friends still come back. Eight of them.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "factory4_day",
+     "count": 8
+    }
+   ],
+   "finish": "They left something behind. A logbook. Bring me what I need and it's yours."
+  },
+  {
+   "id": "sb-spent-casings",
+   "title": "Cable Cutters",
+   "brief": "Two Bulbex cable cutters. Their fence is my problem.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "619cbfeb6b8a1b37a54eebfa",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Fence is open."
+  },
+  {
+   "id": "sb-engine-parts",
+   "title": "Engine Parts",
+   "brief": "Two spark plugs.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590a3c0a86f774385a33c450",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The truck runs."
+  },
+  {
+   "id": "sb-the-convoy-ledger",
+   "title": "The Convoy Ledger",
+   "brief": "The logbook, as promised. One diary for my own notes, and it's yours.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c645c86f77412b01304d9",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Read the callsign on page twelve. You know it, don't you?"
+  },
+  {
+   "id": "sb-signal-booster",
+   "title": "Signal Booster",
+   "brief": "Pike's radio could reach further. Two circuit boards.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590a3b0486f7743954552bdb",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Range doubled."
+  },
+  {
+   "id": "sb-frequency",
+   "title": "Frequency",
+   "brief": "Two CPU fans to cool the amplifier.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5734779624597737e04bf329",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "It runs cool."
+  },
+  {
+   "id": "sb-antenna",
+   "title": "Antenna",
+   "brief": "Two power cords.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e36c6f86f774176c10a2a7",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Antenna up."
+  },
+  {
+   "id": "sb-tuning-in",
+   "title": "Tuning In",
+   "brief": "A VPX module and we can record whatever comes in.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c05300686f7746dce784e5d",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Static. Then a woman's voice, very faint. Keep listening."
+  },
+  {
+   "id": "sb-running-without-lights",
+   "title": "Running Without Lights",
+   "brief": "Two light bulbs - for when we need them, and when we don't.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b392c86f77425243e98fe",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Done."
+  },
+  {
+   "id": "sb-muffler",
+   "title": "Muffler",
+   "brief": "Two corrugated hoses to muffle the engine.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e35cbb86f7741778269d83",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Quiet engine."
+  },
+  {
+   "id": "sb-spare-fuel",
+   "title": "Spare Fuel",
+   "brief": "Two metal fuel tanks, spare.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b36a186f7742523398433",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Spare fuel loaded."
+  },
+  {
+   "id": "sb-sea-trial",
+   "title": "Sea Trial",
+   "brief": "A toolset for the sea trial.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c2e1186f77425357b6124",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "She runs. You'll make it."
+  }
+ ]
+}

@@ -1,0 +1,469 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "5c0647fdd443bc2504c2d371",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-first-fire"
+   ],
+   "after": []
+  },
+  {
+   "quests": [
+    "sb-a-patch-of-ground"
+   ],
+   "after": [
+    "sb-first-fire"
+   ]
+  },
+  {
+   "quests": [
+    "sb-bed-under-pines"
+   ],
+   "after": [
+    "sb-a-patch-of-ground"
+   ]
+  },
+  {
+   "quests": [
+    "sb-kindling"
+   ],
+   "after": [
+    "sb-bed-under-pines"
+   ]
+  },
+  {
+   "quests": [
+    "sb-water-is-life"
+   ],
+   "after": [
+    "sb-kindling"
+   ]
+  },
+  {
+   "quests": [
+    "sb-oats-and-peas"
+   ],
+   "after": [
+    "sb-water-is-life"
+   ]
+  },
+  {
+   "quests": [
+    "sb-vermin"
+   ],
+   "after": [
+    "sb-oats-and-peas"
+   ]
+  },
+  {
+   "quests": [
+    "sb-snare-wire"
+   ],
+   "after": [
+    "sb-vermin"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-sawmill-path"
+   ],
+   "after": [
+    "sb-snare-wire"
+   ]
+  },
+  {
+   "quests": [
+    "sb-field-knife"
+   ],
+   "after": [
+    "sb-the-sawmill-path"
+   ]
+  },
+  {
+   "quests": [
+    "sb-a-hunters-ration"
+   ],
+   "after": [
+    "sb-field-knife"
+   ]
+  },
+  {
+   "quests": [
+    "sb-tracks-by-the-lake"
+   ],
+   "after": [
+    "sb-a-hunters-ration"
+   ]
+  },
+  {
+   "quests": [
+    "sb-long-walk"
+   ],
+   "after": [
+    "sb-tracks-by-the-lake",
+    "therapist:sb-brandt-was-here"
+   ]
+  },
+  {
+   "quests": [
+    "sb-hunting-party"
+   ],
+   "after": [
+    "sb-long-walk"
+   ]
+  },
+  {
+   "quests": [
+    "sb-smoked-meat"
+   ],
+   "after": [
+    "sb-hunting-party"
+   ]
+  },
+  {
+   "quests": [
+    "sb-old-trails"
+   ],
+   "after": [
+    "sb-smoked-meat"
+   ]
+  },
+  {
+   "quests": [
+    "sb-wolf-country"
+   ],
+   "after": [
+    "sb-old-trails",
+    "peacekeeper:sb-a-forged-name",
+    "mechanic:sb-the-convoy-ledger",
+    "therapist:sb-supplies-for-brandt"
+   ]
+  },
+  {
+   "quests": [
+    "sb-pikes-trail-goes-cold"
+   ],
+   "after": [
+    "sb-wolf-country"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-coast-path"
+   ],
+   "after": [
+    "sb-pikes-trail-goes-cold",
+    "fence:sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "therapist:sb-still-holding",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-walk-out"
+   ],
+   "after": [
+    "sb-the-coast-path"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.02,
+  "cashBaseRubles": 20000,
+  "cashStepRubles": 4500,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 450,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-first-fire",
+   "title": "First Fire",
+   "brief": "Before anything else, fire. Bring me a box of hunting matches. Not the cheap ones.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e2af2bc86f7746d3f3c33fc",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Good. You'll be warm tonight."
+  },
+  {
+   "id": "sb-a-patch-of-ground",
+   "title": "A Patch of Ground",
+   "brief": "Scavs walk these woods like they own them. Show them they don't. Three of them.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Woods",
+     "count": 3
+    }
+   ],
+   "finish": "Three fewer mouths in my forest."
+  },
+  {
+   "id": "sb-bed-under-pines",
+   "title": "A Bed Under Pines",
+   "brief": "Learn the forest before it learns you. Walk it.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Woods",
+     "count": 1
+    }
+   ],
+   "finish": "Now you know where you sleep."
+  },
+  {
+   "id": "sb-kindling",
+   "title": "Kindling",
+   "brief": "Wet wood and an empty stomach kill more men than bullets. Two blocks of dry fuel.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590a373286f774287540368b",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Dry fuel. You're learning."
+  },
+  {
+   "id": "sb-water-is-life",
+   "title": "Water Is Life",
+   "brief": "You can go days without food. Not without water. Two bottles.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5448fee04bdc2dbc018b4567",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Keep one for yourself next time."
+  },
+  {
+   "id": "sb-oats-and-peas",
+   "title": "Oats and Peas",
+   "brief": "Plain food, long shelf life. Two packs of oat flakes and a can of peas.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347d90245977448f7b7f65",
+     "count": 2,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "57347d692459774491567cf1",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "That's a week of breakfasts."
+  },
+  {
+   "id": "sb-vermin",
+   "title": "Vermin",
+   "brief": "The ones by the sawmill have been shooting at my traps. Five of them.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Woods",
+     "count": 5
+    }
+   ],
+   "finish": "Quiet again. Good."
+  },
+  {
+   "id": "sb-snare-wire",
+   "title": "Snare Wire",
+   "brief": "Snares need wire. Two bundles.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c06779c86f77426e00dd782",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Rabbit tonight, if we're lucky."
+  },
+  {
+   "id": "sb-the-sawmill-path",
+   "title": "The Sawmill Path",
+   "brief": "The road past the sawmill is the only safe way north. Clear four of them off it.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Woods",
+     "count": 4
+    }
+   ],
+   "finish": "Path's open."
+  },
+  {
+   "id": "sb-field-knife",
+   "title": "A Proper Tool",
+   "brief": "A blade is good. A multitool is better. Bring me a Leatherman.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb5454bdc2df8738b456a",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Keep yours sharp."
+  },
+  {
+   "id": "sb-a-hunters-ration",
+   "title": "A Hunter's Ration",
+   "brief": "Three big cans of stew, for the long walk you'll take one day.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347da92459774491567cf5",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Now you're thinking ahead."
+  },
+  {
+   "id": "sb-tracks-by-the-lake",
+   "title": "Tracks by the Lake",
+   "brief": "Boot prints by the lake. Military, not scav. Someone was hunting the same ground as you. Six of the ones who follow them.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Woods",
+     "count": 6
+    }
+   ],
+   "finish": "The tracks head south, then stop. Your friend? Pike, you said? Maybe."
+  },
+  {
+   "id": "sb-long-walk",
+   "title": "The Long Walk",
+   "brief": "The coast is a long walk. Take it.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Shoreline",
+     "count": 1
+    }
+   ],
+   "finish": "You can cross the zone now."
+  },
+  {
+   "id": "sb-hunting-party",
+   "title": "Hunting Party",
+   "brief": "Six scavs on Shoreline hunt what's mine.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Shoreline",
+     "count": 6
+    }
+   ],
+   "finish": "Good hunting."
+  },
+  {
+   "id": "sb-smoked-meat",
+   "title": "Smoked Meat",
+   "brief": "Three large cans of stew for the smokehouse.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347da92459774491567cf5",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "We eat well tonight."
+  },
+  {
+   "id": "sb-old-trails",
+   "title": "Old Trails",
+   "brief": "My old trails need paracord for markers. Three bundles.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c12688486f77426843c7d32",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Now you won't get lost."
+  },
+  {
+   "id": "sb-wolf-country",
+   "title": "Wolf Country",
+   "brief": "Eight scavs on Woods have been tracking you.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Woods",
+     "count": 8
+    }
+   ],
+   "finish": "They won't now."
+  },
+  {
+   "id": "sb-pikes-trail-goes-cold",
+   "title": "Pike's Trail Goes Cold",
+   "brief": "Pike's trail leads to Interchange. Go and see.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Interchange",
+     "count": 1
+    }
+   ],
+   "finish": "Nothing there but the radio. I'm sorry, Kestrel."
+  },
+  {
+   "id": "sb-the-coast-path",
+   "title": "The Coast Path",
+   "brief": "Eight scavs on the coast path at the Lighthouse.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Lighthouse",
+     "count": 8
+    }
+   ],
+   "finish": "The path is clear."
+  },
+  {
+   "id": "sb-the-walk-out",
+   "title": "The Walk Out",
+   "brief": "Walk to the Lighthouse. I'll be watching from the trees.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "Lighthouse",
+     "count": 1
+    }
+   ],
+   "finish": "Go well, Kestrel."
+  }
+ ]
+}

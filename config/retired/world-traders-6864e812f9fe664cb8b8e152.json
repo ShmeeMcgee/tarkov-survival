@@ -1,0 +1,68 @@
+{
+  "Schema": 1,
+  "TraderId": "6864e812f9fe664cb8b8e152",
+  "CurrencyTemplate": "5449016a4bdc2d6f028b456f",
+  "RestockSeconds": 3600,
+  "Offers": [
+    {
+      "Id": "can-of-humpback-salmon",
+      "Template": "57347d5f245977448b40fa81",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "pack-of-oat-flakes",
+      "Template": "57347d90245977448f7b7f65",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "bottle-of-water-0-6l",
+      "Template": "5448fee04bdc2dbc018b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "aseptic-bandage",
+      "Template": "544fb25a4bdc2dfb738b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "immobilizing-splint",
+      "Template": "544fb3364bdc2d34748b456a",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "classic-matches",
+      "Template": "57347b8b24597737dd42e192",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "can-of-green-peas",
+      "Template": "57347d692459774491567cf1",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "analgin-painkillers",
+      "Template": "544fb37f4bdc2dee738b4567",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "ushanka-ear-flap-hat",
+      "Template": "59e7708286f7742cbd762753",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "tactical-sling-bag-khaki",
+      "Template": "5ab8f04f86f774585f4237d8",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    }
+  ]
+}

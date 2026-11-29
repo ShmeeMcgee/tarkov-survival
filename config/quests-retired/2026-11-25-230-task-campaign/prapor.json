@@ -1,0 +1,667 @@
+{
+  "schema": 1,
+  "status": "authored draft; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "54cb50c76803fa8b248b4571",
+  "arc": "Keep the Roads Open",
+  "progression": "regional batches with explicit prerequisites; no retired quests or PMC-level gates",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "nuts-and-bolts",
+        "hold-it-together"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "a-woods-foothold",
+        "dry-ammunition",
+        "nails-for-the-yard",
+        "cover-the-yard",
+        "portable-power"
+      ],
+      "after": [
+        "nuts-and-bolts",
+        "hold-it-together"
+      ]
+    },
+    {
+      "quests": [
+        "clear-the-woodline"
+      ],
+      "after": [
+        "nuts-and-bolts"
+      ]
+    },
+    {
+      "quests": [
+        "factory-route",
+        "factory-interference",
+        "factory-fasteners"
+      ],
+      "after": [
+        "dry-ammunition",
+        "cover-the-yard",
+        "clear-the-woodline"
+      ]
+    },
+    {
+      "quests": [
+        "coastal-route",
+        "coastal-stop",
+        "coastal-reserve",
+        "coastal-interference",
+        "insulate-the-line",
+        "free-the-hinges"
+      ],
+      "after": [
+        "factory-route",
+        "factory-interference",
+        "factory-fasteners"
+      ]
+    },
+    {
+      "quests": [
+        "western-route",
+        "western-stop",
+        "western-reserve",
+        "western-interference",
+        "ignition-parts",
+        "feed-the-carriers"
+      ],
+      "after": [
+        "coastal-route",
+        "coastal-stop",
+        "coastal-reserve",
+        "coastal-interference"
+      ]
+    },
+    {
+      "quests": [
+        "customs-connection",
+        "customs-interference",
+        "customs-repairs",
+        "reserve-connection",
+        "reserve-interference",
+        "reserve-power"
+      ],
+      "after": [
+        "western-route",
+        "western-stop",
+        "western-reserve"
+      ]
+    },
+    {
+      "quests": [
+        "business-district",
+        "business-district-interference",
+        "city-connection",
+        "city-interference"
+      ],
+      "after": [
+        "customs-connection",
+        "reserve-connection"
+      ]
+    },
+    {
+      "quests": [
+        "keep-the-roads-open"
+      ],
+      "after": [
+        "customs-interference",
+        "reserve-interference",
+        "business-district-interference",
+        "city-interference"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.03,
+    "cashBaseRubles": 22000,
+    "cashStepRubles": 5000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 500,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "nuts-and-bolts",
+      "template": "5448bd6b4bdc2dfc2f8b4569",
+      "name": "PM pistol",
+      "quantity": 1,
+      "nativePreset": "58414967245977598f1ad391",
+      "conditionFraction": 0.7
+    },
+    {
+      "quest": "nuts-and-bolts",
+      "template": "5737201124597760fc4431f1",
+      "name": "9x18mm PM Pst gzh",
+      "quantity": 32
+    },
+    {
+      "quest": "coastal-reserve",
+      "template": "5648a7494bdc2d9d488b4583",
+      "name": "PACA soft armor",
+      "quantity": 1,
+      "conditionFraction": 0.75
+    },
+    {
+      "quest": "keep-the-roads-open",
+      "template": "5448bd6b4bdc2dfc2f8b4569",
+      "name": "PM pistol",
+      "quantity": 1,
+      "nativePreset": "58414967245977598f1ad391",
+      "conditionFraction": 0.8
+    },
+    {
+      "quest": "keep-the-roads-open",
+      "template": "5737201124597760fc4431f1",
+      "name": "9x18mm PM Pst gzh",
+      "quantity": 32
+    }
+  ],
+  "quests": [
+    {
+      "id": "nuts-and-bolts",
+      "title": "Nuts and Bolts",
+      "brief": "The supply yard needs repairs before it needs another speech. Bring two bolts and two screw nuts. I have an old working pistol for someone who can handle an ordinary delivery.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c5b245977448d35f6e1",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347c77245977448d35f6e2",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Useful parts. Take the pistol and keep it working."
+    },
+    {
+      "id": "hold-it-together",
+      "title": "Hold It Together",
+      "brief": "A torn load can scatter a week's supplies across the road. Bring two rolls of duct tape for the carriers.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c1124597737fb1379e3",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Nothing glamorous, but those loads will reach us intact."
+    },
+    {
+      "id": "a-woods-foothold",
+      "title": "A Woods Foothold",
+      "brief": "If you want my business, prove you can hold Woods. Four scavs.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 4
+        }
+      ],
+      "finish": "You hold the forest. For now."
+    },
+    {
+      "id": "dry-ammunition",
+      "title": "Dry Powder",
+      "brief": "Damp powder is useless. One pack of Kite gunpowder.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c5a7286f7747884343aea",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Dry and ready."
+    },
+    {
+      "id": "clear-the-woodline",
+      "title": "Clear the Woodline",
+      "brief": "Ordinary scavs have been taking shots at carriers on Woods. Deal with three. Leave the boss and his guards alone; this is a supply job.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 3
+        }
+      ],
+      "finish": "The carriers heard fewer shots today. Good work."
+    },
+    {
+      "id": "nails-for-the-yard",
+      "title": "Nails for the Yard",
+      "brief": "Bring two packs of nails. We are repairing crates, not building a parade ground.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c31c586f774245e3141b2",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Enough to keep the next shipment from falling apart."
+    },
+    {
+      "id": "cover-the-yard",
+      "title": "Cover the Yard",
+      "brief": "The sawmill yard crawls with scavs. Six of them on Woods.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 6
+        }
+      ],
+      "finish": "Yard is clear. Good work."
+    },
+    {
+      "id": "factory-route",
+      "title": "Factory Route",
+      "brief": "Use the transit route to reach Factory. I need to know the connection still leads somewhere people can travel.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "factory4_day",
+          "count": 1
+        }
+      ],
+      "finish": "A short route is useful only if someone checks it."
+    },
+    {
+      "id": "factory-interference",
+      "title": "Factory Interference",
+      "brief": "Clear three ordinary scavs from Factory. Watch your corners and do not pick a fight with the boss on my account.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "factory4_day",
+          "count": 3
+        }
+      ],
+      "finish": "The next carrier has a better chance now."
+    },
+    {
+      "id": "factory-fasteners",
+      "title": "Factory Fasteners",
+      "brief": "Bring two bolts and two screw nuts for the Factory loads. They need not come from Factory; a usable part is a usable part.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c5b245977448d35f6e1",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347c77245977448d35f6e2",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "No reason to waste good parts arguing about where they came from."
+    },
+    {
+      "id": "portable-power",
+      "title": "Portable Power",
+      "brief": "Bring two AA batteries. Small lamps are easier to carry than generators.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5672cb124bdc2d1a0f8b4568",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The carriers can check their loads after dark."
+    },
+    {
+      "id": "coastal-route",
+      "title": "Coastal Route",
+      "brief": "Reach Shoreline by transit. Take the other coastal jobs before you leave so you can handle them on the same trip.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "One more connection confirmed."
+    },
+    {
+      "id": "coastal-stop",
+      "title": "Coastal Stop",
+      "brief": "My convoys need to know the coast road is open. Go to Shoreline.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Road confirmed."
+    },
+    {
+      "id": "coastal-reserve",
+      "title": "Coastal Reserve",
+      "brief": "Two bolts for the trucks, and three scavs on Shoreline who keep shooting at them.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c5b245977448d35f6e1",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 3
+        }
+      ],
+      "finish": "Convoy will pass."
+    },
+    {
+      "id": "coastal-interference",
+      "title": "Coastal Interference",
+      "brief": "Deal with three ordinary scavs on Shoreline. I need the local supply route quieter, not the resort cleared of every dangerous man.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 3
+        }
+      ],
+      "finish": "That will make the next delivery less of a gamble."
+    },
+    {
+      "id": "insulate-the-line",
+      "title": "Insulate the Line",
+      "brief": "Bring two rolls of insulating tape. The radios have enough problems without bare wire touching the cases.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734795124597738002c6176",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good. One less repair for the men to improvise."
+    },
+    {
+      "id": "free-the-hinges",
+      "title": "Free the Hinges",
+      "brief": "Bring one small can of WD-40. Some supply lockers have spent too many winters outside.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c5bbd86f774785762df04",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "A locker that opens is worth more than a heroic story about kicking it."
+    },
+    {
+      "id": "western-route",
+      "title": "Western Route",
+      "brief": "Reach Lighthouse through transit. Take the shelter and reserve jobs with you; no need for a separate trip for every signature.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "We can put a western stop on the route."
+    },
+    {
+      "id": "western-stop",
+      "title": "Western Stop",
+      "brief": "Western route next. Visit Lighthouse.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "West is open."
+    },
+    {
+      "id": "western-reserve",
+      "title": "Western Reserve",
+      "brief": "Three screw nuts for the axles, and three scavs on Lighthouse.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c77245977448d35f6e2",
+          "count": 3,
+          "foundInRaid": true
+        },
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 3
+        }
+      ],
+      "finish": "Good. Very good."
+    },
+    {
+      "id": "western-interference",
+      "title": "Western Interference",
+      "brief": "Deal with three ordinary Lighthouse scavs. Rogues and boss guards are not targets for this order.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 3
+        }
+      ],
+      "finish": "The carriers needed breathing room, and you gave them some."
+    },
+    {
+      "id": "ignition-parts",
+      "title": "Ignition Parts",
+      "brief": "Bring two spark plugs for the maintenance pile. I would rather have the parts before a vehicle stops moving.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3c0a86f774385a33c450",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Repairs go faster when nobody has to search for the last small part."
+    },
+    {
+      "id": "feed-the-carriers",
+      "title": "Feed the Carriers",
+      "brief": "Bring two bottles of water and an Iskra pack. An empty stomach makes even a clear road feel longer.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5448fee04bdc2dbc018b4567",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "590c5d4b86f774784e1b9c45",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Practical supplies for practical work."
+    },
+    {
+      "id": "customs-connection",
+      "title": "Customs Connection",
+      "brief": "Reach Customs by transit. Confirm the route before we send a load that way.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "Customs is back on the route sheet."
+    },
+    {
+      "id": "customs-interference",
+      "title": "Customs Interference",
+      "brief": "Deal with three ordinary scavs on Customs. You do not need to hunt a boss or enter a particular room.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "bigmap",
+          "count": 3
+        }
+      ],
+      "finish": "That is enough pressure off the carriers for now."
+    },
+    {
+      "id": "customs-repairs",
+      "title": "Customs Repairs",
+      "brief": "Bring two packs of nails for the loads going through Customs. Use the same ordinary stock you would trust for your own crates.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c31c586f774245e3141b2",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The crates can make another journey."
+    },
+    {
+      "id": "reserve-connection",
+      "title": "Reserve Connection",
+      "brief": "Reach Reserve through transit. Check the connection and keep moving; this is not an order to take a bunker.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "A useful connection, if we treat it carefully."
+    },
+    {
+      "id": "reserve-interference",
+      "title": "Reserve Interference",
+      "brief": "Deal with three ordinary scavs on Reserve. Raiders, bosses and guards are outside this job.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "RezervBase",
+          "count": 3
+        }
+      ],
+      "finish": "You did the job without turning it into a siege."
+    },
+    {
+      "id": "reserve-power",
+      "title": "Reserve Power",
+      "brief": "Bring three AA batteries for the Reserve supply packs. Keep the heavy equipment for somebody with a truck.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5672cb124bdc2d1a0f8b4568",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Small loads are the ones we can actually move."
+    },
+    {
+      "id": "business-district",
+      "title": "Business District",
+      "brief": "Reach Ground Zero through the transit network. The people there still need a way to reach the rest of Tarkov.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Sandbox_high",
+          "count": 1
+        }
+      ],
+      "finish": "Another place we can reach without starting over."
+    },
+    {
+      "id": "business-district-interference",
+      "title": "Business District Interference",
+      "brief": "Deal with three ordinary scavs in Ground Zero. Keep the job local and leave when you have done enough.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Sandbox_high",
+          "count": 3
+        }
+      ],
+      "finish": "The district has a little more room to breathe."
+    },
+    {
+      "id": "city-connection",
+      "title": "City Connection",
+      "brief": "Reach the Streets of Tarkov by transit. A city route is worth having even when we cannot hold every street.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "We have a connection. That is better than a rumor."
+    },
+    {
+      "id": "city-interference",
+      "title": "City Interference",
+      "brief": "Deal with three ordinary scavs on Streets. No special weapon, no time limit and no boss hunt. Come back when the work is done.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "TarkovStreets",
+          "count": 3
+        }
+      ],
+      "finish": "A clear stretch of road is a better reward than another empty boast."
+    },
+    {
+      "id": "keep-the-roads-open",
+      "title": "Keep the Roads Open",
+      "brief": "Final job. Five scavs each on Woods, Shoreline and Lighthouse. Then the roads are ours.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 5
+        },
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 5
+        },
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 5
+        }
+      ],
+      "finish": "The roads stay open because of you."
+    }
+  ]
+}

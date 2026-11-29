@@ -1,0 +1,400 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, Customs/Interchange route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "579dc571d53a0658a154fbec",
+  "arc": "Nothing Goes to Waste",
+  "progression": "regional salvage batches with explicit prerequisites; no scav-kill objectives (Fence's native scav-standing penalty would fight the line); no retired quests or PMC-level gates",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "odds-and-ends",
+        "light-for-the-yard",
+        "a-salvage-shelf"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "copper-in-the-walls",
+        "small-sparks",
+        "a-yard-for-salvage",
+        "shoreline-scrapyard"
+      ],
+      "after": [
+        "odds-and-ends",
+        "light-for-the-yard"
+      ]
+    },
+    {
+      "quests": [
+        "coastal-salvage-shelf",
+        "hoses-and-seals",
+        "cleaner-than-it-looks"
+      ],
+      "after": [
+        "shoreline-scrapyard",
+        "a-salvage-shelf"
+      ]
+    },
+    {
+      "quests": [
+        "lighthouse-scrapyard",
+        "a-third-shelf",
+        "batteries-not-included"
+      ],
+      "after": [
+        "coastal-salvage-shelf"
+      ]
+    },
+    {
+      "quests": [
+        "customs-odds",
+        "interchange-odds",
+        "sparks-and-plugs",
+        "fabric-for-patching"
+      ],
+      "after": [
+        "lighthouse-scrapyard",
+        "a-third-shelf"
+      ]
+    },
+    {
+      "quests": [
+        "nothing-goes-to-waste"
+      ],
+      "after": [
+        "customs-odds",
+        "interchange-odds",
+        "sparks-and-plugs"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.36,
+    "cashBaseRubles": 18000,
+    "cashStepRubles": 4000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 400,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "a-yard-for-salvage",
+      "template": "56e335e4d2720b6c058b456d",
+      "name": "Scav backpack",
+      "quantity": 1
+    },
+    {
+      "quest": "batteries-not-included",
+      "template": "54491c4f4bdc2db1078b4568",
+      "name": "MP-133 shotgun",
+      "quantity": 1,
+      "nativePreset": "584148f2245977598f1ad387",
+      "conditionFraction": 0.55
+    },
+    {
+      "quest": "batteries-not-included",
+      "template": "560d5e524bdc2d25448b4571",
+      "name": "12/70 7mm buckshot",
+      "quantity": 20
+    },
+    {
+      "quest": "nothing-goes-to-waste",
+      "template": "544fb45d4bdc2dee738b4568",
+      "name": "Salewa first aid kit",
+      "quantity": 1
+    }
+  ],
+  "quests": [
+    {
+      "id": "odds-and-ends",
+      "title": "Odds and Ends",
+      "brief": "Everyone walks past the useful junk on the way to something shiny. I don't. Bring me two rolls of duct tape and two packs of screws, and we can talk about real work.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c1124597737fb1379e3",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "59e35ef086f7741777737012",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good. Most people would have thrown these away."
+    },
+    {
+      "id": "light-for-the-yard",
+      "title": "Light for the Yard",
+      "brief": "A dark yard gets robbed. Find me one working light bulb. Doesn't matter where it came from.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b392c86f77425243e98fe",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Fine. Now I can see who's stealing from me."
+    },
+    {
+      "id": "a-salvage-shelf",
+      "title": "Salvage Run",
+      "brief": "Everything breaks, and everything gets taped. Bring three rolls of duct tape.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c1124597737fb1379e3",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Sticky business. I like it."
+    },
+    {
+      "id": "copper-in-the-walls",
+      "title": "Copper in the Walls",
+      "brief": "Half the copper in this region is still inside walls nobody lives behind. Pull out two bundles of wire.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c06779c86f77426e00dd782",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Copper always has a buyer. Always."
+    },
+    {
+      "id": "small-sparks",
+      "title": "Small Sparks",
+      "brief": "My radio eats capacitors. Bring three and don't ask what I listen to.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c06782b86f77426df5407d2",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Static's better already."
+    },
+    {
+      "id": "a-yard-for-salvage",
+      "title": "Scrap Wire",
+      "brief": "Wire is wire, and people pay for it. Two bundles.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c06779c86f77426e00dd782",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Copper never goes out of fashion."
+    },
+    {
+      "id": "shoreline-scrapyard",
+      "title": "Shoreline Scrapyard",
+      "brief": "The coast is full of boats, pipes and things people abandoned in a hurry. Go to Shoreline and look at it with my eyes.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Told you. Scrap everywhere."
+    },
+    {
+      "id": "coastal-salvage-shelf",
+      "title": "Coastal Salvage",
+      "brief": "The coast is full of rusting junk worth something. Go to Shoreline and come back with three packs of screws.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "59e35ef086f7741777737012",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "See? Nothing goes to waste."
+    },
+    {
+      "id": "hoses-and-seals",
+      "title": "Hoses and Seals",
+      "brief": "The coast pumps need hoses that don't leak. Bring two corrugated hoses.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e35cbb86f7741778269d83",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "They'll hold. Probably."
+    },
+    {
+      "id": "cleaner-than-it-looks",
+      "title": "Cleaner Than It Looks",
+      "brief": "Nobody trades with a filthy stall. Two bottles of bleach and a window cleaner. Yes, really.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e3556c86f7741776641ac2",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "59e358a886f7741776641ac3",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Smells terrible. Looks honest."
+    },
+    {
+      "id": "lighthouse-scrapyard",
+      "title": "Lighthouse Scrapyard",
+      "brief": "Further north there's a coast with fewer people and more leftovers. Go to Lighthouse and come back in one piece.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "Quiet up there. Quiet means unclaimed."
+    },
+    {
+      "id": "a-third-shelf",
+      "title": "Lighthouse Scrap",
+      "brief": "The lighthouse keepers burn through bulbs. Visit Lighthouse and bring me two light bulbs to resell.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5d1b392c86f77425243e98fe",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Bright idea, wasn't it?"
+    },
+    {
+      "id": "batteries-not-included",
+      "title": "Batteries Not Included",
+      "brief": "I found a shotgun that still works. It's ugly and worn, but it works. Bring me one rechargeable battery and it's yours, with a few shells.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a358486f77429692b2790",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Here. Keep it clean and it'll keep you breathing."
+    },
+    {
+      "id": "customs-odds",
+      "title": "Customs Odds",
+      "brief": "The old customs zone used to move everything. See what's left. Travel to Customs and come back.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "Picked clean on top. Not underneath."
+    },
+    {
+      "id": "interchange-odds",
+      "title": "Interchange Odds",
+      "brief": "That giant mall still has storerooms nobody counted. Go to Interchange and look around.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Interchange",
+          "count": 1
+        }
+      ],
+      "finish": "Big place. Big losses. Good for us."
+    },
+    {
+      "id": "sparks-and-plugs",
+      "title": "Sparks and Plugs",
+      "brief": "Generators don't start on hope. Bring two spark plugs.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3c0a86f774385a33c450",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now the lights stay on."
+    },
+    {
+      "id": "fabric-for-patching",
+      "title": "Fabric for Patching",
+      "brief": "Tents tear, bags tear, people tear. Two pieces of ripstop and two of fleece.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af4a786f7746d3f3c3400",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5e2af47786f7746d404f3aaa",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Someone will sleep warmer because of this. Don't tell anyone I care."
+    },
+    {
+      "id": "nothing-goes-to-waste",
+      "title": "Nothing Goes to Waste",
+      "brief": "Last thing. Two rechargeable batteries and two rolls of ripstop. Do that and you're part of my network, not a customer.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a358486f77429692b2790",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5e2af4a786f7746d3f3c3400",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Nothing you find goes to waste now."
+    }
+  ]
+}

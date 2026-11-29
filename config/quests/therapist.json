@@ -1,0 +1,535 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "54cb57776803fa99248b456e",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-clean-hands"
+   ],
+   "after": []
+  },
+  {
+   "quests": [
+    "sb-splints"
+   ],
+   "after": [
+    "sb-clean-hands"
+   ]
+  },
+  {
+   "quests": [
+    "sb-boiling-water"
+   ],
+   "after": [
+    "sb-splints"
+   ]
+  },
+  {
+   "quests": [
+    "sb-a-man-with-a-radio"
+   ],
+   "after": [
+    "sb-boiling-water"
+   ]
+  },
+  {
+   "quests": [
+    "sb-peroxide"
+   ],
+   "after": [
+    "sb-a-man-with-a-radio"
+   ]
+  },
+  {
+   "quests": [
+    "sb-clinic-run"
+   ],
+   "after": [
+    "sb-peroxide"
+   ]
+  },
+  {
+   "quests": [
+    "sb-fevers"
+   ],
+   "after": [
+    "sb-clinic-run"
+   ]
+  },
+  {
+   "quests": [
+    "sb-ration-packs"
+   ],
+   "after": [
+    "sb-fevers"
+   ]
+  },
+  {
+   "quests": [
+    "sb-wound-kit"
+   ],
+   "after": [
+    "sb-ration-packs"
+   ]
+  },
+  {
+   "quests": [
+    "sb-saline"
+   ],
+   "after": [
+    "sb-wound-kit"
+   ]
+  },
+  {
+   "quests": [
+    "sb-house-calls"
+   ],
+   "after": [
+    "sb-saline"
+   ]
+  },
+  {
+   "quests": [
+    "sb-brandt-was-here"
+   ],
+   "after": [
+    "sb-house-calls"
+   ]
+  },
+  {
+   "quests": [
+    "sb-field-hospital"
+   ],
+   "after": [
+    "sb-brandt-was-here",
+    "jaeger:sb-tracks-by-the-lake"
+   ]
+  },
+  {
+   "quests": [
+    "sb-antiseptic"
+   ],
+   "after": [
+    "sb-field-hospital"
+   ]
+  },
+  {
+   "quests": [
+    "sb-instruments"
+   ],
+   "after": [
+    "sb-antiseptic"
+   ]
+  },
+  {
+   "quests": [
+    "sb-supplies-for-brandt"
+   ],
+   "after": [
+    "sb-instruments"
+   ]
+  },
+  {
+   "quests": [
+    "sb-hollows-list"
+   ],
+   "after": [
+    "sb-supplies-for-brandt",
+    "prapor:sb-the-order-to-close",
+    "ragman:sb-last-seen-at-the-mall",
+    "mechanic:sb-tuning-in",
+    "peacekeeper:sb-papers-half-done",
+    "jaeger:sb-pikes-trail-goes-cold"
+   ]
+  },
+  {
+   "quests": [
+    "sb-morphine"
+   ],
+   "after": [
+    "sb-hollows-list"
+   ]
+  },
+  {
+   "quests": [
+    "sb-field-surgery"
+   ],
+   "after": [
+    "sb-morphine"
+   ]
+  },
+  {
+   "quests": [
+    "sb-still-holding"
+   ],
+   "after": [
+    "sb-field-surgery"
+   ]
+  },
+  {
+   "quests": [
+    "sb-medicine-for-the-road"
+   ],
+   "after": [
+    "sb-still-holding",
+    "fence:sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-come-back-for-them"
+   ],
+   "after": [
+    "sb-medicine-for-the-road"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.03,
+  "cashBaseRubles": 20000,
+  "cashStepRubles": 5000,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 500,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-clean-hands",
+   "title": "Clean Hands",
+   "brief": "Half my patients die from dirty dressings. Three aseptic bandages.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb25a4bdc2dfb738b4567",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Thank you. Truly."
+  },
+  {
+   "id": "sb-splints",
+   "title": "Splints",
+   "brief": "Broken legs everywhere this month. Two splints.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb3364bdc2d34748b456a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Two people walk again."
+  },
+  {
+   "id": "sb-boiling-water",
+   "title": "Boiling Water",
+   "brief": "Water and fire, the oldest medicine. Two bottles and a lighter.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5448fee04bdc2dbc018b4567",
+     "count": 2,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "56742c284bdc2d98058b456d",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Simple things save lives."
+  },
+  {
+   "id": "sb-a-man-with-a-radio",
+   "title": "A Man With a Radio",
+   "brief": "In October I treated a man with a radio operator's hands. He asked about someone called Kestrel. Bring me painkillers and I'll remember more.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb37f4bdc2dee738b4567",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "His name was Brandt. Shrapnel in the leg. He was alive when he left."
+  },
+  {
+   "id": "sb-peroxide",
+   "title": "Peroxide",
+   "brief": "I'm cleaning wounds with vodka. Bring me hydrogen peroxide, two bottles.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e361e886f774176c10a2a5",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Much better than vodka."
+  },
+  {
+   "id": "sb-clinic-run",
+   "title": "Clinic Run",
+   "brief": "The clinics on Customs still have shelves. Go and look - just look, for now.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "bigmap",
+     "count": 1
+    }
+   ],
+   "finish": "So the road to Customs is open. Good to know."
+  },
+  {
+   "id": "sb-fevers",
+   "title": "Fevers",
+   "brief": "Infection is the real killer here. Two packs of Augmentin.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c695186f7741e566b64a2",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Two fevers broken."
+  },
+  {
+   "id": "sb-ration-packs",
+   "title": "Ration Packs",
+   "brief": "Sick people need food they can keep down. Two Iskra packs.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c5d4b86f774784e1b9c45",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Thank you."
+  },
+  {
+   "id": "sb-wound-kit",
+   "title": "Wound Kit",
+   "brief": "A CAT tourniquet and two bandages. Someone always needs them.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "60098af40accd37ef2175f27",
+     "count": 1,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "544fb25a4bdc2dfb738b4567",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "This one goes in my own bag."
+  },
+  {
+   "id": "sb-saline",
+   "title": "Saline",
+   "brief": "Two bottles of saline. Dehydration kills slowly, then fast.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e3606886f77417674759a5",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Good."
+  },
+  {
+   "id": "sb-house-calls",
+   "title": "House Calls",
+   "brief": "I can't visit my patients while scavs watch the roads. Five of them, on Woods.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "Woods",
+     "count": 5
+    }
+   ],
+   "finish": "The roads are quieter. I'll go tomorrow."
+  },
+  {
+   "id": "sb-brandt-was-here",
+   "title": "Brandt Was Here",
+   "brief": "Brandt left notes in my van - in somebody's diary he'd found. Bring me another diary and I'll trade you his pages.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c645c86f77412b01304d9",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "His notes. A convoy, a factory, a callsign. Read them carefully, Kestrel."
+  },
+  {
+   "id": "sb-field-hospital",
+   "title": "Field Hospital",
+   "brief": "Two Surv12 kits. I am setting up a field hospital.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d02797c86f774203f38e30a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Patients have somewhere to go now."
+  },
+  {
+   "id": "sb-antiseptic",
+   "title": "Antiseptic",
+   "brief": "Three bottles of hydrogen peroxide.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e361e886f774176c10a2a5",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Clean wounds heal."
+  },
+  {
+   "id": "sb-instruments",
+   "title": "Instruments",
+   "brief": "Two sets of medical tools.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "619cc01e0a7c3a1a2731940c",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Surgery is possible again."
+  },
+  {
+   "id": "sb-supplies-for-brandt",
+   "title": "Supplies for Brandt",
+   "brief": "Brandt sent word. He's hiding, and his leg is bad. A Salewa and two bandages - I'll make sure they reach him.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb45d4bdc2dee738b4568",
+     "count": 1,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "544fb25a4bdc2dfb738b4567",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "They'll reach him. He asked if you were alive. I said yes."
+  },
+  {
+   "id": "sb-hollows-list",
+   "title": "Hollow's List",
+   "brief": "Hollow is alive. She sent a list. Two Surv12 kits first.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d02797c86f774203f38e30a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "She's patching up people in the resort basement."
+  },
+  {
+   "id": "sb-morphine",
+   "title": "Morphine",
+   "brief": "Two morphine injectors.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb3f34bdc2d03748b456a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "For Brandt's leg."
+  },
+  {
+   "id": "sb-field-surgery",
+   "title": "Field Surgery",
+   "brief": "A CMS kit.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d02778e86f774203e7dedbe",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Brandt will keep the leg."
+  },
+  {
+   "id": "sb-still-holding",
+   "title": "Still Holding",
+   "brief": "Two Salewa kits for Hollow's people.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "544fb45d4bdc2dee738b4568",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "She said: 'Tell him we're still holding.'"
+  },
+  {
+   "id": "sb-medicine-for-the-road",
+   "title": "Medicine for the Road",
+   "brief": "Two Surv12 kits for the crossing.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d02797c86f774203f38e30a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Take care of yourself."
+  },
+  {
+   "id": "sb-come-back-for-them",
+   "title": "Come Back for Them",
+   "brief": "Brandt and Hollow will stay with me until you come back for them. A CMS kit so I can keep my promise.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d02778e86f774203e7dedbe",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Go. And come back for them."
+  }
+ ]
+}

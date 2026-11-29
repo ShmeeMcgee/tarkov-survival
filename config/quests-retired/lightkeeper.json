@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "638f541a29ffd1183d187f57",
+  "arc": "Signals Through the Fog",
+  "progression": "self-contained late regional line with no vanilla unlock dependencies; available from the start in replacement mode; Labs visit consumes the native card; route verification pending",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "a-signal-received",
+        "a-place-near-the-light"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "power-cords",
+        "quiet-the-shore",
+        "a-bed-in-the-fog"
+      ],
+      "after": [
+        "a-signal-received",
+        "a-place-near-the-light"
+      ]
+    },
+    {
+      "quests": [
+        "radio-transmitter",
+        "ultraviolet",
+        "signal-shoreline",
+        "signal-woods"
+      ],
+      "after": [
+        "power-cords",
+        "quiet-the-shore",
+        "a-bed-in-the-fog"
+      ]
+    },
+    {
+      "quests": [
+        "lens-for-the-lamp",
+        "signal-reserve",
+        "signal-streets",
+        "flash-drives"
+      ],
+      "after": [
+        "radio-transmitter",
+        "ultraviolet",
+        "signal-shoreline",
+        "signal-woods"
+      ]
+    },
+    {
+      "quests": [
+        "signal-labs"
+      ],
+      "after": [
+        "lens-for-the-lamp",
+        "signal-reserve",
+        "signal-streets",
+        "flash-drives"
+      ]
+    },
+    {
+      "quests": [
+        "signals-through-the-fog"
+      ],
+      "after": [
+        "signal-labs"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.02,
+    "cashBaseRubles": 40000,
+    "cashStepRubles": 6000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 900,
+    "experienceStep": 150
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "signal-labs",
+      "template": "590c657e86f77412b013051d",
+      "name": "Grizzly medical kit",
+      "quantity": 1
+    }
+  ],
+  "quests": [
+    {
+      "id": "a-signal-received",
+      "title": "A Signal Received",
+      "brief": "...You came. Good. The fog carries many voices. Bring two light bulbs. Light is the first signal.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b392c86f77425243e98fe",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "The lamp burns. I see you."
+    },
+    {
+      "id": "a-place-near-the-light",
+      "title": "Near the Light",
+      "brief": "Come to the Lighthouse. I do not deal with voices on a radio.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "You came. That is a start."
+    },
+    {
+      "id": "power-cords",
+      "title": "Power Cords",
+      "brief": "Two power cords. The light is hungry.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e36c6f86f774176c10a2a7",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "It eats. It shines."
+    },
+    {
+      "id": "quiet-the-shore",
+      "title": "Quiet the Shore",
+      "brief": "Five scavs on Lighthouse disturb the signal. Silence them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 5
+        }
+      ],
+      "finish": "The noise fades."
+    },
+    {
+      "id": "a-bed-in-the-fog",
+      "title": "Fog Lamps",
+      "brief": "The fog swallows the coast at night. Two light bulbs.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b392c86f77425243e98fe",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "The light will reach a little further."
+    },
+    {
+      "id": "radio-transmitter",
+      "title": "A Transmitter",
+      "brief": "A military power filter. The signal must reach further.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d0378d486f77420421a5ff4",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Further. Yes."
+    },
+    {
+      "id": "ultraviolet",
+      "title": "Ultraviolet",
+      "brief": "An ultraviolet lamp. Some signals are invisible.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3d9c86f774385926e510",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Now you see what I see. Partly."
+    },
+    {
+      "id": "signal-shoreline",
+      "title": "Signal: Shoreline",
+      "brief": "Go to Shoreline. Listen to the old radio towers there.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Static. And under the static, voices."
+    },
+    {
+      "id": "signal-woods",
+      "title": "Signal: Woods",
+      "brief": "My relay in the woods chewed through its cable. One power cord.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e36c6f86f774176c10a2a7",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "The signal returns."
+    },
+    {
+      "id": "lens-for-the-lamp",
+      "title": "Lens for the Lamp",
+      "brief": "A NIXXOR lens. The beam must be focused.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d1b2ffd86f77425243e8d17",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Focused. Like you should be."
+    },
+    {
+      "id": "signal-reserve",
+      "title": "Signal: Reserve",
+      "brief": "Go to Reserve. Old antennas still stand there.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "They still hum. Interesting."
+    },
+    {
+      "id": "signal-streets",
+      "title": "Signal: Streets",
+      "brief": "Go to the city streets. Someone there broadcasts at night.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "Not a friend. Not yet an enemy."
+    },
+    {
+      "id": "flash-drives",
+      "title": "Data in the Dark",
+      "brief": "A military flash drive. Signals are only noise without data.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "62a0a16d0b9d3c46de5b6e97",
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Meaning, at last."
+    },
+    {
+      "id": "signal-labs",
+      "title": "Signal: Labs",
+      "brief": "Go into the laboratory with a card. The fog began there.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "laboratory",
+          "count": 1
+        }
+      ],
+      "finish": "You returned. Many do not. The fog will remember."
+    },
+    {
+      "id": "signals-through-the-fog",
+      "title": "Signals Through the Fog",
+      "brief": "One military power filter, and walk Shoreline and Lighthouse once more so I can see your route on my screens.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5d0378d486f77420421a5ff4",
+          "count": 1,
+          "foundInRaid": false
+        },
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "Your signal comes through the fog clearly now."
+    }
+  ]
+}

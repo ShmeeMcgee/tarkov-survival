@@ -1,0 +1,17 @@
+{
+  "MeleeYield": 10,
+  "TreeRegrowthSeconds": 1800,
+  "CorpseLifetimeSeconds": 86400,
+  "WoodCosts": {
+    "foundation": 12,
+    "floor": 8,
+    "wall": 8,
+    "doorway": 8,
+    "door": 5,
+    "roof": 8,
+    "ramp": 10,
+    "storage": 8,
+    "bedroll": 4,
+    "workbench": 30
+  }
+}

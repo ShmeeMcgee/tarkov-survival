@@ -1,0 +1,547 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "5ac3b934156ae10c4430e83c",
+  "arc": "Dressed to Stay",
+  "progression": "clothing/carrying batches; equipment rewards are carrying capacity and low-tier worn armor only; route verification pending for Customs, Interchange and Streets",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "dressed-for-the-weather",
+        "needle-and-thread",
+        "a-wardrobe"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "ripstop-repairs",
+        "caps-for-the-crew",
+        "cordura",
+        "soap-and-water"
+      ],
+      "after": [
+        "dressed-for-the-weather",
+        "needle-and-thread",
+        "a-wardrobe"
+      ]
+    },
+    {
+      "quests": [
+        "a-coastal-shop",
+        "resort-wardrobe",
+        "unwelcome-guests",
+        "masks-for-the-dust"
+      ],
+      "after": [
+        "ripstop-repairs",
+        "caps-for-the-crew",
+        "cordura",
+        "soap-and-water"
+      ]
+    },
+    {
+      "quests": [
+        "a-better-rig",
+        "aramid",
+        "a-helmet-shell",
+        "customs-wardrobe"
+      ],
+      "after": [
+        "a-coastal-shop",
+        "resort-wardrobe",
+        "unwelcome-guests",
+        "masks-for-the-dust"
+      ]
+    },
+    {
+      "quests": [
+        "the-dorm-problem",
+        "winter-hats",
+        "paracord",
+        "a-lighthouse-wardrobe"
+      ],
+      "after": [
+        "a-better-rig",
+        "aramid",
+        "a-helmet-shell",
+        "customs-wardrobe"
+      ]
+    },
+    {
+      "quests": [
+        "cowboy-hat",
+        "interchange-boutiques",
+        "boutique-security",
+        "kevlar-tape"
+      ],
+      "after": [
+        "the-dorm-problem",
+        "winter-hats",
+        "paracord",
+        "a-lighthouse-wardrobe"
+      ]
+    },
+    {
+      "quests": [
+        "a-backpack-frame",
+        "street-tailors",
+        "a-shroud"
+      ],
+      "after": [
+        "cowboy-hat",
+        "interchange-boutiques",
+        "boutique-security",
+        "kevlar-tape"
+      ]
+    },
+    {
+      "quests": [
+        "dressed-to-stay"
+      ],
+      "after": [
+        "a-backpack-frame",
+        "street-tailors",
+        "a-shroud"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.025,
+    "cashBaseRubles": 22000,
+    "cashStepRubles": 4500,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 450,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "cordura",
+      "template": "56e335e4d2720b6c058b456d",
+      "name": "Scav backpack",
+      "quantity": 1
+    },
+    {
+      "quest": "the-dorm-problem",
+      "template": "5fd4c4fa16cac650092f6771",
+      "name": "DIY IDEA chest rig",
+      "quantity": 1
+    },
+    {
+      "quest": "dressed-to-stay",
+      "template": "5df8a2ca86f7740bfe6df777",
+      "name": "6B2 body armor (Flora)",
+      "quantity": 1,
+      "conditionFraction": 0.7
+    },
+    {
+      "quest": "dressed-to-stay",
+      "template": "56e33634d2720bd8058b456b",
+      "name": "Duffle bag",
+      "quantity": 1
+    }
+  ],
+  "quests": [
+    {
+      "id": "dressed-for-the-weather",
+      "title": "Dressed for the Weather",
+      "brief": "Nobody survives a winter in a t-shirt. Bring me two pieces of fleece fabric and I'll show you.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af47786f7746d404f3aaa",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Warm stuff. Good start."
+    },
+    {
+      "id": "needle-and-thread",
+      "title": "Needle and Thread",
+      "brief": "A sewing kit. My last one went with a customer who didn't pay.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "61bf83814088ec1a363d7097",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "I'm back in business."
+    },
+    {
+      "id": "a-wardrobe",
+      "title": "A Wardrobe",
+      "brief": "Two rolls of fleece. Winter clothes don't make themselves.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af47786f7746d404f3aaa",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Warm, soft, sellable."
+    },
+    {
+      "id": "ripstop-repairs",
+      "title": "Ripstop Repairs",
+      "brief": "Three pieces of ripstop. Backpacks tear at the worst moments.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af4a786f7746d3f3c3400",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "These will become straps. Strong straps."
+    },
+    {
+      "id": "caps-for-the-crew",
+      "title": "Caps for the Crew",
+      "brief": "Two army caps. The sun gets in everyone's eyes.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e770f986f7742cbe3164ef",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Style and function."
+    },
+    {
+      "id": "cordura",
+      "title": "Cordura",
+      "brief": "Two pieces of Cordura. Serious bags need serious fabric.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af41e86f774755a234b67",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "You get it. Take this bag; you'll need more space."
+    },
+    {
+      "id": "soap-and-water",
+      "title": "Soap and Water",
+      "brief": "Two bars of soap and toothpaste. Clean customers are repeat customers.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c13cd2486f774072c757944",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "57347c93245977448d35f6e3",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "I can smell the difference already."
+    },
+    {
+      "id": "a-coastal-shop",
+      "title": "Coastal Fabric",
+      "brief": "Go to Shoreline and bring two rolls of ripstop from the resort laundries.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5e2af4a786f7746d3f3c3400",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Good fabric, good business."
+    },
+    {
+      "id": "resort-wardrobe",
+      "title": "Resort Wardrobe",
+      "brief": "The resort guests left in a hurry. Go to Shoreline and see what their closets look like.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Empty closets, full rooms of trouble."
+    },
+    {
+      "id": "unwelcome-guests",
+      "title": "Unwelcome Guests",
+      "brief": "Four scavs on Shoreline are stealing the resort's linen. Seriously. Handle them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 4
+        }
+      ],
+      "finish": "Linen is safe. Civilization survives."
+    },
+    {
+      "id": "masks-for-the-dust",
+      "title": "Masks for the Dust",
+      "brief": "Two respirators. Dust gets everywhere when you clear rooms.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e7715586f7742ee5789605",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Breathe easy."
+    },
+    {
+      "id": "a-better-rig",
+      "title": "A Better Rig",
+      "brief": "A DIY IDEA chest rig. I want to copy the pattern.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5fd4c4fa16cac650092f6771",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Interesting stitching. Mine will be better."
+    },
+    {
+      "id": "aramid",
+      "title": "Aramid",
+      "brief": "Two pieces of aramid. Soft armor starts here.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af4d286f7746d4159f07a",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Soft armor, coming soon."
+    },
+    {
+      "id": "a-helmet-shell",
+      "title": "A Helmet Shell",
+      "brief": "A Kolpak riot helmet. I need the shell for a new liner.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e7711e86f7746cae05fbe1",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "The liner will fit like it was made for it. Because it will be."
+    },
+    {
+      "id": "customs-wardrobe",
+      "title": "Customs Wardrobe",
+      "brief": "The Customs dorms are full of abandoned clothes. Go look.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "Not everything there is clean. Mostly not."
+    },
+    {
+      "id": "the-dorm-problem",
+      "title": "The Dorm Problem",
+      "brief": "Three scavs at Customs are camping in my favourite dorm. Evict them.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "bigmap",
+          "count": 3
+        }
+      ],
+      "finish": "The dorm is mine again. Take this vest."
+    },
+    {
+      "id": "winter-hats",
+      "title": "Winter Hats",
+      "brief": "A bomber beanie. A good hat changes a life.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "60bf74184a63fc79b60c57f6",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Mm. Very warm. Very expensive."
+    },
+    {
+      "id": "paracord",
+      "title": "Paracord",
+      "brief": "Two lengths of paracord. Everything is tied with it.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5c12688486f77426843c7d32",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Strong enough to pull a car. Possibly."
+    },
+    {
+      "id": "a-lighthouse-wardrobe",
+      "title": "Lighthouse Linens",
+      "brief": "Visit Lighthouse and bring one roll of Cordura.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5e2af41e86f774755a234b67",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Durable. Like you."
+    },
+    {
+      "id": "cowboy-hat",
+      "title": "Cowboy Hat",
+      "brief": "A Kinda cowboy hat. Don't laugh. It sells.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5aa2b9ede5b5b000137b758b",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Yee-haw. That's what they say, yes?"
+    },
+    {
+      "id": "interchange-boutiques",
+      "title": "Interchange Boutiques",
+      "brief": "The mall boutiques. Go to Interchange and tell me what's left.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Interchange",
+          "count": 1
+        }
+      ],
+      "finish": "A shame. All those brands, gone."
+    },
+    {
+      "id": "boutique-security",
+      "title": "Boutique Security",
+      "brief": "Four scavs at Interchange are wearing stolen boutique clothes. Get them back.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Interchange",
+          "count": 4
+        }
+      ],
+      "finish": "Stolen goods, returned. Well, sort of."
+    },
+    {
+      "id": "kevlar-tape",
+      "title": "Kevlar Tape",
+      "brief": "Two rolls of KEKTAPE. Holds everything.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e2af29386f7746d4159f077",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Even armor plates. Don't tell anyone."
+    },
+    {
+      "id": "a-backpack-frame",
+      "title": "A Backpack Frame",
+      "brief": "A Pilgrim tourist backpack. I want to rebuild its frame.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59e763f286f7742ee57895da",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "A great frame. I owe you one."
+    },
+    {
+      "id": "street-tailors",
+      "title": "Street Tailors",
+      "brief": "Streets had tailors. Go see if any survived.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "No tailors. Just us. That makes us rare."
+    },
+    {
+      "id": "a-shroud",
+      "title": "A Shroud",
+      "brief": "A Shroud half-mask. Style for the bold.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5e54f76986f7740366043752",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Fashion is not dead."
+    },
+    {
+      "id": "dressed-to-stay",
+      "title": "Dressed to Stay",
+      "brief": "Last order. One sewing kit and two rolls of aramid. Then you're dressed to stay.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "61bf83814088ec1a363d7097",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "5e2af4d286f7746d4159f07a",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "You look like someone who plans to live."
+    }
+  ]
+}

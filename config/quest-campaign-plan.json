@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "status": "240 quests across 9 traders; BTR driver, Lightkeeper and Ref lines retired by user request (config/quests-retired); no build quests; QA-only live",
+  "authoredDrafts": 240,
+  "gameplayVerifiedReplacementQuests": 0,
+  "targetSpt": "4.1.6",
+  "installedQuestDefinitions": 558,
+  "targetOriginalQuests": 240,
+  "replacementScope": "Tarkov Survival edition only",
+  "removeVanillaOfferings": "all ordinary, event, Arena, transit, daily and weekly quests; retain historical definitions/progress internally for migration",
+  "difficulty": "approachable solo survival; no forced PvP, extraction, hideout, online Arena, raid timer or mandatory reset objectives",
+  "rewardPolicy": {
+    "primary": "cash",
+    "secondary": "occasional practical native guns, armor and supplies",
+    "reputation": "each trader line must independently provide enough reputation to reach all its native loyalty tiers with a margin",
+    "loyalty": "reputation and expenditure only; no PMC-level gate",
+    "economy": "test net cash against hand-in costs; do not require purchased items worth more than the accessible reward"
+  },
+  "starterSecurePouch": {
+    "template": "5732ee6a24597719ae0c0281",
+    "name": "Waist pouch",
+    "capacity": "2x2",
+    "keepContainerAndContentsOnDeath": true,
+    "status": "authorized; not implemented",
+    "outsidePouch": "permanent death loss remains"
+  },
+  "traders": [
+    {
+      "id": "54cb50c76803fa8b248b4571",
+      "name": "Prapor",
+      "quests": 34,
+      "arc": "Keep the Roads Open",
+      "focus": "basic armament, scav pressure and supply corridors"
+    },
+    {
+      "id": "54cb57776803fa99248b456e",
+      "name": "Therapist",
+      "quests": 30,
+      "arc": "A Place to Recover",
+      "focus": "water, food, medicine and a regional aid network"
+    },
+    {
+      "id": "579dc571d53a0658a154fbec",
+      "name": "Fence",
+      "quests": 18,
+      "arc": "Nothing Goes to Waste",
+      "focus": "salvage, barter and dependable deliveries"
+    },
+    {
+      "id": "58330581ace78e27b8b10cee",
+      "name": "Skier",
+      "quests": 28,
+      "arc": "A Working Arrangement",
+      "focus": "trade routes, practical equipment and caches"
+    },
+    {
+      "id": "5935c25fb3acc3127c3d8cd9",
+      "name": "Peacekeeper",
+      "quests": 27,
+      "arc": "Lines of Contact",
+      "focus": "regional reconnaissance and sustained logistics"
+    },
+    {
+      "id": "5a7c2eca46aef81a7ca2145d",
+      "name": "Mechanic",
+      "quests": 34,
+      "arc": "Things Worth Repairing",
+      "focus": "tools, electronics and approachable weapon work"
+    },
+    {
+      "id": "5ac3b934156ae10c4430e83c",
+      "name": "Ragman",
+      "quests": 27,
+      "arc": "Dressed to Stay",
+      "focus": "clothing, carrying capacity, armor and resupply"
+    },
+    {
+      "id": "5c0647fdd443bc2504c2d371",
+      "name": "Jaeger",
+      "quests": 32,
+      "arc": "Learn the Land",
+      "focus": "shelter, gathering and reasonable survival combat"
+    },
+    {
+      "id": "6864e812f9fe664cb8b8e152",
+      "name": "Storyteller",
+      "quests": 10,
+      "arc": "What We Leave Behind",
+      "focus": "exploration and the people rebuilding Tarkov"
+    }
+  ],
+  "acceptanceChecks": [
+    "stable unique native IDs and installed item/trader references",
+    "no unreachable prerequisite, circular chain or removed vanilla dependency",
+    "all objectives achievable through supported survival gameplay",
+    "building and bedroll objectives only on Woods, Lighthouse and Shoreline",
+    "Labs travel card required; no Labs building or respawn",
+    "validate reputation totals, cash curve and item reward affordability",
+    "native acceptance, objective progress, hand-in and exactly-once rewards",
+    "death, transit, cold Continue and interrupted-save recovery",
+    "no vanilla offerings remain in replacement mode, including generated repeatables",
+    "promote from existing QA profile only after end-to-end checks"
+  ],
+  "retiredTraders": [
+    "638f541a29ffd1183d187f57",
+    "656f0f98d80a697f855d34b1",
+    "6617beeaa9cfa777ca915b7c"
+  ]
+}

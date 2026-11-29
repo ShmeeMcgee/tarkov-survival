@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "6617beeaa9cfa777ca915b7c",
+  "arc": "Earn Your Place",
+  "progression": "solo ordinary-scav contracts with no online Arena dependency; counts within the approachable cap; route verification pending",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "show-me",
+        "a-fighters-camp"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "factory-floor",
+        "patch-up"
+      ],
+      "after": [
+        "show-me",
+        "a-fighters-camp"
+      ]
+    },
+    {
+      "quests": [
+        "coastal-rounds",
+        "customs-rounds",
+        "painkillers"
+      ],
+      "after": [
+        "factory-floor",
+        "patch-up"
+      ]
+    },
+    {
+      "quests": [
+        "mall-rounds",
+        "lighthouse-rounds"
+      ],
+      "after": [
+        "coastal-rounds",
+        "customs-rounds",
+        "painkillers"
+      ]
+    },
+    {
+      "quests": [
+        "street-rounds",
+        "reserve-rounds"
+      ],
+      "after": [
+        "mall-rounds",
+        "lighthouse-rounds"
+      ]
+    },
+    {
+      "quests": [
+        "earn-your-place"
+      ],
+      "after": [
+        "street-rounds",
+        "reserve-rounds"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.11,
+    "cashBaseRubles": 30000,
+    "cashStepRubles": 7000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 700,
+    "experienceStep": 150
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "mall-rounds",
+      "template": "574d967124597745970e7c94",
+      "name": "SKS carbine",
+      "quantity": 1,
+      "nativePreset": "58dffce486f77409f40f8162",
+      "conditionFraction": 0.5
+    },
+    {
+      "quest": "mall-rounds",
+      "template": "5656d7c34bdc2d9d198b4587",
+      "name": "7.62x39mm PS gzh",
+      "quantity": 30
+    }
+  ],
+  "quests": [
+    {
+      "id": "show-me",
+      "title": "Show Me",
+      "brief": "Talk is cheap. Three scavs on Woods. Then we'll talk.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 3
+        }
+      ],
+      "finish": "Alright. You're not completely useless."
+    },
+    {
+      "id": "a-fighters-camp",
+      "title": "A Fighter's Proving",
+      "brief": "Fighters prove themselves. Six scavs on Woods, solo.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 6
+        }
+      ],
+      "finish": "You earned your place."
+    },
+    {
+      "id": "factory-floor",
+      "title": "Factory Floor",
+      "brief": "Close quarters. Four scavs at Factory.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "factory4_day",
+          "count": 4
+        }
+      ],
+      "finish": "Tight spaces suit you."
+    },
+    {
+      "id": "patch-up",
+      "title": "Patch Up",
+      "brief": "Bring two army bandages. Fighters bleed.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5751a25924597722c463c472",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Keep some for yourself."
+    },
+    {
+      "id": "coastal-rounds",
+      "title": "Coastal Rounds",
+      "brief": "Five scavs on Shoreline.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 5
+        }
+      ],
+      "finish": "Good footwork."
+    },
+    {
+      "id": "customs-rounds",
+      "title": "Customs Rounds",
+      "brief": "Five scavs at Customs.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "bigmap",
+          "count": 5
+        }
+      ],
+      "finish": "Your aim's improving."
+    },
+    {
+      "id": "painkillers",
+      "title": "Painkillers",
+      "brief": "Two packs of Analgin. Fighting hurts.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "544fb37f4bdc2dee738b4567",
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finish": "Don't get hooked."
+    },
+    {
+      "id": "mall-rounds",
+      "title": "Mall Rounds",
+      "brief": "Five scavs at Interchange.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Interchange",
+          "count": 5
+        }
+      ],
+      "finish": "Big arena, no crowd. Here, take this."
+    },
+    {
+      "id": "lighthouse-rounds",
+      "title": "Lighthouse Rounds",
+      "brief": "Five scavs at Lighthouse.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Lighthouse",
+          "count": 5
+        }
+      ],
+      "finish": "Fighting in the wind. Nice."
+    },
+    {
+      "id": "street-rounds",
+      "title": "Street Rounds",
+      "brief": "Six scavs on Streets.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "TarkovStreets",
+          "count": 6
+        }
+      ],
+      "finish": "City fighting. Hardest kind."
+    },
+    {
+      "id": "reserve-rounds",
+      "title": "Reserve Rounds",
+      "brief": "Six scavs on Reserve.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "RezervBase",
+          "count": 6
+        }
+      ],
+      "finish": "Military ground, military result."
+    },
+    {
+      "id": "earn-your-place",
+      "title": "Earn Your Place",
+      "brief": "Last round. Eight scavs on Woods, where you started.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Woods",
+          "count": 8
+        }
+      ],
+      "finish": "You've earned your place. No arena required."
+    }
+  ]
+}

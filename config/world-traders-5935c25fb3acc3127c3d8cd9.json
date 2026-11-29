@@ -1,0 +1,104 @@
+{
+  "Schema": 1,
+  "TraderId": "5935c25fb3acc3127c3d8cd9",
+  "CurrencyTemplate": "5449016a4bdc2d6f028b456f",
+  "RestockSeconds": 3600,
+  "Offers": [
+    {
+      "Id": "cat-hemostatic-tourniquet",
+      "Template": "60098af40accd37ef2175f27",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "salewa-first-aid-kit",
+      "Template": "544fb45d4bdc2dee738b4568",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "car-first-aid-kit",
+      "Template": "590c661e86f7741e566b646a",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "army-crackers",
+      "Template": "5448ff904bdc2d6f028b456e",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "mre-ration-pack",
+      "Template": "590c5f0d86f77413997acfab",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "can-of-hot-rod-energy-drink",
+      "Template": "5751496424597720a27126da",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "bottle-of-water-0-6l",
+      "Template": "5448fee04bdc2dbc018b4567",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "untar-helmet",
+      "Template": "5aa7d03ae5b5b00016327db5",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 39.99
+    },
+    {
+      "Id": "mf-untar-body-armor",
+      "Template": "5ab8e4ed86f7742d8e50c7fa",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 40.01
+    },
+    {
+      "Id": "transformer-bag",
+      "Template": "56e33680d2720be2748b4576",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "glock-17-9x19-pistol",
+      "Template": "5a7ae0c351dfba0017554310",
+      "MaximumStock": 2,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "colt-m1911a1-45-acp-pistol",
+      "Template": "5e81c3cbac2bb513793cdc75",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "remington-model-870-12ga-shotgun",
+      "Template": "5a7828548dc32e5a9c28b516",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "9x19mm-luger-cci-ammo-pack-50-pcs",
+      "Template": "6570259bc5d7d4cb4d07857f",
+      "MaximumStock": 4,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "45-acp-lasermatch-fmj-ammo-pack-50-pcs",
+      "Template": "6570240a1419851aef03e6f7",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "12-70-7mm-buckshot-ammo-pack-25-pcs",
+      "Template": "657024361419851aef03e6fa",
+      "MaximumStock": 4,
+      "HandbookPriceMultiplier": 2.0
+    }
+  ]
+}

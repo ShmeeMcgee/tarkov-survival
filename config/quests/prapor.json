@@ -1,0 +1,477 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "54cb50c76803fa8b248b4571",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-quartermaster"
+   ],
+   "after": [
+    "peacekeeper:sb-a-forged-name",
+    "mechanic:sb-the-convoy-ledger",
+    "jaeger:sb-old-trails",
+    "therapist:sb-supplies-for-brandt"
+   ]
+  },
+  {
+   "quests": [
+    "sb-barracks"
+   ],
+   "after": [
+    "sb-quartermaster"
+   ]
+  },
+  {
+   "quests": [
+    "sb-ammunition-count"
+   ],
+   "after": [
+    "sb-barracks"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-checkpoint-logs"
+   ],
+   "after": [
+    "sb-ammunition-count"
+   ]
+  },
+  {
+   "quests": [
+    "sb-officers-mess"
+   ],
+   "after": [
+    "sb-the-checkpoint-logs"
+   ]
+  },
+  {
+   "quests": [
+    "sb-bunker-doors"
+   ],
+   "after": [
+    "sb-officers-mess"
+   ]
+  },
+  {
+   "quests": [
+    "sb-signal-corps"
+   ],
+   "after": [
+    "sb-bunker-doors"
+   ]
+  },
+  {
+   "quests": [
+    "sb-night-watch"
+   ],
+   "after": [
+    "sb-signal-corps"
+   ]
+  },
+  {
+   "quests": [
+    "sb-spare-optics"
+   ],
+   "after": [
+    "sb-night-watch"
+   ]
+  },
+  {
+   "quests": [
+    "sb-cold-rations"
+   ],
+   "after": [
+    "sb-spare-optics"
+   ]
+  },
+  {
+   "quests": [
+    "sb-names-on-a-list"
+   ],
+   "after": [
+    "sb-cold-rations"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-order-to-close"
+   ],
+   "after": [
+    "sb-names-on-a-list"
+   ]
+  },
+  {
+   "quests": [
+    "sb-patrol-schedules"
+   ],
+   "after": [
+    "sb-the-order-to-close",
+    "ragman:sb-last-seen-at-the-mall",
+    "mechanic:sb-tuning-in",
+    "peacekeeper:sb-papers-half-done",
+    "jaeger:sb-pikes-trail-goes-cold"
+   ]
+  },
+  {
+   "quests": [
+    "sb-quiet-checkpoint"
+   ],
+   "after": [
+    "sb-patrol-schedules"
+   ]
+  },
+  {
+   "quests": [
+    "sb-look-the-other-way"
+   ],
+   "after": [
+    "sb-quiet-checkpoint",
+    "fence:sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "therapist:sb-still-holding"
+   ]
+  },
+  {
+   "quests": [
+    "sb-radio-silence"
+   ],
+   "after": [
+    "sb-look-the-other-way"
+   ]
+  },
+  {
+   "quests": [
+    "sb-patrol-gap"
+   ],
+   "after": [
+    "sb-radio-silence"
+   ]
+  },
+  {
+   "quests": [
+    "sb-night-pass"
+   ],
+   "after": [
+    "sb-patrol-gap"
+   ]
+  },
+  {
+   "quests": [
+    "sb-old-favours"
+   ],
+   "after": [
+    "sb-night-pass"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-gate-is-open"
+   ],
+   "after": [
+    "sb-old-favours"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.03,
+  "cashBaseRubles": 22000,
+  "cashStepRubles": 5000,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 500,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-quartermaster",
+   "title": "Quartermaster",
+   "brief": "Come to Reserve. A quartermaster wants to see who is asking questions.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "RezervBase",
+     "count": 1
+    }
+   ],
+   "finish": "So this is Kestrel."
+  },
+  {
+   "id": "sb-barracks",
+   "title": "Barracks",
+   "brief": "Six scavs in my barracks.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "RezervBase",
+     "count": 6
+    }
+   ],
+   "finish": "Barracks are mine again."
+  },
+  {
+   "id": "sb-ammunition-count",
+   "title": "Ammunition Count",
+   "brief": "Three cans of Kite gunpowder.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c5a7286f7747884343aea",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Good."
+  },
+  {
+   "id": "sb-the-checkpoint-logs",
+   "title": "The Checkpoint Logs",
+   "brief": "The checkpoint logs live on a secure flash drive. Bring me one to copy them onto.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c621186f774138d11ea29",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The logs say your helicopter was turned back by order. Whose order, I wonder?"
+  },
+  {
+   "id": "sb-officers-mess",
+   "title": "Officers' Mess",
+   "brief": "Two bottles of Tarkovskaya. For the officers who remember.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d40407c86f774318526545a",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "They remember more after a drink."
+  },
+  {
+   "id": "sb-bunker-doors",
+   "title": "Bunker Doors",
+   "brief": "Eight scavs at the bunker doors.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "RezervBase",
+     "count": 8
+    }
+   ],
+   "finish": "The bunker is open."
+  },
+  {
+   "id": "sb-signal-corps",
+   "title": "Signal Corps",
+   "brief": "Two military cables.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d0375ff86f774186372f685",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The signal room works."
+  },
+  {
+   "id": "sb-night-watch",
+   "title": "Night Watch",
+   "brief": "Ten scavs on Reserve.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "RezervBase",
+     "count": 10
+    }
+   ],
+   "finish": "Quiet night."
+  },
+  {
+   "id": "sb-spare-optics",
+   "title": "Spare Parts",
+   "brief": "A military power filter.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d0378d486f77420421a5ff4",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The generator is happy."
+  },
+  {
+   "id": "sb-cold-rations",
+   "title": "Cold Rations",
+   "brief": "Three MREs for my men.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c5f0d86f77413997acfab",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "They eat."
+  },
+  {
+   "id": "sb-names-on-a-list",
+   "title": "Names on a List",
+   "brief": "The order list is on a server. Its batteries are dead. Two military batteries.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d03794386f77420415576f5",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Your name is on it. 'Lose the team.' Signed by your client."
+  },
+  {
+   "id": "sb-the-order-to-close",
+   "title": "The Order to Close",
+   "brief": "I'll give you the original order. A VPX flash storage module to copy it to.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c05300686f7746dce784e5d",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Your client closed the zone with you inside it. Remember who your friends are, Kestrel."
+  },
+  {
+   "id": "sb-patrol-schedules",
+   "title": "Patrol Schedules",
+   "brief": "A secure flash drive and I'll copy the patrol schedules.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "590c621186f774138d11ea29",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Here are the gaps."
+  },
+  {
+   "id": "sb-quiet-checkpoint",
+   "title": "Quiet Checkpoint",
+   "brief": "Twelve scavs on Reserve so my checkpoint stays quiet when you pass.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "RezervBase",
+     "count": 12
+    }
+   ],
+   "finish": "It will be quiet."
+  },
+  {
+   "id": "sb-look-the-other-way",
+   "title": "Look the Other Way",
+   "brief": "Two bottles of vodka and a Roler for the guards.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d40407c86f774318526545a",
+     "count": 2,
+     "foundInRaid": true
+    },
+    {
+     "type": "handover",
+     "template": "59faf7ca86f7740dbe19f6c2",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "They will look the other way."
+  },
+  {
+   "id": "sb-radio-silence",
+   "title": "Radio Silence",
+   "brief": "Two military batteries for the jammer.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d03794386f77420415576f5",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Silence."
+  },
+  {
+   "id": "sb-patrol-gap",
+   "title": "Patrol Gap",
+   "brief": "Ten scavs on Reserve.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "RezervBase",
+     "count": 10
+    }
+   ],
+   "finish": "Gap open."
+  },
+  {
+   "id": "sb-night-pass",
+   "title": "Night Pass",
+   "brief": "Come to Reserve one last time.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "RezervBase",
+     "count": 1
+    }
+   ],
+   "finish": "Here is your pass."
+  },
+  {
+   "id": "sb-old-favours",
+   "title": "Old Favours",
+   "brief": "A golden rooster for an old favour.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5bc9bc53d4351e00367fbcee",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Favour called."
+  },
+  {
+   "id": "sb-the-gate-is-open",
+   "title": "The Gate Is Open",
+   "brief": "A Tetriz for the commander's son, and the gate is open.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c12620d86f7743f8b198b72",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "The gate is open, Kestrel."
+  }
+ ]
+}

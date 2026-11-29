@@ -1,0 +1,14 @@
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$LabRoot)
+$ErrorActionPreference='Stop'
+$root=Split-Path -Parent $PSScriptRoot
+$lab=(Resolve-Path -LiteralPath $LabRoot).Path
+$client=Join-Path $root 'bin/probe/BepInEx/plugins/TarkovSurvival/TarkovSurvival.NativeStorageProbe.dll'
+$run=New-Item -ItemType Directory -Path (Join-Path $root ('.local/transit-admission-'+[guid]::NewGuid().ToString('N')))
+$framework=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.7.2'
+$references=foreach($name in 'mscorlib.dll','System.dll','System.Core.dll'){'/reference:'+(Join-Path $framework $name)}
+$exe=Join-Path $run.FullName 'TransitAdmissionVerification.exe'
+& 'C:/Program Files/Microsoft Visual Studio/18/Community/MSBuild/Current/Bin/Roslyn/csc.exe' /nologo /noconfig /nostdlib+ /warnaserror+ /target:exe @references "/out:$exe" (Join-Path $root 'tests/TransitAdmissionVerification.cs')
+if($LASTEXITCODE -ne 0){throw 'Transit admission compilation failed'}
+& $exe $lab $client
+if($LASTEXITCODE -ne 0){throw 'Transit admission verification failed'}

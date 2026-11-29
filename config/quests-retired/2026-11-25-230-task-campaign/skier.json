@@ -1,0 +1,579 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "58330581ace78e27b8b10cee",
+  "arc": "A Working Arrangement",
+  "progression": "regional trade-route batches; Customs, Factory, Interchange, Reserve and Streets visits need explicit route verification; no PMC-level gates",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "first-impressions",
+        "a-drop-point",
+        "matches-and-lighters",
+        "the-coffee-run"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "customs-run",
+        "clear-the-dorm-road",
+        "tape-and-tools",
+        "phones-that-work",
+        "pocket-money"
+      ],
+      "after": [
+        "first-impressions",
+        "a-drop-point",
+        "matches-and-lighters",
+        "the-coffee-run"
+      ]
+    },
+    {
+      "quests": [
+        "factory-shortcut",
+        "factory-cleanup",
+        "a-cache-on-the-coast",
+        "salt-and-fish",
+        "shoreline-pressure"
+      ],
+      "after": [
+        "customs-run",
+        "clear-the-dorm-road",
+        "tape-and-tools",
+        "phones-that-work",
+        "pocket-money"
+      ]
+    },
+    {
+      "quests": [
+        "radio-parts",
+        "a-lighthouse-contact",
+        "north-drop",
+        "bulbs-for-the-garage"
+      ],
+      "after": [
+        "factory-shortcut",
+        "factory-cleanup",
+        "a-cache-on-the-coast",
+        "salt-and-fish",
+        "shoreline-pressure"
+      ]
+    },
+    {
+      "quests": [
+        "interchange-scouting",
+        "mall-tenants",
+        "power-for-the-pumps",
+        "a-proper-office"
+      ],
+      "after": [
+        "radio-parts",
+        "a-lighthouse-contact",
+        "north-drop",
+        "bulbs-for-the-garage"
+      ]
+    },
+    {
+      "quests": [
+        "old-money",
+        "reserve-rumours",
+        "reserve-pickets",
+        "good-tools",
+        "street-contact"
+      ],
+      "after": [
+        "interchange-scouting",
+        "mall-tenants",
+        "power-for-the-pumps",
+        "a-proper-office"
+      ]
+    },
+    {
+      "quests": [
+        "a-working-arrangement"
+      ],
+      "after": [
+        "old-money",
+        "reserve-rumours",
+        "reserve-pickets",
+        "good-tools",
+        "street-contact"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.03,
+    "cashBaseRubles": 24000,
+    "cashStepRubles": 5000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 500,
+    "experienceStep": 100
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "clear-the-dorm-road",
+      "template": "5a38e6bac4a2826c6e06d79b",
+      "name": "TOZ-106 shotgun",
+      "quantity": 1,
+      "nativePreset": "5a3a859786f7747e2305e8bf",
+      "conditionFraction": 0.55
+    },
+    {
+      "quest": "clear-the-dorm-road",
+      "template": "572b7adb24597762ae139821",
+      "name": "Scav Vest",
+      "quantity": 1
+    },
+    {
+      "quest": "a-proper-office",
+      "template": "56e33680d2720be2748b4576",
+      "name": "Transformer Bag",
+      "quantity": 1
+    },
+    {
+      "quest": "reserve-pickets",
+      "template": "574d967124597745970e7c94",
+      "name": "SKS carbine",
+      "quantity": 1,
+      "nativePreset": "58dffce486f77409f40f8162",
+      "conditionFraction": 0.5
+    },
+    {
+      "quest": "reserve-pickets",
+      "template": "5656d7c34bdc2d9d198b4587",
+      "name": "7.62x39mm PS gzh",
+      "quantity": 30
+    }
+  ],
+  "quests": [
+    {
+      "id": "first-impressions",
+      "title": "First Impressions",
+      "brief": "I don't work with strangers, I work with people who deliver. Bring me two packs of cigarettes, any brand that isn't damp, and we'll see if you're worth a phone number.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734770f24597738025ee254",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Not bad. You found them and you didn't smoke them."
+    },
+    {
+      "id": "a-drop-point",
+      "title": "A Drop Point",
+      "brief": "Gold buys loyalty. One golden neck chain.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734758f24597738025ee253",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Shiny. Appreciated."
+    },
+    {
+      "id": "matches-and-lighters",
+      "title": "Matches and Lighters",
+      "brief": "Fire is currency out here. Two boxes of matches and a lighter.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347b8b24597737dd42e192",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "56742c284bdc2d98058b456d",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "People pay double for a light after dark."
+    },
+    {
+      "id": "the-coffee-run",
+      "title": "The Coffee Run",
+      "brief": "My guys run on coffee and spite. The spite I have. Get me a can of Majaica.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5af0484c86f7740f02001f7f",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now we're talking business."
+    },
+    {
+      "id": "customs-run",
+      "title": "Customs Run",
+      "brief": "My people work out of the old customs zone. Go there and come back so I know the road is open for you.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "bigmap",
+          "count": 1
+        }
+      ],
+      "finish": "You made it there and back. That's the job, mostly."
+    },
+    {
+      "id": "clear-the-dorm-road",
+      "title": "Clear the Dorm Road",
+      "brief": "Some freelancers are squatting on my route at Customs. Thin them out: three scavs. Ordinary ones, I don't need a war.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "bigmap",
+          "count": 3
+        }
+      ],
+      "finish": "Quieter already. Here, you'll need something better than a knife."
+    },
+    {
+      "id": "tape-and-tools",
+      "title": "Tape and Tools",
+      "brief": "My crew breaks everything. Two rolls of insulating tape and a screwdriver.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734795124597738002c6176",
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "590c2d8786f774245b1f03f3",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Fixed one truck with that already."
+    },
+    {
+      "id": "phones-that-work",
+      "title": "Phones That Work",
+      "brief": "Broken phones still have parts my techs want. Bring one, cracked or not.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "56742c324bdc2d150f8b456d",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Somebody's dead uncle's phone. Doesn't matter. Thanks."
+    },
+    {
+      "id": "pocket-money",
+      "title": "Pocket Money",
+      "brief": "Cash still moves the city. Find a golden neck chain and I'll turn it into something useful for both of us.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5734758f24597738025ee253",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Shiny. Melts down nicely."
+    },
+    {
+      "id": "factory-shortcut",
+      "title": "Factory Shortcut",
+      "brief": "The factory cuts hours off some of my routes if nobody shoots at my people there. Go see it.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "factory4_day",
+          "count": 1
+        }
+      ],
+      "finish": "Tight in there, isn't it? Good for ambushes. Remember that."
+    },
+    {
+      "id": "factory-cleanup",
+      "title": "Factory Cleanup",
+      "brief": "Three scavs in the factory. Make them leave, one way or another.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "factory4_day",
+          "count": 3
+        }
+      ],
+      "finish": "The night shift says thank you."
+    },
+    {
+      "id": "a-cache-on-the-coast",
+      "title": "Coastal Courier",
+      "brief": "Go to Shoreline and bring back a can of Majaica coffee. Don't ask why.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "5af0484c86f7740f02001f7f",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Coffee, the real currency."
+    },
+    {
+      "id": "salt-and-fish",
+      "title": "Salt and Fish",
+      "brief": "Coastal folk trade fish. My people want it canned. Two cans of humpback salmon.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347d5f245977448b40fa81",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Lunch for the drivers."
+    },
+    {
+      "id": "shoreline-pressure",
+      "title": "Shoreline Pressure",
+      "brief": "The road past the resort is crawling. Four scavs on Shoreline.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Shoreline",
+          "count": 4
+        }
+      ],
+      "finish": "Route's open again. For now."
+    },
+    {
+      "id": "radio-parts",
+      "title": "Radio Parts",
+      "brief": "Two printed circuit boards. My radios keep my people alive.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3b0486f7743954552bdb",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Clean signal again."
+    },
+    {
+      "id": "a-lighthouse-contact",
+      "title": "A Lighthouse Contact",
+      "brief": "Someone at the lighthouse wants to trade with me. Go up there and see if the road is real.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "So it's real. Expensive, but real."
+    },
+    {
+      "id": "north-drop",
+      "title": "North Drop",
+      "brief": "Visit Lighthouse and bring one broken GPhone. The parts are worth more than you think.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        },
+        {
+          "type": "handover",
+          "template": "56742c324bdc2d150f8b456d",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Nice. Very nice."
+    },
+    {
+      "id": "bulbs-for-the-garage",
+      "title": "Bulbs for the Garage",
+      "brief": "Two energy-saving lamps. My garage is darker than my reputation.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590a3cd386f77436f20848cb",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Ha. Now I can see the dents."
+    },
+    {
+      "id": "interchange-scouting",
+      "title": "Interchange Scouting",
+      "brief": "The mall still has stock nobody has counted. Go to Interchange and look for me.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Interchange",
+          "count": 1
+        }
+      ],
+      "finish": "Big, ugly, valuable. My favourite kind of place."
+    },
+    {
+      "id": "mall-tenants",
+      "title": "Mall Tenants",
+      "brief": "Three scavs at Interchange are bothering my buyers. Deal with it.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "Interchange",
+          "count": 3
+        }
+      ],
+      "finish": "Buyers are back. Thank you."
+    },
+    {
+      "id": "power-for-the-pumps",
+      "title": "Power for the Pumps",
+      "brief": "A power supply unit and a power cord. Don't ask what it's for.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c2e24597744902c94a1",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "59e36c6f86f774176c10a2a7",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "I said don't ask. Good, you didn't."
+    },
+    {
+      "id": "a-proper-office",
+      "title": "A Proper Office",
+      "brief": "I need electronics for my operation. One power supply unit and two printed circuit boards.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "57347c2e24597744902c94a1",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "590a3b0486f7743954552bdb",
+          "count": 2,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Now we're a proper business."
+    },
+    {
+      "id": "old-money",
+      "title": "Old Money",
+      "brief": "A Roler wrist watch. Someone always wants to look rich at the end of the world.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59faf7ca86f7740dbe19f6c2",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "It even ticks. Here's your share."
+    },
+    {
+      "id": "reserve-rumours",
+      "title": "Reserve Rumours",
+      "brief": "The military base has crates nobody signed for. Go to Reserve and see if the rumour is true.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "Military crates. My favourite rumour."
+    },
+    {
+      "id": "reserve-pickets",
+      "title": "Reserve Pickets",
+      "brief": "Four scavs on Reserve are sitting on my crates. Not anymore.",
+      "objectives": [
+        {
+          "type": "scav_kills",
+          "map": "RezervBase",
+          "count": 4
+        }
+      ],
+      "finish": "Crates are moving. You've earned a better rifle."
+    },
+    {
+      "id": "good-tools",
+      "title": "Good Tools",
+      "brief": "Pliers Elite. My mechanic refuses to work with anything less.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "5af04b6486f774195a3ebb49",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "He smiled. First time in a year."
+    },
+    {
+      "id": "street-contact",
+      "title": "Street Contact",
+      "brief": "The old city streets still have shops with back rooms. Go to Streets and come back.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "Back rooms and broken glass. Worth it."
+    },
+    {
+      "id": "a-working-arrangement",
+      "title": "A Working Arrangement",
+      "brief": "Final deal. One Roler watch, then walk Reserve to prove you can move around.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "59faf7ca86f7740dbe19f6c2",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "visit_map",
+          "map": "RezervBase",
+          "count": 1
+        }
+      ],
+      "finish": "This arrangement works."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "Schema": 1,
+  "TraderId": "5ac3b934156ae10c4430e83c",
+  "CurrencyTemplate": "5449016a4bdc2d6f028b456f",
+  "RestockSeconds": 3600,
+  "Offers": [
+    {
+      "Id": "paracord",
+      "Template": "5c12688486f77426843c7d32",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "ripstop-fabric",
+      "Template": "5e2af4a786f7746d3f3c3400",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "fleece-fabric",
+      "Template": "5e2af47786f7746d404f3aaa",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "aramid-fiber-fabric",
+      "Template": "5e2af4d286f7746d4159f07a",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "duct-tape",
+      "Template": "57347c1124597737fb1379e3",
+      "MaximumStock": 5,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "ushanka-ear-flap-hat",
+      "Template": "59e7708286f7742cbd762753",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "kolpak-1s-riot-helmet",
+      "Template": "59e7711e86f7746cae05fbe1",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 39.99
+    },
+    {
+      "Id": "paca-soft-armor",
+      "Template": "5648a7494bdc2d9d488b4583",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 40.0
+    },
+    {
+      "Id": "6b2-body-armor-flora",
+      "Template": "5df8a2ca86f7740bfe6df777",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 20.0
+    },
+    {
+      "Id": "bnti-module-3m-body-armor",
+      "Template": "59e7635f86f7742cbf2c1095",
+      "MaximumStock": 1,
+      "HandbookPriceMultiplier": 39.99
+    },
+    {
+      "Id": "scav-vest",
+      "Template": "572b7adb24597762ae139821",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "diy-idea-chest-rig",
+      "Template": "5fd4c4fa16cac650092f6771",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "tactical-sling-bag-khaki",
+      "Template": "5ab8f04f86f774585f4237d8",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "vkbo-army-bag",
+      "Template": "5ab8ee7786f7742d8f33f0b9",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    },
+    {
+      "Id": "duffle-bag",
+      "Template": "56e33634d2720bd8058b456b",
+      "MaximumStock": 3,
+      "HandbookPriceMultiplier": 2.0
+    }
+  ]
+}

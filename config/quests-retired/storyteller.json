@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "traderId": "6864e812f9fe664cb8b8e152",
+  "arc": "What We Leave Behind",
+  "progression": "exploration line with no combat objectives; route verification pending for Streets and Ground Zero high",
+  "objectiveRules": {
+    "creditExistingOwnedConstruction": true,
+    "ordinaryScavRoles": [
+      "assault",
+      "marksman"
+    ],
+    "allowPartialHandIns": true
+  },
+  "unlockGroups": [
+    {
+      "quests": [
+        "a-diary-found",
+        "a-home-of-your-own"
+      ],
+      "after": []
+    },
+    {
+      "quests": [
+        "the-resort",
+        "photos-and-papers"
+      ],
+      "after": [
+        "a-diary-found",
+        "a-home-of-your-own"
+      ]
+    },
+    {
+      "quests": [
+        "the-lighthouse-keeper",
+        "a-slim-volume"
+      ],
+      "after": [
+        "the-resort",
+        "photos-and-papers"
+      ]
+    },
+    {
+      "quests": [
+        "the-city",
+        "keepsakes",
+        "ground-zero"
+      ],
+      "after": [
+        "the-lighthouse-keeper",
+        "a-slim-volume"
+      ]
+    },
+    {
+      "quests": [
+        "what-we-leave-behind"
+      ],
+      "after": [
+        "the-city",
+        "keepsakes",
+        "ground-zero"
+      ]
+    }
+  ],
+  "rewards": {
+    "reputationPerQuest": 0.02,
+    "cashBaseRubles": 30000,
+    "cashStepRubles": 6000,
+    "minimumHandInValueMultiplier": 2.0,
+    "experienceBase": 600,
+    "experienceStep": 120
+  },
+  "equipmentMilestones": [
+    {
+      "quest": "what-we-leave-behind",
+      "template": "544fb45d4bdc2dee738b4568",
+      "name": "Salewa first aid kit",
+      "quantity": 1
+    }
+  ],
+  "quests": [
+    {
+      "id": "a-diary-found",
+      "title": "A Diary Found",
+      "brief": "People leave stories behind. Find me a diary, any diary.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c645c86f77412b01304d9",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Somebody's whole year, in pencil. Thank you."
+    },
+    {
+      "id": "a-home-of-your-own",
+      "title": "A Diary Left Behind",
+      "brief": "People leave their stories in notebooks. Bring me one diary.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c645c86f77412b01304d9",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Someone's life, preserved."
+    },
+    {
+      "id": "the-resort",
+      "title": "The Resort",
+      "brief": "Visit Shoreline. People vacationed there once.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Shoreline",
+          "count": 1
+        }
+      ],
+      "finish": "Imagine it full of children. I try to."
+    },
+    {
+      "id": "photos-and-papers",
+      "title": "Photos and Papers",
+      "brief": "Printer paper, three packs. I'm writing it all down.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "577e1c9d2459773cd707c525",
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Enough for a chapter."
+    },
+    {
+      "id": "the-lighthouse-keeper",
+      "title": "The Lighthouse Keeper",
+      "brief": "Visit Lighthouse. Everyone there has a story they won't tell.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "And you came back with yours."
+    },
+    {
+      "id": "a-slim-volume",
+      "title": "A Slim Volume",
+      "brief": "A slim diary. The shorter ones are often the sadder ones.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c651286f7741e566b6461",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "Short, and heavy."
+    },
+    {
+      "id": "the-city",
+      "title": "The City",
+      "brief": "Visit the city streets. People are rebuilding there, I hear.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "TarkovStreets",
+          "count": 1
+        }
+      ],
+      "finish": "Rebuilding. That's the story I want."
+    },
+    {
+      "id": "keepsakes",
+      "title": "Keepsakes",
+      "brief": "A horse figurine. Someone's child loved it.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "573478bc24597738002c6175",
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finish": "I'll keep it safe for them."
+    },
+    {
+      "id": "ground-zero",
+      "title": "Ground Zero",
+      "brief": "Visit Ground Zero. Where it began.",
+      "objectives": [
+        {
+          "type": "visit_map",
+          "map": "Sandbox_high",
+          "count": 1
+        }
+      ],
+      "finish": "Where it began. Where it might end, too."
+    },
+    {
+      "id": "what-we-leave-behind",
+      "title": "What We Leave Behind",
+      "brief": "Last story. One slim diary and one horse figurine, and visit Lighthouse where it all ends.",
+      "objectives": [
+        {
+          "type": "handover",
+          "template": "590c651286f7741e566b6461",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "handover",
+          "template": "573478bc24597738002c6175",
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "type": "visit_map",
+          "map": "Lighthouse",
+          "count": 1
+        }
+      ],
+      "finish": "This is what we leave behind."
+    }
+  ]
+}

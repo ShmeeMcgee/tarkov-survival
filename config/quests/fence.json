@@ -1,0 +1,428 @@
+{
+ "schema": "1",
+ "status": "Still Breathing campaign (Claude, Nov 25 2026) - see STORY-CAMPAIGN.md",
+ "traderId": "579dc571d53a0658a154fbec",
+ "arc": "Still Breathing",
+ "progression": "Five acts; each act opens when every story task of the previous act is done.",
+ "objectiveRules": {
+  "creditExistingOwnedConstruction": true,
+  "ordinaryScavRoles": [
+   "assault",
+   "marksman"
+  ],
+  "allowPartialHandIns": true
+ },
+ "unlockGroups": [
+  {
+   "quests": [
+    "sb-introductions"
+   ],
+   "after": [
+    "prapor:sb-the-order-to-close",
+    "ragman:sb-last-seen-at-the-mall",
+    "mechanic:sb-tuning-in",
+    "peacekeeper:sb-papers-half-done",
+    "jaeger:sb-pikes-trail-goes-cold"
+   ]
+  },
+  {
+   "quests": [
+    "sb-city-scavs"
+   ],
+   "after": [
+    "sb-introductions"
+   ]
+  },
+  {
+   "quests": [
+    "sb-pawnshop"
+   ],
+   "after": [
+    "sb-city-scavs"
+   ]
+  },
+  {
+   "quests": [
+    "sb-fixer"
+   ],
+   "after": [
+    "sb-pawnshop"
+   ]
+  },
+  {
+   "quests": [
+    "sb-silverware"
+   ],
+   "after": [
+    "sb-fixer"
+   ]
+  },
+  {
+   "quests": [
+    "sb-cat-figurine"
+   ],
+   "after": [
+    "sb-silverware"
+   ]
+  },
+  {
+   "quests": [
+    "sb-jewellery"
+   ],
+   "after": [
+    "sb-cat-figurine"
+   ]
+  },
+  {
+   "quests": [
+    "sb-electronics"
+   ],
+   "after": [
+    "sb-jewellery"
+   ]
+  },
+  {
+   "quests": [
+    "sb-old-debts"
+   ],
+   "after": [
+    "sb-electronics"
+   ]
+  },
+  {
+   "quests": [
+    "sb-information-is-currency"
+   ],
+   "after": [
+    "sb-old-debts"
+   ]
+  },
+  {
+   "quests": [
+    "sb-wartime-watches"
+   ],
+   "after": [
+    "sb-information-is-currency"
+   ]
+  },
+  {
+   "quests": [
+    "sb-fuel-money"
+   ],
+   "after": [
+    "sb-wartime-watches"
+   ]
+  },
+  {
+   "quests": [
+    "sb-a-bitcoin-for-a-favour"
+   ],
+   "after": [
+    "sb-fuel-money"
+   ]
+  },
+  {
+   "quests": [
+    "sb-tetris-for-the-boss"
+   ],
+   "after": [
+    "sb-a-bitcoin-for-a-favour"
+   ]
+  },
+  {
+   "quests": [
+    "sb-collector"
+   ],
+   "after": [
+    "sb-tetris-for-the-boss"
+   ]
+  },
+  {
+   "quests": [
+    "sb-the-timetable"
+   ],
+   "after": [
+    "sb-collector"
+   ]
+  },
+  {
+   "quests": [
+    "sb-quiet-money"
+   ],
+   "after": [
+    "sb-the-timetable",
+    "skier:sb-someone-at-the-resort",
+    "therapist:sb-still-holding",
+    "prapor:sb-quiet-checkpoint"
+   ]
+  },
+  {
+   "quests": [
+    "sb-debts-settled"
+   ],
+   "after": [
+    "sb-quiet-money"
+   ]
+  }
+ ],
+ "rewards": {
+  "reputationPerQuest": 0.36,
+  "cashBaseRubles": 18000,
+  "cashStepRubles": 4000,
+  "minimumHandInValueMultiplier": 2.0,
+  "experienceBase": 400,
+  "experienceStep": 100
+ },
+ "equipmentMilestones": [],
+ "quests": [
+  {
+   "id": "sb-introductions",
+   "title": "Introductions",
+   "brief": "Everyone comes to Fence eventually. Come to the city.",
+   "objectives": [
+    {
+     "type": "visit_map",
+     "map": "TarkovStreets",
+     "count": 1
+    }
+   ],
+   "finish": "Welcome."
+  },
+  {
+   "id": "sb-city-scavs",
+   "title": "City Scavs",
+   "brief": "Eight scavs in the streets owe me money.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "TarkovStreets",
+     "count": 8
+    }
+   ],
+   "finish": "Debts paid."
+  },
+  {
+   "id": "sb-pawnshop",
+   "title": "Pawnshop",
+   "brief": "Two golden neck chains.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5734758f24597738025ee253",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Gold is gold."
+  },
+  {
+   "id": "sb-fixer",
+   "title": "The Fixer",
+   "brief": "A bronze lion. For a client.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e3639286f7741777737013",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "He'll be pleased."
+  },
+  {
+   "id": "sb-silverware",
+   "title": "Silverware",
+   "brief": "Two raven figurines.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5e54f62086f774219b0f1937",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Pretty."
+  },
+  {
+   "id": "sb-cat-figurine",
+   "title": "Cat Figurine",
+   "brief": "A cat figurine. Don't ask.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59e3658a86f7741776641ac4",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "I didn't."
+  },
+  {
+   "id": "sb-jewellery",
+   "title": "Jewellery",
+   "brief": "Two gold skull rings.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d235a5986f77443f6329bc6",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Nice."
+  },
+  {
+   "id": "sb-electronics",
+   "title": "Electronics",
+   "brief": "A graphics card.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347ca924597744596b4e71",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "These are worth a seat on a boat."
+  },
+  {
+   "id": "sb-old-debts",
+   "title": "Old Debts",
+   "brief": "Ten scavs on the streets.",
+   "objectives": [
+    {
+     "type": "scav_kills",
+     "map": "TarkovStreets",
+     "count": 10
+    }
+   ],
+   "finish": "Streets are clean."
+  },
+  {
+   "id": "sb-information-is-currency",
+   "title": "Information Is Currency",
+   "brief": "Three flash drives.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5a29357286f77409c705e025",
+     "count": 3,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Information is currency."
+  },
+  {
+   "id": "sb-wartime-watches",
+   "title": "Wartime Watches",
+   "brief": "A Roler.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59faf7ca86f7740dbe19f6c2",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Classy."
+  },
+  {
+   "id": "sb-fuel-money",
+   "title": "Fuel Money",
+   "brief": "Two metal fuel tanks for my generators.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5d1b36a186f7742523398433",
+     "count": 2,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Lights on."
+  },
+  {
+   "id": "sb-a-bitcoin-for-a-favour",
+   "title": "A Bitcoin for a Favour",
+   "brief": "A physical bitcoin.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59faff1d86f7746c51718c9c",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "A favour, banked."
+  },
+  {
+   "id": "sb-tetris-for-the-boss",
+   "title": "Tetriz for the Boss",
+   "brief": "A Tetriz.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c12620d86f7743f8b198b72",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "He'll play for days."
+  },
+  {
+   "id": "sb-collector",
+   "title": "The Collector",
+   "brief": "A golden rooster.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5bc9bc53d4351e00367fbcee",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Beautiful."
+  },
+  {
+   "id": "sb-the-timetable",
+   "title": "The Timetable",
+   "brief": "The patrol boat timetable costs one LEDX. Steep, but worth it.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "5c0530ee86f774697952d952",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Patrol boats change at 2 a.m. off the Lighthouse. Now you know."
+  },
+  {
+   "id": "sb-quiet-money",
+   "title": "Quiet Money",
+   "brief": "A graphics card, quietly.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "57347ca924597744596b4e71",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Quiet."
+  },
+  {
+   "id": "sb-debts-settled",
+   "title": "Debts Settled",
+   "brief": "A Roler and we're square.",
+   "objectives": [
+    {
+     "type": "handover",
+     "template": "59faf7ca86f7740dbe19f6c2",
+     "count": 1,
+     "foundInRaid": true
+    }
+   ],
+   "finish": "Square. Good luck out there."
+  }
+ ]
+}

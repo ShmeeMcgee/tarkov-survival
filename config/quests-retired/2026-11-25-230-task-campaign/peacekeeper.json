@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "5935c25fb3acc3127c3d8cd9",
   "arc": "Lines of Contact",
   "progression": "reconnaissance batches outward from Woods; Labs visit consumes the native access card; route verification pending for every non-Woods destination; rewards in roubles for consistency with other lines",

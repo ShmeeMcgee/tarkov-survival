@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "240 quests across 9 traders; BTR driver, Lightkeeper and Ref lines retired by user request (config/quests-retired); no build quests; QA-only live",
+  "status": "240 quests across 9 traders; BTR driver, Lightkeeper and Ref lines retired (config/quests-retired); no build quests; QA-only live",
   "authoredDrafts": 240,
   "gameplayVerifiedReplacementQuests": 0,
   "targetSpt": "4.1.6",

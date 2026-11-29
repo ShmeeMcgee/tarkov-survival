@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Native item icons for the Survival IMGUI windows (Claude, Nov 24): asks Tarkov's own icon loader
+    // Native item icons for the Survival IMGUI windows (Nov 24): asks Tarkov's own icon loader
     // (ItemViewFactory.LoadItemIcon) for the item's icon - the same pictures the inventory shows - and draws its sprite.
     // Buy-list offers only have a template, so one item per template is created with the game's item factory just to be
     // pictured (never added to any inventory). Found by reflection once; if anything is missing, no icon is drawn.

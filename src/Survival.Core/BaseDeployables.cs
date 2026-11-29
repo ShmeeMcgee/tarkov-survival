@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace TarkovSurvival
 {
-    // Wooden base deployables (Claude, Nov 24): furniture, lights, signs and barricades placed on the ground, a
+    // Wooden base deployables (Nov 24): furniture, lights, signs and barricades placed on the ground, a
     // foundation, floor or roof. Each is a Building (Kind = deployable kind, Position with a quarter-turn Yaw, Name for
     // signs) built from axis-aligned parts so a quarter turn keeps every part a box.
     public static class Deployable

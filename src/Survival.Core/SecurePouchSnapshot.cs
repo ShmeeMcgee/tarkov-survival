@@ -10,7 +10,7 @@ namespace TarkovSurvival
         public const string DefaultTemplate = "5732ee6a24597719ae0c0281";
         private const string SlotAddress = "{\"slotId\":\"SecuredContainer\"}";
         private const string PocketsAddress = "{\"slotId\":\"Pockets\"}";
-        // Items in the pockets' three special slots (compass, markers, ...) also survive death (user request, Nov 25).
+        // Items in the pockets' three special slots (compass, markers, ...) also survive death (Nov 25).
         // Each is kept as its own root with its slot address; on respawn it goes back into the same special slot of the
         // fresh pockets.
         public static readonly string[] SpecialSlotAddresses =

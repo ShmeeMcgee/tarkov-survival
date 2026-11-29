@@ -349,7 +349,7 @@ namespace TarkovSurvival
             return succeeded;
         }
 
-        // Walls on triangle foundation edges (Claude, Nov 24): Kind "tri-wall" or "tri-halfwall", Name "<triangle id>|<edge 0-2>",
+        // Walls on triangle foundation edges (Nov 24): Kind "tri-wall" or "tri-halfwall", Name "<triangle id>|<edge 0-2>",
         // Position the edge midpoint at deck top with Yaw = the outward normal. An edge shared with a square foundation
         // takes one wall only (either kind of piece).
         public IReadOnlyList<Building> LoadTriangleWalls(string map)
@@ -385,7 +385,7 @@ namespace TarkovSurvival
             return succeeded;
         }
 
-        // Flat roofs on triangle foundations (Claude, Nov 24): held up by two full-height walls (or doorways / window walls)
+        // Flat roofs on triangle foundations (Nov 24): held up by two full-height walls (or doorways / window walls)
         // on the triangle's edges - its own triangle walls or a square's edge pieces on a shared edge.
         public IReadOnlyList<string> LoadTriangleRoofs(string map)
         {

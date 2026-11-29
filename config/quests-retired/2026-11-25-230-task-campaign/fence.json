@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, Customs/Interchange route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; Python port of content audit passes; native export, objective bridges, Customs/Interchange route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "579dc571d53a0658a154fbec",
   "arc": "Nothing Goes to Waste",
   "progression": "regional salvage batches with explicit prerequisites; no scav-kill objectives (Fence's native scav-standing penalty would fight the line); no retired quests or PMC-level gates",

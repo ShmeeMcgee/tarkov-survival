@@ -5,7 +5,7 @@ using System.Runtime.Serialization;
 
 namespace TarkovSurvival
 {
-    // U-shaped wooden stairs filling one square foundation that has no roof (Claude, Nov 24): the first flight climbs
+    // U-shaped wooden stairs filling one square foundation that has no roof (Nov 24): the first flight climbs
     // toward Facing along the left half, a full-width landing turns, the second flight climbs back along the right half
     // and arrives at roof height at the opposite edge, onto the roof of the tile behind (a second storey).
     [DataContract]
@@ -70,7 +70,7 @@ namespace TarkovSurvival
         }
     }
 
-    // Triangle foundations (Claude, Nov 24): equilateral 2 m decks that snap onto any edge of a square foundation or of
+    // Triangle foundations (Nov 24): equilateral 2 m decks that snap onto any edge of a square foundation or of
     // another triangle. Position is the centroid; Yaw is the direction (degrees, 0 = north, 90 = east) from the edge
     // it was snapped to toward its apex.
     public static class TriangleFoundation
@@ -170,7 +170,7 @@ namespace TarkovSurvival
                 Math.Abs(Normalize(snap.Yaw) - Normalize(candidate.Yaw)) < .5f);
     }
 
-    // Structural stability shown in the placement hint (Claude, Nov 24): a simple, honest score - ground pieces 100%,
+    // Structural stability shown in the placement hint (Nov 24): a simple, honest score - ground pieces 100%,
     // foundations on legs lose 10% per 0.5 m of leg, second-storey pieces 75%, floors bridging a gap 85%.
     public static class Stability
     {

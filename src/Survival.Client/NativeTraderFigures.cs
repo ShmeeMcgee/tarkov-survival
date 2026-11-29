@@ -18,7 +18,7 @@ namespace TarkovSurvival.Client
     internal sealed class TraderSpot
     {
         public string Id, Name;
-        public string Map;                 // the ONE map this trader lives on (user: split traders across maps, never Labs)
+        public string Map;                 // the ONE map this trader lives on (split traders across maps, never Labs)
         public string[] Anchors;           // preferred native exfil names, first match wins
         public string[] Zones;             // preferred native quest zones (TriggerWithId) that suit the trader; tried before exfils
         public Color Accent = new Color(.55f, .5f, .4f);   // camp banner colour
@@ -48,7 +48,7 @@ namespace TarkovSurvival.Client
                 Head = "5f68c4c217d579077152a252", Body = "618d1af10a5a59657e5f56f3", Feet = "61922589bb2cea6f7a22d964", Hands = "6197aca964ae5436d76c1f98", Hat = "5aa2b9ede5b5b000137b758b" },
             new TraderSpot { Id = "5c0647fdd443bc2504c2d371", Name = "Jaeger", Map = "Woods", Zones = new[] { "huntsman_001" }, Accent = new Color(.25f, .4f, .2f), Anchors = new[] { "Scav House", "ZB-016", "Outskirts" }, Side = EPlayerSide.Savage,
                 Head = "66aa5ca23d22c9416c010be0", Body = "66aa5d36f641b13ad238f8c3", Feet = "66aa5bba10d2d4006a3c4a84", Hands = "64ac23c449d74fd5ec0a124e" },
-            // Storyteller removed (Nov 25, user request: every camp trader uses a real Tarkov body model).
+            // Storyteller removed (Nov 25: every camp trader uses a real Tarkov body model).
             // new TraderSpot { Id = "6864e812f9fe664cb8b8e152", Name = "Storyteller", Map = "Lighthouse", Zones = new[] { "qlight_hunt_fr_find", "qlight_find_scav_group1" }, Accent = new Color(.55f, .4f, .2f), Anchors = new[] { "Coastal_South_Road", "EXFIL_Train", "tunnel_shared" }, Side = EPlayerSide.Savage,
             //    Head = "5f68c4a7c174a17c0f4c8945", Body = "64a2edba08d26f8d62049c06", Feet = "64a2e970a74bb33d140e6dc5", Hands = "64ac23c449d74fd5ec0a124e", Hat = "5bd073c986f7747f627e796c" },
         };

@@ -16,7 +16,7 @@ using FlatItem = JsonType.FlatItem;
 
 namespace TarkovSurvival.Client
 {
-    // Renewable world loot (Claude, 2026-11-23). In a long Survival stay a map is never reloaded, so searched
+    // Renewable world loot (2026-11-23). In a long Survival stay a map is never reloaded, so searched
     // containers stayed empty forever. A native static container that has been empty for a while, and that the
     // player is away from and cannot see, gets a fresh roll from the server (/survival/loot/restock: SPT's own
     // static-container generator for this map plus the Survival loot economy). Items are rebuilt with Tarkov's own
@@ -43,13 +43,13 @@ namespace TarkovSurvival.Client
         private bool busy;
         internal int Restocked { get; private set; }
         internal string LastResult { get; private set; } = "";
-        // Anti-farming (Claude, 2026-11-23): Tarkov re-rolls every container when a map is re-entered, so looting a
+        // Anti-farming (2026-11-23): Tarkov re-rolls every container when a map is re-entered, so looting a
         // room, transiting out and straight back would farm it. Containers the player took anything from are
         // remembered per map (real time, so time spent elsewhere or with the game closed counts). On re-entry, any
         // that were looted less than EmptyMinutes ago are emptied again and refill on the normal timer instead.
         // Key-room loot is exempt: it renews on re-entry by design.
         private readonly Dictionary<string, int> baseline = new Dictionary<string, int>(StringComparer.Ordinal);
-        // Loose loot on the ground (Claude, 2026-11-23): items present when the map loaded, by item id. When one is
+        // Loose loot on the ground (2026-11-23): items present when the map loaded, by item id. When one is
         // gone and now sits in the player's gear, its spot is remembered ("loose@x,y,z"); a re-entry within
         // EmptyMinutes removes whatever the game re-rolled on that spot. Loose loot never refills in-session.
         private readonly Dictionary<string, LootItem> looseBaseline = new Dictionary<string, LootItem>(StringComparer.Ordinal);

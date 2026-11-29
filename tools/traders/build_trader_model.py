@@ -1,4 +1,4 @@
-"""Builds one custom trader model for Tarkov Survival (Claude, 2026-11-23).
+"""Builds one custom trader model for Tarkov Survival (2026-11-23).
 
 Pipeline (no Unity editor needed):
   1. MPFB (MakeHuman for Blender) creates a dressed human from the trader's recipe in traders.json.

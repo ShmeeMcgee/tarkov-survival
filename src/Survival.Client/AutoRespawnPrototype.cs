@@ -125,7 +125,7 @@ namespace TarkovSurvival.Client
             harmony?.UnpatchSelf();
         }
 
-                // Controls moved off the numpad (Nov 25, user request: playable without a numpad). A saved value that is still the
+                // Controls moved off the numpad (Nov 25: playable without a numpad). A saved value that is still the
         // old numpad default moves to the new default; a key the player chose themselves is kept.
         internal static BepInEx.Configuration.ConfigEntry<KeyCode> OffNumpad(BepInEx.Configuration.ConfigEntry<KeyCode> entry, KeyCode oldDefault)
         {

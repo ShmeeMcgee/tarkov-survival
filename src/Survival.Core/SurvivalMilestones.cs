@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace TarkovSurvival
 {
-    // The Survival ending (Claude, Nov 24 2026; see STORY.md). Pure rules: what the character has done (a snapshot the
+    // The Survival ending (Nov 24 2026; see STORY.md). Pure rules: what the character has done (a snapshot the
     // client fills from the base save, the native profile and the inventory) -> which story beats are unlocked and
     // whether the Lighthouse escape is open. Nothing here touches a save.
     public sealed class MilestoneSnapshot

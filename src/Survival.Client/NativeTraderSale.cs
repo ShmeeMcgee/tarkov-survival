@@ -9,7 +9,7 @@ using EFT.InventoryLogic;
 
 namespace TarkovSurvival.Client
 {
-    // Selling at a camp (Claude, 2026-11-23). One carried, searched, single item (or one stack) is removed and paid
+    // Selling at a camp (2026-11-23). One carried, searched, single item (or one stack) is removed and paid
     // for in native roubles placed into carried inventory, as one native transaction: every step keeps its native
     // undo, and any failure before publication rolls the whole sale back and verifies the inventory is unchanged.
     // Prices are the server's quote (a fraction of the native handbook value), never the client's.

@@ -11,7 +11,7 @@ using SPTarkov.Server.Core.Utils;
 
 namespace TarkovSurvival.Server;
 
-// Renewable world loot (Claude, 2026-11-23). A long Survival stay on one map never re-rolls its containers, so the
+// Renewable world loot (2026-11-23). A long Survival stay on one map never re-rolls its containers, so the
 // client asks for a fresh roll of specific emptied static containers. The roll uses SPT's own static-container
 // generator with that map's loot/ammo tables (same item counts and odds as a fresh raid), then the Survival loot
 // economy filter (scarcer good guns), exactly like raid-start loot. Survival profiles only; read-only for the server.

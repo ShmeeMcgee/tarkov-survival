@@ -1,6 +1,6 @@
 # Tarkov Survival — Story bible
 
-Draft by Claude, November 24 2026. Tone: grounded military fiction, tense and lonely, rated M. No gore for its own sake,
+Draft, November 24 2026. Tone: grounded military fiction, tense and lonely, rated M. No gore for its own sake,
 no real-world extremist or political content. It uses Escape from Tarkov's setting (Norvinsk region, the city of
 Tarkov, TerraGroup, the contract wars between USEC and BEAR) and does not contradict what the traders are in the game.
 

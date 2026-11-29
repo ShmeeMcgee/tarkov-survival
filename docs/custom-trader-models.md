@@ -1,6 +1,4 @@
-# Custom trader models (Claude, 2026-11-23)
-
-User: "look into the possibility of creating custom models for the traders", then "Build them".
+# Custom trader models (2026-11-23)
 
 ## What shipped
 Each trader can have a bespoke body: `BepInEx/plugins/TarkovSurvival/traders/<Name>.tsm` + PNG textures.

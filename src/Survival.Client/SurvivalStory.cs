@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Survival story (Claude, Nov 24; see STORY.md): the intro shown once per Survival character on their first time in
+    // Survival story (Nov 24; see STORY.md): the intro shown once per Survival character on their first time in
     // the world - timed lines fading in over a dark overlay in the Survival skin, skippable with Space/Enter - and the
     // text kept for the Story section of How to Play. Per-character state lives in config/TarkovSurvival/story/<id>.txt.
     internal static class SurvivalStory

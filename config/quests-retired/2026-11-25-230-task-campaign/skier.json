@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "58330581ace78e27b8b10cee",
   "arc": "A Working Arrangement",
   "progression": "regional trade-route batches; Customs, Factory, Interchange, Reserve and Streets visits need explicit route verification; no PMC-level gates",

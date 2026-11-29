@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Boss return schedules, client half (Claude, 2026-11-23): reports bosses that died on the current map so the
+    // Boss return schedules, client half (2026-11-23): reports bosses that died on the current map so the
     // server leaves them out of the next generated copy of this map until their return time
     // (SurvivalBossSchedule). Survival characters only. Any boss death counts, whoever killed it.
     internal sealed class NativeBossSchedule

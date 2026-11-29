@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Rust-like chopping feedback (Claude, Nov 24): every melee hit on a tree plays a wood impact from Tarkov's own clips,
+    // Rust-like chopping feedback (Nov 24): every melee hit on a tree plays a wood impact from Tarkov's own clips,
     // throws a few wood chips, and shakes the tree if it is a separate object; the last hit fells a log that tips over
     // away from the player and settles. Purely visual - the world's own trees are never moved permanently.
     internal static class HarvestFeedback

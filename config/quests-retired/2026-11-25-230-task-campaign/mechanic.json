@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "5a7c2eca46aef81a7ca2145d",
   "arc": "Things Worth Repairing",
   "progression": "tool/electronics batches toward the repair-shop theme; weapon-modification objectives deliberately excluded until the native workbench passes full lifecycle verification; route verification pending for Factory, Interchange and Streets",

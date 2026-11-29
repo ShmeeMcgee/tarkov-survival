@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Real Tarkov item models on the trader camps' shelves (Claude, Nov 24). The camp is first dressed with simple
+    // Real Tarkov item models on the trader camps' shelves (Nov 24). The camp is first dressed with simple
     // placeholder boxes/sacks/jars; then, per trader theme, native items are created (never placed in any inventory),
     // their bundles loaded and the game's own clean loot model (ObjectsFactory.CreateCleanLootPrefab: no pickup, no
     // physics after we strip it) set on the shelf where the placeholder stood. Anything that fails keeps its placeholder.

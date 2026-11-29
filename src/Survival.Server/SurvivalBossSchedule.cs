@@ -13,7 +13,7 @@ using Path = System.IO.Path;
 
 namespace TarkovSurvival.Server;
 
-// Boss return schedules (Claude, 2026-11-23). Tarkov rolls every boss again whenever a map is generated, so in
+// Boss return schedules (2026-11-23). Tarkov rolls every boss again whenever a map is generated, so in
 // Survival a killed boss came straight back on the next transit or death reload (farmable). The client reports
 // boss deaths on the current map; for ReturnHours of real time (time away or with the game closed counts) that
 // boss is left out of the map's generated boss list, which also removes its escort. Survival profiles only; the

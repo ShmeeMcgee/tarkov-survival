@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "5ac3b934156ae10c4430e83c",
   "arc": "Dressed to Stay",
   "progression": "clothing/carrying batches; equipment rewards are carrying capacity and low-tier worn armor only; route verification pending for Customs, Interchange and Streets",

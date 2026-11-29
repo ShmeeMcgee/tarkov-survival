@@ -16,7 +16,7 @@ namespace TarkovSurvival.Client
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
         private static readonly Dictionary<SurfaceKind, Texture2D> Textures = new Dictionary<SurfaceKind, Texture2D>();
 
-        // Native Tarkov surfaces (Claude, 2026-11-23, user: "the building textures could be wayyyyy better"): when the
+        // Native Tarkov surfaces (2026-11-23): when the
         // loaded map has a fitting native material (weathered planks, old logs, tarp...), building pieces use a copy of
         // it - Tarkov's own shader, diffuse, normal and specular maps - instead of the generated texture. Nothing is
         // shipped: the materials are the ones the current map already loaded. Falls back to the generated textures.

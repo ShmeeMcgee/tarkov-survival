@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Trader camps (Claude, 2026-11-23, user: "make their whole little trading area a bit more advanced"). Around the
+    // Trader camps (2026-11-23). Around the
     // plank desk: a canvas awning over the trader, stacked supply crates, a banner in the trader's colour and either
     // a campfire (outdoors) or a lantern (under a roof). Built from the same runtime materials as player bases, no
     // external assets. Every prop group is snapped to the ground and skipped if it would clip into the world, so a
@@ -192,7 +192,7 @@ namespace TarkovSurvival.Client
         }
 
 
-        // ---- Outpost dressing (Claude, Nov 24): makes each camp read as a built trading post, themed per trader. ----
+        // ---- Outpost dressing (Nov 24): makes each camp read as a built trading post, themed per trader. ----
         private static void Outpost(GameObject root, GameObject desk, TraderSpot spot, Player actor, int mask, float ground, bool roofed, List<string> placed)
         {
             string name = spot.Name ?? "";

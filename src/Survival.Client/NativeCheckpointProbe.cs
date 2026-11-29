@@ -947,7 +947,7 @@ namespace TarkovSurvival.Client
                 Z = feet.z, Yaw = player.gameObject.transform.eulerAngles.y };
         }
 
-        // The position an autosave records (Claude, Nov 24): where the player stands if a restore can verify it; otherwise
+        // The position an autosave records (Nov 24): where the player stands if a restore can verify it; otherwise
         // the nearest spot that passes the same checks (3 m, then the nearest solid walkable ground within 30 m), else the
         // last restorable position on this map. Saves made mid-jump, over water or on rocks restore on solid ground.
         private static WorldPosition lastRestorable;

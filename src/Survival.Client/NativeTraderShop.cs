@@ -55,7 +55,7 @@ namespace TarkovSurvival.Client
         private bool loading, disposed;
         private float nextStockCheck;
         private string status;
-        // Sell tab (Claude, 2026-11-23): server-quoted buy-back prices per template for carried items.
+        // Sell tab (2026-11-23): server-quoted buy-back prices per template for carried items.
         private bool selling, sellLoading;
         private Dictionary<string, long> sellPrices = new Dictionary<string, long>(StringComparer.Ordinal);
         private Vector2 sellScroll;

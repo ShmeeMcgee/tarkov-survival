@@ -19,7 +19,7 @@ param(
     [Parameter(Mandatory)] [string] $LabRoot,
     [Parameter(Mandatory)] [string] $Version,
     [string] $OutDir,
-    # Forge / public build (Claude, Nov 29): no Battlestate meshes or textures at all - the MakeHuman trader models from
+    # Forge / public build (Nov 29): no Battlestate meshes or textures at all - the MakeHuman trader models from
     # traders\_makehuman_backup, no TraderLook plugin, no *.look.json, no dumped textures; README and licence reworded.
     [switch] $Public
 )

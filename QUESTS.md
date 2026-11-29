@@ -33,7 +33,7 @@ The current stage evaluates the entire committed progress view through the origi
 - Preserve accepted tasks, objective counters, completed tasks, reputation and reward claims through saves, restarts, map transit and base respawns. Continue applying a task's explicit failure or reset conditions where they still make sense.
 - Support kill, exploration, collection, placement and delivery objectives. Keep quest-specific world items and placements available through the loot economy.
 - Adapt objectives requiring extraction or a raid boundary to an explicit survival equivalent. A map transit alone must not silently complete every extraction objective. Document each changed condition and verify it against the installed quest data.
-- Delete carried quest items on death under the user's permanent-loss rule. Base storage stays saved. Quest inventory needs its own audit because the current equipment snapshot does not establish coverage of Tarkov's separate quest-item inventories.
+- Delete carried quest items on death under the permanent-loss rule. Base storage stays saved. Quest inventory needs its own audit because the current equipment snapshot does not establish coverage of Tarkov's separate quest-item inventories.
 - Deliver rewards without requiring the normal stash/menu loop. Inventory capacity, deferred rewards and hand-ins from base storage need explicit handling. Reward claims and item handovers must be durable and must not duplicate rewards after a crash.
 - Tune item rewards alongside the scarce-gear economy while keeping quests worthwhile. Native rewards are not yet filtered by the world-loot economy.
 

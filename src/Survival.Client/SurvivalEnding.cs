@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // The Survival ending (Claude, Nov 24 2026; STORY.md). Runs beside the intro in the construction plugin:
+    // The Survival ending (Nov 24 2026; STORY.md). Runs beside the intro in the construction plugin:
     // - keeps per-character story numbers (time in the zone, trees felled, deaths) in config/TarkovSurvival/story/<id>.txt;
     // - every few seconds reads what the character has done (base save, native quests, trader standing, carried items)
     //   and plays each story beat once as a short radio log;

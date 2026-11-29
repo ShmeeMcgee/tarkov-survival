@@ -9,7 +9,7 @@ using Path = System.IO.Path;
 
 namespace TarkovSurvival.Server;
 
-// Complete camp gear (Claude, 2026-11-23): armour is sold with its native inserts and guns with their parts, i.e. as
+// Complete camp gear (2026-11-23): armour is sold with its native inserts and guns with their parts, i.e. as
 // the game's own DEFAULT preset for the template (globals ItemPresets, "_encyclopedia" = template). Read-only: the
 // client rebuilds the item tree with fresh IDs. Only templates on a camp catalog are answered.
 public sealed record WorldTraderPresetRequest(string[]? Templates) : IRequestData;

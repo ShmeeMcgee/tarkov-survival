@@ -1,6 +1,6 @@
 # Tarkov Survival — the 150-task campaign: "Still Breathing"
 
-Outline by Claude, November 25, 2026, for review before it is built. It continues STORY.md (KESTREL, the scrubbed
+Outline, November 25, 2026, for review before it is built. It continues STORY.md (KESTREL, the scrubbed
 exfil, the missing team HOLLOW / BRANDT / PIKE) and ends at the Lighthouse boat. Eight traders (Storyteller removed),
 every map used, 150 tasks. **The ending only unlocks when all 150 are complete.**
 

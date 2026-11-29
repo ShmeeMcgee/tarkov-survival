@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 namespace TarkovSurvival.Client
 {
-    // Bespoke trader bodies (Claude, 2026-11-23). Each trader can ship <plugin>/traders/<Name>.tsm plus PNG
+    // Bespoke trader bodies (2026-11-23). Each trader can ship <plugin>/traders/<Name>.tsm plus PNG
     // textures, built in Blender from MakeHuman (MPFB) parts by tools/traders/build_trader_model.py. The mesh is
     // skinned to the native figure's own animated skeleton (same bone names, bind poses shipped in the file), so
     // the trader keeps the native idle animation while showing the custom body. Native body renderers are hidden

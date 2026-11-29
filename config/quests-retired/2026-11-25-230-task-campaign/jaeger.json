@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft (Claude); Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; Python port of content audit passes; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "5c0647fdd443bc2504c2d371",
   "arc": "Learn the Land",
   "progression": "Woods hunting and foraging first, then regional survival across Shoreline, Lighthouse, Customs and Reserve; ordinary scav counts only; no construction objectives; Customs/Reserve route verification pending",

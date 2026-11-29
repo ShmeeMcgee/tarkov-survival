@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    // Continuous-world scav replenishment (promoted from Codex's prototype). A long-session study showed native waves
+    // Continuous-world scav replenishment. A long-session study showed native waves
     // stop refilling ordinary scavs after the opening minutes, so the map empties as the player clears it. On a saved
     // per-map clock, one ordinary scav is added through the native spawner at a validated point 100-400 m away and out
     // of sight, while fewer than the configured number of ordinary (assault/marksman) scavs are alive.

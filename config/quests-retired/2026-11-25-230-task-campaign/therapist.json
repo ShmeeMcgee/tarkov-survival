@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft; native export and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; native export and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "54cb57776803fa99248b456e",
   "arc": "A Place to Recover",
   "progression": "explicit regional unlock groups; accept a region's tasks together before travel; no vanilla prerequisites or PMC-level gates",

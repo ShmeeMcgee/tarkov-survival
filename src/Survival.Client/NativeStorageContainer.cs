@@ -171,7 +171,7 @@ namespace TarkovSurvival.Client
         }
     }
 
-    // Storage box lid (Claude, Nov 24): a plank lid on the box top, hinged at the back, that swings open while the box's
+    // Storage box lid (Nov 24): a plank lid on the box top, hinged at the back, that swings open while the box's
     // inventory screen is showing and closes after, with Tarkov's container sound and a wooden creak. A separate object
     // (not a child) so the box's non-uniform scale can't shear it; destroyed with the box.
     internal sealed class StorageLid : MonoBehaviour

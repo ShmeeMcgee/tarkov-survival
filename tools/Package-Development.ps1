@@ -12,7 +12,7 @@ foreach ($directory in @('src', 'tests', 'tools', 'config', 'licenses')) {
         $files.Add($relative)
     }
 }
-foreach ($name in @('README.md', 'PLAYTEST.md', 'MODLOG.md', 'MODDING_PLAN.md', 'QUESTS.md', 'INSTALL-DEVELOPMENT.md', 'CLAUDE-HANDOFF.txt', 'SURVIVAL-STATUS.txt')) {
+foreach ($name in @('README.md', 'PLAYTEST.md', 'MODLOG.md', 'MODDING_PLAN.md', 'QUESTS.md', 'INSTALL-DEVELOPMENT.md', 'SURVIVAL-STATUS.txt')) {
     $files.Add($name)
 }
 $binaries = @(

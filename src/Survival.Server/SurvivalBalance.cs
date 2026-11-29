@@ -10,9 +10,7 @@ using Path = System.IO.Path;
 
 namespace TarkovSurvival.Server;
 
-// Hardcore-but-fun balance (Claude, 2026-11-23, user: "look through game values, penetrations, armor protection ...
-// EVERYTHING ... make it hard core but fun" and "make sure bosses, normal scavs, literally everything is based on those
-// balancing values"). Multiplies the game's own values once at server start from balance.json: ammo, armour inserts,
+// Hardcore-but-fun balance (2026-11-23). Multiplies the game's own values once at server start from balance.json: ammo, armour inserts,
 // meds, global survival effects and stamina, and (optionally) bot health. Items and effects are shared by players and
 // every bot, so the same numbers apply to everyone. Values are changed in memory only; the database files are untouched.
 // Properties are reached by name (reflection) so a missing field is skipped and reported instead of breaking startup.
@@ -91,7 +89,7 @@ public sealed class SurvivalBalance(TemplateTable templateTable, GlobalTable glo
             Scale(stamina, "SprintDrainRate", F("Stamina", "SprintDrainRate"), "sprint drain");
             Scale(stamina, "BaseRestorationRate", F("Stamina", "BaseRestorationRate"), "stamina restoration");
 
-            // Skills (user: level skills faster and remove the per-raid cap, since Survival is one endless raid).
+            // Skills (level skills faster and remove the per-raid cap, since Survival is one endless raid).
             // Skill fatigue cuts each gain after the first point toward ~0 until it recovers; removing it lets skills
             // keep progressing at full speed. The fresh-skill bonus (SkillFreshEffectiveness) is left as is.
             object? config = Dig(globals, "Configuration");

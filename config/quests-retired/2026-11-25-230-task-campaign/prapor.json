@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "authored draft; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed per user (no build quests), replaced with hand-in/travel/scav objectives (Claude 2026-11-22)",
+  "status": "authored draft; native export, objective bridges, route verification and gameplay tests pending; not loaded; build/own-base objectives removed (no build quests), replaced with hand-in/travel/scav objectives",
   "traderId": "54cb50c76803fa8b248b4571",
   "arc": "Keep the Roads Open",
   "progression": "regional batches with explicit prerequisites; no retired quests or PMC-level gates",

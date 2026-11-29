@@ -1,4 +1,4 @@
-Custom trader models (Claude, 2026-11-23) are built with MPFB / MakeHuman (makehumancommunity.org).
+Custom trader models (2026-11-23) are built with MPFB / MakeHuman (makehumancommunity.org).
 MakeHuman base mesh, skins, eyes, eyebrows, shoes, overalls and CC0 asset packs: CC0.
 
 CC-BY 4.0 clothing used by the shipped traders (author: items):

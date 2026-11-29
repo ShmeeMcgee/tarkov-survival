@@ -45,7 +45,7 @@ public sealed record WorldTraderCatalog(string TraderId, string CurrencyTemplate
         Offers = Offers.OrderBy(offer => offer.Id, StringComparer.Ordinal).ToArray()
     }))).ToLowerInvariant();
 
-    // The eight camp traders (one map each; Storyteller removed Nov 25 at the user's request - he has no Tarkov body model).
+    // The eight camp traders (one map each; Storyteller removed Nov 25 - he has no Tarkov body model).
     // Therapist keeps world-traders.json; the others use world-traders-<id>.json.
     public static readonly HashSet<string> FieldTraders = new(StringComparer.Ordinal)
     {
@@ -133,7 +133,7 @@ public sealed class WorldTraderCatalogRouter(JsonUtil json, SaveServer saves, Te
     })
 ]);
 
-// Selling at a camp (Claude, 2026-11-23): unit buy-back prices for carried items, a fixed fraction of the native
+// Selling at a camp (2026-11-23): unit buy-back prices for carried items, a fixed fraction of the native
 // handbook value (camps pay little; buying back costs far more). Currency, quest and unpriced items are 0 (unsellable).
 public sealed record WorldTraderSellQuoteRequest(string? TraderId, string[]? Templates) : IRequestData;
 public sealed record WorldTraderSellQuoteResponse(bool Available, string? Reason, Dictionary<string, long>? Prices);

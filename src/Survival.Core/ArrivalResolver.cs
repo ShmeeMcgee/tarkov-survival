@@ -47,7 +47,7 @@ namespace TarkovSurvival
                    TryCandidate(terrain, fallback, fallback.X, fallback.Z, out destination);
         }
 
-        // Wider search (Claude, Nov 24) when nothing near the saved spot can be stood on (saved over water, on a rock, on
+        // Wider search (Nov 24) when nothing near the saved spot can be stood on (saved over water, on a rock, on
         // something that has gone): rings 1.5 m apart out to maxRadius, 16 directions, and at each spot floors from
         // 8 m below to 4 m above the saved height. Returns the nearest spot (smallest ring, then smallest height change).
         public static readonly float[] HeightOffsets = { 0f, -1f, 1f, -2f, 2f, -3f, 3f, -4f, 4f, -6f, -8f };

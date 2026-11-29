@@ -1,6 +1,6 @@
 {
   "Enabled": true,
-  "Notes": "Tarkov Survival balance (Claude, 2026-11-23). User: keep combat, meds, survival, player health and stamina at the game's normal values; only skills change. Factors multiply the game's own values at server start (1.0 = unchanged). Loot/gear scarcity is separate (economy.json).",
+  "Notes": "Tarkov Survival balance (2026-11-23). Keep combat, meds, survival, player health and stamina at the game's normal values; only skills change. Factors multiply the game's own values at server start (1.0 = unchanged). Loot/gear scarcity is separate (economy.json).",
   "Ammo": {
     "Damage": 1.0,
     "ArmorDamage": 1.0,

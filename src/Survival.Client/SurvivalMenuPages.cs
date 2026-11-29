@@ -323,8 +323,6 @@ namespace TarkovSurvival.Client
                 GUILayout.Space(20);
                 GUILayout.Label("Offline framework\nSPT / SP-Tushonka contributors\n\nMod runtime\nBepInEx and Harmony contributors\n\nOriginal game\nEscape from Tarkov — Battlestate Games", textStyle);
                 GUILayout.Space(20);
-                GUILayout.Label("Development assistance\nOpenAI Codex\nAnthropic Claude", textStyle);
-                GUILayout.Space(20);
                 GUILayout.Label("Trader models\nMade with MakeHuman / MPFB (CC0)\nClothing by Elvaerwyn, Mindfront, DredNicolson and punkduck (CC-BY 4.0)\nand CC0 MakeHuman community assets", textStyle);
             }
             else if (page == "About")

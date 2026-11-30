@@ -12,7 +12,7 @@ namespace TarkovSurvival.Client
     // constant regardless of the piece's size. Previews keep their flat green/red tint.
     internal static class SurvivalMaterials
     {
-        private const int Size = 256;
+        private const int Size = 512;
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
         private static readonly Dictionary<SurfaceKind, Texture2D> Textures = new Dictionary<SurfaceKind, Texture2D>();
 
@@ -135,6 +135,10 @@ namespace TarkovSurvival.Client
         private static Vector4 Fit(Renderer renderer, float perMetre)
         {
             Refit(renderer, true);
+            // Modelled pieces randomise the texture per board themselves (and keep boards off the atlas' bark strip);
+            // a per-piece offset on top would undo that.
+            var modelFilter = renderer.GetComponent<MeshFilter>();
+            if (modelFilter != null && SurvivalModels.IsModel(modelFilter.sharedMesh)) return new Vector4(perMetre, perMetre, 0f, 0f);
             var p = renderer.transform.position;
             float ox = Mathf.Repeat(p.x * .37f + p.z * .61f, 1f), oy = Mathf.Repeat(p.y * .53f + p.x * .17f, 1f);
             return new Vector4(perMetre, perMetre, ox, oy);
@@ -325,6 +329,11 @@ namespace TarkovSurvival.Client
                 material.name = "Tarkov Survival " + kind;
                 material.mainTexture = Texture(kind);
                 material.color = Color.white;
+                if (material.HasProperty("_BumpMap"))
+                {
+                    material.SetTexture("_BumpMap", Normal(kind));
+                    material.EnableKeyword("_NORMALMAP");
+                }
                 if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", kind == SurfaceKind.Canvas ? .05f : .12f);
                 if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
                 Materials[key] = material;
@@ -333,93 +342,171 @@ namespace TarkovSurvival.Client
             float perMetre = kind == SurfaceKind.Logs ? .9f : kind == SurfaceKind.Canvas ? .8f : kind == SurfaceKind.Crate ? 1.4f : 1.1f;
             var block = new MaterialPropertyBlock();
             block.SetColor("_Color", Color.white);
-            block.SetVector("_MainTex_ST", Fit(renderer, perMetre));
+            var fit = Fit(renderer, perMetre);
+            block.SetVector("_MainTex_ST", fit);
+            if (material.HasProperty("_BumpMap")) block.SetVector("_BumpMap_ST", fit);
             renderer.SetPropertyBlock(block);
         }
+
+        // Generated surfaces (0.9.5): 512 px diffuse plus a baked tangent-space normal map from the same height field
+        // (board seams and end joints sunk, nail heads raised, grain and knots shallow, logs rounded), so the fallback
+        // wood catches light like the native Tarkov materials instead of reading as a flat print.
+        private static readonly Dictionary<SurfaceKind, Texture2D> Normals = new Dictionary<SurfaceKind, Texture2D>();
+        private const float Px = 256f / Size;   // the pattern is authored in a 256-unit space; Px converts texels to it
 
         private static Texture2D Texture(SurfaceKind kind)
         {
             if (Textures.TryGetValue(kind, out var existing) && existing != null) return existing;
+            Bake(kind);
+            return Textures[kind];
+        }
+
+        private static Texture2D Normal(SurfaceKind kind)
+        {
+            if (Normals.TryGetValue(kind, out var existing) && existing != null) return existing;
+            Bake(kind);
+            return Normals[kind];
+        }
+
+        private static void Bake(SurfaceKind kind)
+        {
             var pixels = new Color32[Size * Size];
+            var height = new float[Size * Size];
             for (int y = 0; y < Size; y++)
                 for (int x = 0; x < Size; x++)
-                    pixels[y * Size + x] = Pixel(kind, x, y);
+                {
+                    pixels[y * Size + x] = Pixel(kind, x * Px, y * Px, out float h);
+                    height[y * Size + x] = h;
+                }
             var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, true) { name = "Tarkov Survival " + kind, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             texture.SetPixels32(pixels);
             texture.Apply(true, true);
             Textures[kind] = texture;
-            return texture;
+
+            // Tangent-space normals from the height field (wrapping central differences). Stored as both plain RGB and
+            // DXT5nm-style AG so either unpacking convention reads the same normal.
+            float strength = kind == SurfaceKind.Canvas ? 1.2f : 2.6f;
+            var normals = new Color32[Size * Size];
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                {
+                    float left = height[y * Size + (x + Size - 1) % Size], right = height[y * Size + (x + 1) % Size];
+                    float down = height[((y + Size - 1) % Size) * Size + x], up = height[((y + 1) % Size) * Size + x];
+                    var n = new Vector3((left - right) * strength, (down - up) * strength, 1f).normalized;
+                    byte nx = (byte)Mathf.RoundToInt((n.x * .5f + .5f) * 255f), ny = (byte)Mathf.RoundToInt((n.y * .5f + .5f) * 255f), nz = (byte)Mathf.RoundToInt((n.z * .5f + .5f) * 255f);
+                    normals[y * Size + x] = new Color32(nx, ny, nz, nx);
+                }
+            var normalMap = new Texture2D(Size, Size, TextureFormat.RGBA32, true, true) { name = "Tarkov Survival " + kind + " normals", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            normalMap.SetPixels32(normals);
+            normalMap.Apply(true, true);
+            Normals[kind] = normalMap;
         }
 
-        private static Color32 Pixel(SurfaceKind kind, int x, int y)
+        private static Color32 Pixel(SurfaceKind kind, float x, float y, out float height)
         {
             switch (kind)
             {
-                case SurfaceKind.Canvas: return Canvas(x, y);
-                case SurfaceKind.Logs: return Wood(x, y, 64, true, new Color(.33f, .22f, .13f), nails: false);
-                case SurfaceKind.Door: return Door(x, y);
-                case SurfaceKind.Crate: return Crate(x, y);
-                default: return Wood(x, y, 32, false, new Color(.40f, .29f, .18f), nails: true);
+                case SurfaceKind.Canvas: return Canvas(x, y, out height);
+                case SurfaceKind.Logs: return Wood(x, y, 64, true, new Color(.33f, .22f, .13f), false, out height);
+                case SurfaceKind.Door: return Door(x, y, out height);
+                case SurfaceKind.Crate: return Crate(x, y, out height);
+                default: return Wood(x, y, 32, false, new Color(.40f, .29f, .18f), true, out height);
             }
         }
 
-        // Horizontal boards of the given pixel height with long grain, knots, per-board tone, dark seams and nails.
-        private static Color32 Wood(int x, int y, int board, bool rounded, Color baseColor, bool nails)
+        private static float Soft(float edge, float width) => Mathf.Clamp01(edge / width); // 0 at the line, 1 past width
+
+        // Horizontal boards of the given height (256-space units) with long grain, knots, per-board tone, dark seams
+        // and nails. Height: seams and end joints sunk, nail heads raised, grain and knots shallow.
+        private static Color32 Wood(float x, float y, float board, bool rounded, Color baseColor, bool nails, out float height)
         {
-            int index = y / board; float inBoard = (y % board) / (float)board;
+            int index = Mathf.FloorToInt(y / board); float inBoard = (y - index * board) / board;
             float tone = .86f + .18f * Mathf.PerlinNoise(index * 3.7f, 11.3f);
             float grain = Mathf.PerlinNoise(x * .018f + index * 5.1f, y * .55f + index * 2.3f);
+            float fine = Mathf.PerlinNoise(x * .09f + index * 2.9f, y * 1.7f + index) * .5f + .5f;
             float streak = Mathf.PerlinNoise(x * .004f + index, y * .09f) * .35f;
-            float knotX = Mathf.Repeat(index * 97.3f, Size), knotY = index * board + board * .5f;
+            float knotX = Mathf.Repeat(index * 97.3f, 256f), knotY = index * board + board * .5f;
             float knot = Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x, y), new Vector2(knotX, knotY)) / (board * .28f));
-            float shade = tone * (.78f + .3f * grain + streak) * (1f - .45f * knot * knot);
-            if (rounded) shade *= .72f + .38f * Mathf.Sin(inBoard * Mathf.PI); // log curvature
+            float shade = tone * (.78f + .24f * grain + .08f * fine + streak) * (1f - .45f * knot * knot);
+            float relief = .5f + .18f * grain + .05f * fine - .25f * knot * knot;
+            if (rounded) { float curve = Mathf.Sin(inBoard * Mathf.PI); shade *= .72f + .38f * curve; relief = .15f + .7f * curve + .08f * grain; }
             var color = baseColor * shade;
             float weather = Mathf.Clamp01((Mathf.PerlinNoise(x * .011f + 7f, y * .011f + index) - .45f) * 2.2f);
             color = Color.Lerp(color, new Color(.30f, .29f, .27f) * shade, weather * .55f); // sun/rain-greyed patches
-            int seam = y % board;
-            if (seam < 2 || seam > board - 2) color *= .38f;
-            int endJoint = (x + index * 61) % Size;
-            if (!rounded && endJoint < 2) color *= .45f; // staggered board ends
-            if (nails && (Mathf.Abs(endJoint - 8) < 2 || Mathf.Abs(endJoint - (Size - 10)) < 2) && Mathf.Abs(seam - board / 2) < 2)
-                color = new Color(.22f, .22f, .23f);
-            color.a = 1;
-            return color;
-        }
-
-        private static Color32 Door(int x, int y)
-        {
-            // Vertical boards with a horizontal and diagonal brace, darker stain.
-            Color color = Wood(y, x, 42, false, new Color(.31f, .21f, .13f), nails: false);
-            bool brace = Mathf.Abs(y - 40) < 12 || Mathf.Abs(y - 216) < 12 || Mathf.Abs((x - y) * .7071f) < 9;
-            if (brace) color = (Color)Wood(x, y + 7, 256, false, new Color(.36f, .25f, .15f), nails: false) * .95f;
-            if (brace && (Mathf.Abs(y - 40) == 11 || Mathf.Abs(y - 216) == 11)) color *= .5f;
-            color.a = 1;
-            return color;
-        }
-
-        private static Color32 Crate(int x, int y)
-        {
-            Color color = Wood(x, y, 32, false, new Color(.45f, .34f, .21f), nails: false);
-            int edge = Mathf.Min(Mathf.Min(x, Size - 1 - x), Mathf.Min(y, Size - 1 - y));
-            if (edge < 18)
+            float seam = Mathf.Min(y - index * board, (index + 1) * board - y);
+            float seamT = Soft(seam, 2f);
+            color *= Mathf.Lerp(.38f, 1f, seamT);
+            relief *= Soft(seam, 3f);
+            float endJoint = Mathf.Repeat(x + index * 61f, 256f);
+            if (!rounded)
             {
-                color = (Color)Wood(y, x, 256, false, new Color(.30f, .21f, .13f), nails: false);
-                if (edge < 2 || edge == 17) color *= .5f;
-                bool corner = (x < 18 || x > Size - 19) && (y < 18 || y > Size - 19);
-                if (corner && Mathf.Abs(x % 238 - 9) < 2 && Mathf.Abs(y % 238 - 9) < 2) color = new Color(.2f, .2f, .21f);
+                float jointDist = Mathf.Min(endJoint, 256f - endJoint);
+                color *= Mathf.Lerp(.45f, 1f, Soft(jointDist, 2f));
+                relief *= Mathf.Lerp(.1f, 1f, Soft(jointDist, 3f));
+            }
+            if (nails)
+            {
+                float nail = Mathf.Min(Mathf.Abs(endJoint - 8f), Mathf.Abs(endJoint - 246f));
+                float dy = seam - board * .5f;
+                float head = 1f - Soft(Mathf.Sqrt(nail * nail + dy * dy), 2.2f);
+                if (head > 0f) { color = Color.Lerp(color, new Color(.22f, .22f, .23f), Mathf.Clamp01(head * 1.5f)); relief = Mathf.Max(relief, .55f + .4f * head); }
+            }
+            height = Mathf.Clamp01(relief);
+            color.a = 1;
+            return color;
+        }
+
+        private static Color32 Door(float x, float y, out float height)
+        {
+            // Vertical boards with a horizontal and diagonal brace, darker stain; the braces stand proud of the boards.
+            Color color = Wood(y, x, 42, false, new Color(.31f, .21f, .13f), false, out height);
+            float braceA = Mathf.Abs(y - 40f), braceB = Mathf.Abs(y - 216f), braceC = Mathf.Abs((x - y) * .7071f);
+            float brace = Mathf.Min(braceA, Mathf.Min(braceB, braceC));
+            if (brace < 12f)
+            {
+                color = (Color)Wood(x, y + 7f, 256, false, new Color(.36f, .25f, .15f), false, out float braceHeight) * .95f;
+                float edge = Soft(12f - brace, 1.5f);
+                color *= Mathf.Lerp(.5f, 1f, edge);
+                height = Mathf.Lerp(.35f, .7f + .2f * braceHeight, edge);
             }
             color.a = 1;
             return color;
         }
 
-        private static Color32 Canvas(int x, int y)
+        private static Color32 Crate(float x, float y, out float height)
         {
-            float weave = ((x / 2 + y / 2) % 2 == 0) ? 1.04f : .95f;
+            Color color = Wood(x, y, 32, false, new Color(.45f, .34f, .21f), false, out height);
+            float edge = Mathf.Min(Mathf.Min(x, 256f - x), Mathf.Min(y, 256f - y));
+            if (edge < 18f)
+            {
+                color = (Color)Wood(y, x, 256, false, new Color(.30f, .21f, .13f), false, out float frameHeight);
+                float rim = Mathf.Min(Soft(edge, 1.5f), Soft(18f - edge, 1.5f));
+                color *= Mathf.Lerp(.5f, 1f, rim);
+                height = Mathf.Lerp(.3f, .75f + .15f * frameHeight, rim);
+                bool corner = (x < 18f || x > 238f) && (y < 18f || y > 238f);
+                if (corner)
+                {
+                    float cx = Mathf.Repeat(x, 238f), cy = Mathf.Repeat(y, 238f);
+                    float bolt = 1f - Soft(Vector2.Distance(new Vector2(cx, cy), new Vector2(9f, 9f)), 2.5f);
+                    if (bolt > 0f) { color = Color.Lerp(color, new Color(.2f, .2f, .21f), Mathf.Clamp01(bolt * 1.5f)); height = Mathf.Max(height, .8f + .2f * bolt); }
+                }
+            }
+            color.a = 1;
+            return color;
+        }
+
+        private static Color32 Canvas(float x, float y, out float height)
+        {
+            float weave = ((Mathf.FloorToInt(x * .5f) + Mathf.FloorToInt(y * .5f)) % 2 == 0) ? 1.04f : .95f;
+            float thread = Mathf.Sin(x * Mathf.PI) * Mathf.Sin(y * Mathf.PI); // fine over/under weave at texel scale
             float fibre = .9f + .14f * Mathf.PerlinNoise(x * .21f, y * .05f) + .06f * Mathf.PerlinNoise(x * .03f, y * .6f);
             float wear = 1f - .18f * Mathf.Clamp01(Mathf.PerlinNoise(x * .015f + 4f, y * .015f) - .55f) * 3f;
-            var color = new Color(.30f, .36f, .22f) * weave * fibre * wear;
-            if (y % 64 < 2) color *= .7f; // quilting seams
+            float fold = Mathf.PerlinNoise(x * .02f + 3f, y * .02f + 9f);
+            var color = new Color(.30f, .36f, .22f) * weave * fibre * wear * (.94f + .12f * fold);
+            float seam = Mathf.Repeat(y, 64f);
+            float seamT = Soft(Mathf.Min(seam, 64f - seam), 1.5f);
+            color *= Mathf.Lerp(.7f, 1f, seamT); // quilting seams
+            height = Mathf.Clamp01(.4f + .3f * fold + .08f * thread + .5f * (weave - 1f)) * Mathf.Lerp(.6f, 1f, seamT);
             color.a = 1;
             return color;
         }

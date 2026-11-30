@@ -26,6 +26,21 @@ namespace TarkovSurvival.Client
         private ResumeEntryAdmission resumeAdmission;
         private HomeReturn returning;
         private const string InitialMap = "Woods";
+        private static readonly string[] Tips =
+        {
+            "Six hits on the same tree with any melee weapon gives wood. The hatchet in your scabbard is enough.",
+            "A green ghost means the piece fits and shows the wood cost; red tells you what is in the way.",
+            "Your Waist pouch, its contents and your pocket special slots survive death. Everything else you carry does not.",
+            "Base storage is never touched by death. Keep spare gear in a storage box at home.",
+            "Each trader lives on one map: Therapist and Jaeger on Woods, Peacekeeper on Customs, Mechanic on Factory, Ragman on Interchange, Fence on Streets, Prapor on Reserve, Skier on Shoreline.",
+            "Trader camps are neutral ground: ordinary scavs will not start a fight there unless you do.",
+            "Containers you empty refill about 25 minutes later while you are away. Leaving and coming back does not reset them.",
+            "Walls block scav sight and bullets like Tarkov's own thick wooden walls. Build before dark.",
+            "Several bedrolls on several maps means a short walk home wherever you die. Waking on the map you died on is quickest.",
+            "Quest hand-ins must be found in raid; bought items do not count. Every hand-in item can be found as loot.",
+            "Demolish a piece within a minute of placing it for all the wood back; later you get half.",
+            "The way out is at the Lighthouse, after dark, once all 150 tasks are done.",
+        };
         private bool newCampaign;
         private readonly SurvivalMenuPages pages = new SurvivalMenuPages();
 
@@ -241,13 +256,25 @@ namespace TarkovSurvival.Client
                 GUI.depth = int.MinValue;
                 GUI.color = Color.black;
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                // The menu artwork, dimmed, so the wait does not look like a crash to black.
+                var art = SurvivalMenuPages.LoadBackground();
+                if (art != null) { GUI.color = new Color(1f, 1f, 1f, .35f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), art, ScaleMode.ScaleAndCrop); }
                 GUI.color = Color.white;
                 var centred = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18 };
+                // A gameplay tip, changing every eight seconds while the map loads.
+                var tip = new GUIStyle(centred) { fontSize = 15, wordWrap = true, normal = { textColor = new Color(.80f, .76f, .66f) } };
+                int tipIndex = ((int)(Time.realtimeSinceStartup - returning.Started) / 8) % Tips.Length;
+                GUI.Label(new Rect(Screen.width * .2f, Screen.height * .5f + 80, Screen.width * .6f, 60), "Tip: " + Tips[tipIndex], tip);
                 var small = new GUIStyle(centred) { fontSize = 14 };
                 int seconds = Mathf.Max(0, (int)(Time.realtimeSinceStartup - returning.Started));
                 GUI.Label(new Rect(0, Screen.height * .5f - 20, Screen.width, 30), "Returning to your spawn…", centred);
                 GUI.Label(new Rect(0, Screen.height * .5f + 14, Screen.width, 24),
-                    (returning.Submitted ? "Loading the map" : "Leaving the raid") + " - " + seconds + " s. This can take a minute or two; please wait.", small);
+                    (returning.Submitted ? "Loading the map" : "Leaving the raid") + "  ·  " + seconds + " s elapsed. Usually 30–90 s; please wait.", small);
+                // Progress bar: an estimate against a 90 s load, so the screen visibly moves even while Tarkov loads.
+                float barWidth = Mathf.Min(520f, Screen.width * .5f), barX = (Screen.width - barWidth) * .5f, barY = Screen.height * .5f + 50;
+                GUI.color = new Color(.25f, .25f, .22f, 1f); GUI.DrawTexture(new Rect(barX, barY, barWidth, 8), Texture2D.whiteTexture);
+                GUI.color = new Color(.80f, .72f, .48f, 1f); GUI.DrawTexture(new Rect(barX, barY, barWidth * Mathf.Clamp01(seconds / 90f), 8), Texture2D.whiteTexture);
+                GUI.color = Color.white;
                 GUI.color = tint;
                 GUI.depth = depth;
                 return;

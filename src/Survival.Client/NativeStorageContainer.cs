@@ -125,7 +125,7 @@ namespace TarkovSurvival.Client
             try
             {
                 box.SetActive(false);
-                box.name = "Tarkov Survival Toolbox Prototype";
+                box.name = "Tarkov Survival Storage Box";
                 box.layer = interactionLayer;
                 box.transform.position = new Vector3(position.X, position.Y, position.Z);
                 box.transform.localScale = Size;
@@ -140,7 +140,7 @@ namespace TarkovSurvival.Client
                 native._doorState = EDoorState.Open;
                 native.InitialDoorState = EDoorState.Open;
 
-                LootItem.CreateLootContainer(native, item, "Wood storage prototype", world, id);
+                LootItem.CreateLootContainer(native, item, "Storage box", world, id);
                 if (!native.IsInitialized || !ReferenceEquals(world.FindOwnerById(id), native.ItemOwner))
                     throw new InvalidOperationException("The world did not register the toolbox inventory owner.");
                 native.ItemOwner.Locked = true;

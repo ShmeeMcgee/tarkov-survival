@@ -94,10 +94,10 @@ namespace TarkovSurvival.Client
             float pitch = w / count, gap = Mathf.Min(.012f, pitch * .08f);
             for (int i = 0; i < count; i++)
             {
-                float jitter = (float)(seed.NextDouble() - .5) * .004f;
+                float jitter = (float)(seed.NextDouble() - .5) * .003f + (i % 2 == 0 ? .003f : -.003f);
                 float x = -w / 2 + pitch * (i + .5f);
                 float len = h - (float)seed.NextDouble() * .015f;
-                parts.Add(new Part { Center = Map(across, along, normal, x, 0, face * (t / 2 - boardT / 2) + jitter), Size = Map3(across, along, normal, pitch - gap, len, boardT), Rotation = Quaternion.identity, UvShift = (float)seed.NextDouble() * 3f });
+                parts.Add(new Part { Center = Map(across, along, normal, x, 0, face * (t / 2 - boardT / 2) + jitter), Size = Map3(across, along, normal, pitch - gap, len, boardT), Rotation = Quaternion.identity, UvShift = BoardShift(seed) });
             }
             if (h > .6f && battenT > .01f)
             {
@@ -114,6 +114,18 @@ namespace TarkovSurvival.Client
                     }
                 }
             }
+            // Upright wall panels get a timber frame on the face side: a top plate, a sill and end studs, so a wall reads
+            // as a built wall (framed, with shadow lines) rather than a slab of boards, and neighbouring walls meet on a
+            // stud. Doors keep their plain ledged-and-braced look.
+            if (!doorLike && normal != 1 && along == 1 && h > 1.2f && w > .8f)
+            {
+                float frame = Mathf.Min(.09f, w * .06f), proud = Mathf.Min(.012f, t * .15f);
+                float zFace = face * (t / 2 + proud / 2 - .001f);
+                parts.Add(new Part { Center = Map(across, along, normal, 0, h / 2 - frame / 2, zFace), Size = Map3(across, along, normal, w, frame, boardT * .5f + proud), Rotation = Quaternion.identity, UvShift = 1.3f });
+                parts.Add(new Part { Center = Map(across, along, normal, 0, -h / 2 + frame * .6f, zFace), Size = Map3(across, along, normal, w, frame * 1.2f, boardT * .5f + proud), Rotation = Quaternion.identity, UvShift = 2.1f });
+                foreach (float sx in new[] { -1f, 1f })
+                    parts.Add(new Part { Center = Map(across, along, normal, sx * (w / 2 - frame / 2), 0, zFace), Size = Map3(across, along, normal, frame, h, boardT * .5f + proud), Rotation = Quaternion.identity, UvShift = sx > 0 ? .4f : 2.7f });
+            }
             if (doorLike && h > 1f)
             {
                 // Diagonal brace between the battens on the back (classic ledged-and-braced door).
@@ -123,6 +135,12 @@ namespace TarkovSurvival.Client
                 parts.Add(new Part { Center = Map(across, along, normal, 0, 0, -face * (t / 2 - battenT / 2)), Size = Map3(across, along, normal, Mathf.Sqrt(rise * rise + run * run), .1f, battenT * .95f), Rotation = rotation });
             }
         }
+
+        // Per-board texture offset for plank panels. The Woods/Shoreline/Lighthouse plank surface (sarai01-wood) is a
+        // 1024 px atlas whose right ~10% is a bark strip; at the planks' 0.45 repeats per metre a board that landed there
+        // showed as a column of bark in the wall. Offsets keep every board's U inside the plank band [0.02, 0.88] of the
+        // texture (whole repeats added for variety); on other textures the band is simply a narrower random range.
+        private static float BoardShift(System.Random seed) => ((int)(seed.NextDouble() * 4) + .02f + (float)seed.NextDouble() * .77f) / .45f;
 
         private static void Door(List<Part> parts, Vector3 size, System.Random seed) => Panel(parts, size, seed, true);
 

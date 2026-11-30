@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Comfort.Common;
+using EFT;
 using TarkovSurvival;
 using UnityEngine;
 
@@ -18,6 +20,9 @@ namespace TarkovSurvival.Client
 
         private static readonly List<Row> rows = new List<Row>();
         private static float deadline;
+        private static string currentMap, lastPicked;
+        private static float pickedAt;
+        private static bool OnThisMap(Row row) => row?.Map != null && string.Equals(row.Map, currentMap, StringComparison.OrdinalIgnoreCase);
         private static string picked, message;
         private static Vector2 scroll;
         private static GUIStyle title, body, hint, button, selectedButton;
@@ -34,7 +39,12 @@ namespace TarkovSurvival.Client
                 var parts = line.Split('\t');
                 if (parts.Length == 4) rows.Add(new Row { Id = parts[0], Name = parts[1], Map = parts[2], IsDefault = parts[3] == "1" });
             }
+            // 0.9.5: beds on the map you died on come first (waking there is quick); beds elsewhere mean Tarkov reloads
+            // the map. The choice always stays the player's; only the order and the labels changed.
+            currentMap = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance?.LocationId : null;
+            rows.Sort((a, b) => OnThisMap(b).CompareTo(OnThisMap(a)));
             rows.Add(new Row { Id = RandomWoods, Name = "Random spot in Woods", Map = "Woods", IsDefault = rows.TrueForAll(row => !row.IsDefault) });
+            lastPicked = null;
             deadline = Time.realtimeSinceStartup + DecisionSeconds;
             Active = true;
         }
@@ -46,7 +56,7 @@ namespace TarkovSurvival.Client
         internal static bool Pick(int index)
         {
             if (!Active || Busy || index < 0 || index >= rows.Count) return false;
-            picked = rows[index].Id; SurvivalFeedback.Sound(EFT.UI.EUISoundType.DialogButtonClick); return true;
+            picked = lastPicked = rows[index].Id; pickedAt = Time.realtimeSinceStartup; SurvivalFeedback.Sound(EFT.UI.EUISoundType.DialogButtonClick); return true;
         }
 
         internal static bool TryTake(out string id)
@@ -108,7 +118,8 @@ namespace TarkovSurvival.Client
             for (int index = 0; index < rows.Count; index++)
             {
                 var row = rows[index];
-                string label = (index + 1) + ".  " + row.Name + "   —   " + MapName(row.Map) + (row.IsDefault ? "   (last bed)" : "");
+                string where = currentMap == null ? MapName(row.Map) : OnThisMap(row) ? MapName(row.Map) + ", this map (quick)" : MapName(row.Map) + " (reloads the map)";
+                string label = (index + 1) + ".  " + row.Name + "   —   " + where + (row.IsDefault ? "   (last bed)" : "");
                 GUI.enabled = !Busy;
                 if (GUI.Button(new Rect(0, index * RespawnMenuLayout.RowPitch, contentWidth, rowHeight), label, row.IsDefault ? selectedButton : button)) Pick(index);
                 GUI.enabled = true;
@@ -117,9 +128,12 @@ namespace TarkovSurvival.Client
             y += layout.ListHeight + 6f;
             int seconds = Mathf.Max(0, Mathf.CeilToInt(deadline - Time.realtimeSinceStartup));
             var destination = rows.Find(row => row.IsDefault);
-            string footer = Busy ? "Saving your choice…" : message ?? ("Press 1–" + Mathf.Min(9, rows.Count) + " or click." +
+            var chosen = lastPicked != null ? rows.Find(row => row.Id == lastPicked) : null;
+            int waited = Mathf.Max(0, Mathf.FloorToInt(Time.realtimeSinceStartup - pickedAt));
+            string footer = Busy ? (chosen != null && !OnThisMap(chosen) ? "Saving your choice… then Tarkov loads " + MapName(chosen.Map) + " (usually 30–90 s)  ·  " + waited + " s" : "Saving your choice… respawning here in a moment  ·  " + waited + " s")
+                : message ?? ("Press 1–" + Mathf.Min(9, rows.Count) + " or click." +
                 (layout.ContentHeight > layout.ListHeight ? " Scroll for more beds." : "") +
-                "\nWaking at " + (destination?.Name ?? "a random spot in Woods") + " in " + seconds + "s.");
+                "\nThis map: quick. Another map: Tarkov reloads it (30–90 s). Waking at " + (destination?.Name ?? "a random spot in Woods") + " in " + seconds + "s.");
             GUI.Label(new Rect(bounds.x + 20f, y, width - 40f, 54f), footer, hint);
         }
 

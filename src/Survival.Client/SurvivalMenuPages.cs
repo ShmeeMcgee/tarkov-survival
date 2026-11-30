@@ -27,6 +27,18 @@ namespace TarkovSurvival.Client
         private MenuScreen nativeOwner;
         private GameObject background;
         private static Texture2D backgroundTexture;
+        // The menu artwork, also used as the backdrop of the "Returning to your spawn" screen.
+        internal static Texture2D LoadBackground()
+        {
+            if (backgroundTexture != null) return backgroundTexture;
+            string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(SurvivalMenuPages).Assembly.Location), "menu-background.png");
+            if (!System.IO.File.Exists(file)) return null;
+            var texture = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = "Shmees Survival menu background", hideFlags = HideFlags.DontUnloadUnusedAsset };
+            if (!ImageConversion.LoadImage(texture, System.IO.File.ReadAllBytes(file))) return null;
+            backgroundTexture = texture;
+            return backgroundTexture;
+        }
+
         private static readonly string[][] Entries =
         {
             new[] { "HOW TO PLAY", "Controls / How to Play" }, new[] { "CONTROLS", "Customize Controls" },
@@ -216,13 +228,7 @@ namespace TarkovSurvival.Client
             {
                 foreach (var name in new[] { "_warningGameObject", "_alphaWarningGameObject" })   // hide the beta banner for Survival
                     (AccessTools.Field(typeof(MenuScreen), name)?.GetValue(menu) as GameObject)?.SetActive(false);
-                if (backgroundTexture == null)
-                {
-                    string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(typeof(SurvivalMenuPages).Assembly.Location), "menu-background.png");
-                    if (!System.IO.File.Exists(file)) { log?.LogWarning("Survival menu background missing: " + file); return; }
-                    backgroundTexture = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = "Shmees Survival menu background", hideFlags = HideFlags.DontUnloadUnusedAsset };
-                    if (!ImageConversion.LoadImage(backgroundTexture, System.IO.File.ReadAllBytes(file))) { log?.LogWarning("Survival menu background could not be decoded."); return; }
-                }
+                if (LoadBackground() == null) return;
                 if (background != null) UnityEngine.Object.Destroy(background);
                 background = new GameObject("Shmees Survival background", typeof(RectTransform), typeof(UnityEngine.UI.RawImage));
                 background.transform.SetParent(menu.transform, false);

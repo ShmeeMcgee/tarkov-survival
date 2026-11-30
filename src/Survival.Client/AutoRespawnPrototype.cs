@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.4")]
+    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.5")]
     [BepInDependency("com.maschine.Redeploy", "1.1.2")]
     public sealed class AutoRespawnPrototype : BaseUnityPlugin
     {

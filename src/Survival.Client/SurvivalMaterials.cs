@@ -423,5 +423,21 @@ namespace TarkovSurvival.Client
             color.a = 1;
             return color;
         }
+
+        // The font's own material is a GUI shader that draws on top of everything (ZTest Always), so the text on the
+        // far face of a sign showed through the board and overlapped the near face. Text meshes use a depth-tested
+        // transparent shader with the same glyph atlas instead; the atlas is refreshed when the dynamic font rebuilds it.
+        private static Material signTextMaterial;
+        private static Font signTextFont;
+        internal static Material SignTextMaterial(Font font)
+        {
+            if (signTextMaterial != null && signTextFont == font) return signTextMaterial;
+            var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent");
+            if (shader == null) return font.material;
+            signTextMaterial = new Material(shader) { name = "Survival sign text", mainTexture = font.material.mainTexture, hideFlags = HideFlags.HideAndDontSave };
+            if (signTextFont == null) Font.textureRebuilt += rebuilt => { if (rebuilt == signTextFont && signTextMaterial != null) signTextMaterial.mainTexture = rebuilt.material.mainTexture; };
+            signTextFont = font;
+            return signTextMaterial;
+        }
     }
 }

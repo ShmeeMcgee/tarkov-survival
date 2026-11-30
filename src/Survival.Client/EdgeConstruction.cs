@@ -295,9 +295,10 @@ namespace TarkovSurvival.Client
             mesh.characterSize = .02f * fit;
             mesh.anchor = TextAnchor.MiddleCenter; mesh.alignment = TextAlignment.Center; mesh.color = new Color(.16f, .12f, .08f);
             var renderer = holder.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = signFont.material; renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.sharedMaterial = SurvivalMaterials.SignTextMaterial(signFont); renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
         }
+
 
         internal sealed class DeployFlicker : MonoBehaviour
         {

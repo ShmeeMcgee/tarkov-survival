@@ -121,6 +121,8 @@ namespace TarkovSurvival.Client
             if (worldSeen == 0) { worldSeen = Time.realtimeSinceStartup; return; }
             // A few seconds after arriving, once per character.
             if (Time.realtimeSinceStartup - worldSeen < 3f || IntroShown(player.ProfileId)) return;
+            // Soft start skips the intro (it stays readable under How to Play > STORY); mark it so it never plays later.
+            if (SurvivalProfile.IsSoft) { MarkShown(player.ProfileId); return; }
             Begin(player.ProfileId);
         }
 

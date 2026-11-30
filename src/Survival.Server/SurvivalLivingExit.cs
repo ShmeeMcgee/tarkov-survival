@@ -35,7 +35,7 @@ public sealed class SurvivalLivingExit(JsonUtil json, ISptLogger<SurvivalLivingE
 
     private static void BeforePmcExit(MongoId __0, SptProfile __1, ref bool __3, EndLocalRaidRequestData __6, string __7)
     {
-        if (active == null || __1.ProfileInfo?.Edition != "Tarkov Survival" || __6.Results?.Result != ExitStatus.LEFT) return;
+        if (active == null || !SurvivalEdition.Matches(__1.ProfileInfo?.Edition) || __6.Results?.Result != ExitStatus.LEFT) return;
         try
         {
             string id = __0.ToString();
@@ -54,7 +54,7 @@ public sealed class SurvivalLivingExit(JsonUtil json, ISptLogger<SurvivalLivingE
         JsonUtil json, out BotBaseHealth? health)
     {
         health = null;
-        if (account.ProfileInfo?.Edition != "Tarkov Survival" || request.Results?.Result != ExitStatus.LEFT ||
+        if (!SurvivalEdition.Matches(account.ProfileInfo?.Edition) || request.Results?.Result != ExitStatus.LEFT ||
             request.Results.Profile?.Id == null || request.Results.Profile.Id != account.CharacterData?.PmcData?.Id || envelope == null) return false;
         var state = SavedQuestTemplates.ReadCampaign(envelope);
         if (state.TryGetProperty("PendingArrival", out var pending) && pending.ValueKind != JsonValueKind.Null) return false;

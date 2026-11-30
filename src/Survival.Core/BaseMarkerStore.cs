@@ -959,6 +959,15 @@ namespace TarkovSurvival
 
         public const int MeleeStrikesPerHarvest = 6;
 
+        // Soft start: the starter cabin is paid for like any other build, from wood granted here.
+        public int GrantWood(int amount)
+        {
+            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            int total = 0;
+            Change(marker => { total = marker.Wood += amount; return true; });
+            return total;
+        }
+
         public void ClearCarriedWood() => Change(marker =>
         {
             if (marker.Wood == 0)

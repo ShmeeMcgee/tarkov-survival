@@ -35,6 +35,8 @@ INSTALL (2 minutes)
 
 4. Start SPT_Runtime\SPT.Server.exe, then SPT.Launcher.exe.
 5. Create a NEW profile and pick the edition  "Tarkov Survival".  (Normal SPT profiles still work as before.)
+   Want an easier start? Pick  "Tarkov Survival (Soft)"  instead: Tarkov's standard kit, every skill at level 10,
+   and a small cabin with a bedroll and a storage box built for you near your first spawn on Woods.
 6. In the game's main menu press  Start Survival.  Controls / How to Play on that screen explains everything.
    Next time, press  Continue Survival  to carry on where you were.
 

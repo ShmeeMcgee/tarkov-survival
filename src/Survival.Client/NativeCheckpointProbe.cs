@@ -44,6 +44,7 @@ namespace TarkovSurvival.Client
         private float nextQuestCheck;
         private float nextQuestSaveAttempt;
         private string observedQuestProgress;
+        private string observedQuestStructure;
         private string observedQuestItems;
         private bool questProgressDirty;
         private DurableMove corpseRecovery;
@@ -82,6 +83,7 @@ namespace TarkovSurvival.Client
                 nextQuestCheck = now;
                 nextQuestSaveAttempt = now;
                 observedQuestProgress = null;
+                observedQuestStructure = null;
                 observedQuestItems = null;
                 questProgressDirty = false;
                 liveCorpses.Clear();
@@ -147,9 +149,19 @@ namespace TarkovSurvival.Client
             try
             {
                 string progress = NativeQuestProgress.Capture(player.Profile);
-                if (observedQuestProgress != null && !string.Equals(observedQuestProgress, progress, StringComparison.Ordinal))
+                string structure = NativeQuestProgress.CaptureStructure(player.Profile);
+                bool structural = observedQuestStructure != null && !string.Equals(observedQuestStructure, structure, StringComparison.Ordinal);
+                if (structural)
+                {
                     questProgressDirty = true;
+                    int at = 0; while (at < structure.Length && at < observedQuestStructure.Length && structure[at] == observedQuestStructure[at]) at++;
+                    int from = Math.Max(0, at - 40);
+                    log.LogInfo("Quest journal structure changed near: '" + observedQuestStructure.Substring(from, Math.Min(100, observedQuestStructure.Length - from)) + "' -> '" + structure.Substring(from, Math.Min(100, structure.Length - from)) + "'");
+                }
+                // Counter values alone (time survived, distance...) tick all raid long; the regular interval save
+                // picks them up, so they never force an extra checkpoint of their own.
                 observedQuestProgress = progress;
+                observedQuestStructure = structure;
                 var questItems = NativeQuestInventoryPrototype.CaptureIfQa(player.Profile);
                 string items = questItems == null ? null : FlatItemRecords.Write(questItems);
                 if (observedQuestItems != null && !string.Equals(observedQuestItems, items, StringComparison.Ordinal))
@@ -290,6 +302,7 @@ namespace TarkovSurvival.Client
             Lap("commit");
             log.LogInfo($"Player checkpoint {saved.Revision} saved on {current.LocationId}; {equipment.Count} equipment records. ({string.Join(", ", laps)} ms)");
             observedQuestProgress = questProgress;
+            observedQuestStructure = null;
             observedQuestItems = questItems == null ? null : FlatItemRecords.Write(questItems);
             questProgressDirty = false;
             nextQuestSaveAttempt = 0;

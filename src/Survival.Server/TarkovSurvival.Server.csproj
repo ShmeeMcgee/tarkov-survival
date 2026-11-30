@@ -4,7 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>0.9.3</Version>
+    <Version>0.9.4</Version>
     <Authors>Shmees</Authors>
     <Product>Tarkov Survival</Product>
   </PropertyGroup>

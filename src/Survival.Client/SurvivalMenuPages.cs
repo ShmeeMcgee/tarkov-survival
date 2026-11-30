@@ -251,6 +251,8 @@ namespace TarkovSurvival.Client
                 SurvivalStory.DrawPage(headerStyle, textStyle);
                 GUILayout.Space(12);
                 GUILayout.Label("GETTING STARTED", headerStyle);
+                GUILayout.Label("Two editions in the launcher: Tarkov Survival (empty pockets, the hard start) and Tarkov Survival (Soft): the standard kit, every skill at level 10 and a small starter cabin with a bedroll and a storage box near your first spawn on Woods. Same world and rules after that.", textStyle);
+                GUILayout.Space(8);
                 GUILayout.Label("You start with empty pockets, a hatchet (Camper axe) and a 2x2 Waist pouch. Land six hits with a melee weapon on the same tree to gather wood. Bare hands cannot harvest. Every time you wake up after a death you have a fresh hatchet (everything else outside the pouch is lost); any Tarkov melee weapon chops.", textStyle);
                 GUILayout.Space(12);
                 GUILayout.Label("BASES", headerStyle);

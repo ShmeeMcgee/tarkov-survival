@@ -86,7 +86,7 @@ public static class SurvivalQuestScope
     }
 
     public static bool InScope(SptProfile? account, QuestCampaignSettings settings) =>
-        settings.Enabled && account?.ProfileInfo?.Edition == "Tarkov Survival" &&
+        settings.Enabled && SurvivalEdition.Matches(account?.ProfileInfo?.Edition) &&
         (!settings.QaOnly || SavedQuestTemplates.IsQa(account));
 }
 

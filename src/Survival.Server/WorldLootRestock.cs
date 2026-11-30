@@ -27,7 +27,7 @@ public sealed class WorldLootRestockRouter(JsonUtil json, SaveServer saves, Loca
         WorldLootRestockResponse response;
         try
         {
-            if (saves.GetProfile(id)?.ProfileInfo?.Edition != "Tarkov Survival")
+            if (!SurvivalEdition.Matches(saves.GetProfile(id)?.ProfileInfo?.Edition))
                 response = new(false, "Survival profile required.", null);
             else if (string.IsNullOrWhiteSpace(request.Map) || request.Containers == null || request.Containers.Length == 0 || request.Containers.Length > WorldLootRestock.MaxContainers)
                 response = new(false, "Ask for 1 to " + WorldLootRestock.MaxContainers + " containers on one map.", null);

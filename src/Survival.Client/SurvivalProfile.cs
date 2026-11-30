@@ -11,6 +11,14 @@ namespace TarkovSurvival.Client
         private const string TokenOption = "-token=";
         private const string BackendOption = "-config=";
         private const string Edition = "Tarkov Survival";
+        internal const string SoftEdition = "Tarkov Survival (Soft)";
+        private static string activeEdition;
+        // Soft start: Standard kit, every skill at level 10, a starter cabin on the first Woods spawn.
+        internal static bool IsSoft => IsActive && (string.Equals(activeEdition, SoftEdition, StringComparison.Ordinal) || QaSoftOverride);
+        // QA only: a file next to the mod's configs makes the active character count as Soft for the starter cabin (the
+        // disposable QA character is a normal Survival edition), so the cabin placement can be checked in the lab.
+        internal static bool QaSoftOverride => ActiveProfile.Value != null && ActiveProfile.Value.StartsWith("6afe8131", StringComparison.Ordinal) &&
+            File.Exists(Path.Combine(BepInEx.Paths.ConfigPath, "TarkovSurvival", "qa-soft-start.txt"));
         private static readonly Lazy<string> ActiveProfile = new Lazy<string>(() =>
             ReadActiveProfile(BepInEx.Paths.GameRootPath, Environment.GetCommandLineArgs()));
 
@@ -53,7 +61,12 @@ namespace TarkovSurvival.Client
                 using (var reader = new JsonTextReader(File.OpenText(profile)))
                     while (reader.Read())
                         if (reader.TokenType == JsonToken.String && reader.Path == "info.edition")
-                            return string.Equals((string)reader.Value, Edition, StringComparison.Ordinal) ? id : null;
+                        {
+                            string edition = (string)reader.Value;
+                            bool survival = string.Equals(edition, Edition, StringComparison.Ordinal) || string.Equals(edition, SoftEdition, StringComparison.Ordinal);
+                            if (survival) activeEdition = edition;
+                            return survival ? id : null;
+                        }
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

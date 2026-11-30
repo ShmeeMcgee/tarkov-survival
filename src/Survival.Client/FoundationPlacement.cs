@@ -144,6 +144,33 @@ namespace TarkovSurvival.Client
 
         // Ground under a snapped foundation: centre and corners must find ground between MaximumLegLength below the deck
         // and slightly into it.
+        // Soft start: a level, clear foundation spot at a given point (no aiming), grid-snapped like the ghost.
+        internal bool TryLevelSpot(IArrivalTerrain terrain, float x, float probeY, float z, out WorldPosition position, out string why)
+        {
+            position = null; why = null;
+            float gridX = Mathf.Round(x / Size.x) * Size.x, gridZ = Mathf.Round(z / Size.z) * Size.z;
+            if (!terrain.TryGetFeetHeight(gridX, probeY, gridZ, out float height)) { why = "no ground"; return false; }
+            foreach (float cx in Corners) foreach (float cz in Corners)
+                if (!terrain.TryGetFeetHeight(gridX + cx, height, gridZ + cz, out float corner) || Mathf.Abs(corner - height) > SupportTolerance)
+                { why = "not level"; return false; }
+            var candidate = new WorldPosition { Map = terrain.LoadedMap, X = gridX, Y = height, Z = gridZ };
+            if (!terrain.CanStandAt(candidate)) { why = "cannot stand"; return false; }
+            var center = Center(candidate) + Vector3.up * .055f;
+            var half = Size * .5f - new Vector3(.015f, .03f, .015f);
+            int count = Physics.OverlapBoxNonAlloc(center, half, collisions, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int prone = LayerMask.NameToLayer("PlayerCollisionTest"), water = LayerMask.NameToLayer("Water");
+            for (int index = 0; index < count; index++)
+            {
+                var other = collisions[index];
+                if (other == null || other.gameObject.layer == prone || other.gameObject.layer == water || RaidAim.IsWater(other)) continue;
+                if (IsVegetation(other)) continue;
+                if (IsGroundMesh(other) && GroundStaysLow(other, candidate)) continue;
+                why = "blocked by " + other.name; return false;
+            }
+            position = candidate;
+            return true;
+        }
+
         private static bool GroundUnder(WorldPosition position, out string why)
         {
             why = null;

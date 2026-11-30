@@ -30,7 +30,7 @@ public sealed class SurvivalBossRouter(JsonUtil json, SaveServer saves) : Static
         BossKilledResponse response;
         try
         {
-            if (saves.GetProfile(id)?.ProfileInfo?.Edition != "Tarkov Survival")
+            if (!SurvivalEdition.Matches(saves.GetProfile(id)?.ProfileInfo?.Edition))
                 response = new(false, "Survival profile required.", 0);
             else if (string.IsNullOrWhiteSpace(request.Map) || request.Bosses == null || request.Bosses.Length is 0 or > 16)
                 response = new(false, "Name 1 to 16 bosses on one map.", 0);
@@ -111,7 +111,7 @@ public sealed class SurvivalBossSchedule(SaveServer saveServer, ISptLogger<Survi
         if (mod == null || __result?.BossLocationSpawn == null || string.IsNullOrEmpty(__1)) return;
         try
         {
-            if (mod.saves.GetProfile(__0)?.ProfileInfo?.Edition != "Tarkov Survival") return;
+            if (!SurvivalEdition.Matches(mod.saves.GetProfile(__0)?.ProfileInfo?.Edition)) return;
             HashSet<string> away;
             lock (gate)
             {

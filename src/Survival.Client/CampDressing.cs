@@ -440,7 +440,7 @@ namespace TarkovSurvival.Client
             mesh.characterSize = .022f * Mathf.Min(1f, 7.5f / Mathf.Max(1, text.Length));
             mesh.anchor = TextAnchor.MiddleCenter; mesh.alignment = TextAlignment.Center; mesh.color = colour;
             var renderer = holder.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = signFont.material;
+            renderer.sharedMaterial = SurvivalMaterials.SignTextMaterial(signFont);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 

@@ -20,7 +20,7 @@ public sealed class WorldTraderPresetRouter(JsonUtil json, SaveServer saves) : S
     new RouteAction<WorldTraderPresetRequest>("/survival/trader/presets", (_, request, id, _, cancellation) =>
     {
         cancellation.ThrowIfCancellationRequested();
-        if (saves.GetProfile(id)?.ProfileInfo?.Edition != "Tarkov Survival" || request.Templates == null || request.Templates.Length is 0 or > 16)
+        if (!SurvivalEdition.Matches(saves.GetProfile(id)?.ProfileInfo?.Edition) || request.Templates == null || request.Templates.Length is 0 or > 16)
             return ValueTask.FromResult("{\"Available\":false,\"Presets\":{}}");
         try { return ValueTask.FromResult(WorldTraderPresets.Answer(request.Templates)); }
         catch (Exception error) when (error is not OperationCanceledException)

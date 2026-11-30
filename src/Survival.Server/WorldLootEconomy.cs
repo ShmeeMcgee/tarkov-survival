@@ -82,7 +82,7 @@ public sealed class WorldLootEconomy(
             return;
         try
         {
-            if (mod.saveServer.GetProfile(__0)?.ProfileInfo?.Edition == "Tarkov Survival")
+            if (SurvivalEdition.Matches(mod.saveServer.GetProfile(__0)?.ProfileInfo?.Edition))
                 __2 = mod.economy.ConfigureScav(__2);
         }
         catch (Exception error)
@@ -97,7 +97,7 @@ public sealed class WorldLootEconomy(
         if (mod?.economy == null || __result == null || !mod.economy.IsCommonCombatant(__3)) return;
         try
         {
-            if (mod.saveServer.GetProfile(__0)?.ProfileInfo?.Edition == "Tarkov Survival")
+            if (SurvivalEdition.Matches(mod.saveServer.GetProfile(__0)?.ProfileInfo?.Edition))
                 __result = mod.economy.ApplyScavWear(__result, Random.Shared);
         }
         catch (Exception error) { mod.modLogger.Warning("Survival common-combatant weapon wear failed: " + error.Message); }
@@ -110,7 +110,7 @@ public sealed class WorldLootEconomy(
             return;
         try
         {
-            if (mod.saveServer.GetProfile(__0)?.ProfileInfo?.Edition != "Tarkov Survival")
+            if (!SurvivalEdition.Matches(mod.saveServer.GetProfile(__0)?.ProfileInfo?.Edition))
                 return;
             // Work on the per-raid result. Do not mutate shared location data or item templates.
             var loot = mod.economy.Filter(__result.Loot, Random.Shared);

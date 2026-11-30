@@ -53,7 +53,7 @@ if ($RedeployClient) {
     $modules = foreach ($name in 'UnityEngine.InputLegacyModule.dll','UnityEngine.PhysicsModule.dll','UnityEngine.TerrainPhysicsModule.dll','UnityEngine.AIModule.dll','UnityEngine.IMGUIModule.dll','UnityEngine.AudioModule.dll','UnityEngine.TextRenderingModule.dll','Sirenix.Serialization.dll','Newtonsoft.Json.dll') {
         '/reference:' + (Join-Path $managedDir $name)
     }
-    $sources = foreach ($name in 'SurvivalSkin.cs','SurvivalFeedback.cs','SurvivalStory.cs','SurvivalEnding.cs','HarvestFeedback.cs','SurvivalModels.cs','AutoRespawnPrototype.cs','BaseSpawnPrototype.cs','ConstructionMenu.cs','TreeHarvestProbe.cs','FoundationPlacement.cs','EdgeConstruction.cs','BaseBallistics.cs','SurvivalMaterials.cs','DeathBedrollChooser.cs','RaidAim.cs','RaidArrivalTerrain.cs','SurvivalRaidDeadline.cs','SurvivalProfile.cs') {
+    $sources = foreach ($name in 'SurvivalSkin.cs','SurvivalFeedback.cs','SurvivalStory.cs','SurvivalEnding.cs','HarvestFeedback.cs','SurvivalModels.cs','AutoRespawnPrototype.cs','BaseSpawnPrototype.cs','StarterBase.cs','ConstructionMenu.cs','TreeHarvestProbe.cs','FoundationPlacement.cs','EdgeConstruction.cs','BaseBallistics.cs','SurvivalMaterials.cs','DeathBedrollChooser.cs','RaidAim.cs','RaidArrivalTerrain.cs','SurvivalRaidDeadline.cs','SurvivalProfile.cs') {
         Join-Path $root "src/Survival.Client/$name"
     }
     & $Compiler /nologo /nostdlib+ /noconfig /deterministic+ /optimize+ /warnaserror+ /target:library @references @modules "/reference:$driver" "/reference:$redeployCore" "/reference:$comfort" "/reference:$library" "/out:$prototype/TarkovSurvival.AutoRespawnPrototype.dll" @sources

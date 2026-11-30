@@ -7,6 +7,7 @@ One continuous Tarkov world. No raids, no stash, no flea market. You build, trad
 - **Hatchet**: you start with a Camper axe in the melee slot, and get a fresh one every time you wake up after a death (everything else outside the Waist pouch is lost). Any Tarkov melee weapon chops trees.
 - Press **Start Survival** on the Tarkov Survival edition. You wake on **Woods** with empty pockets and a **2x2 Waist pouch**.
 - Find any Tarkov melee weapon (dead PMCs, weapon crates, scavs - most scavs carry a knife). Land **six hits on the same tree** to gather 10 wood: each hit thumps and throws wood chips, the tree shakes, and the last hit fells a log. Pines, spruces, birches and the big hazel (filbert) trees all count, on Woods, Shoreline and Lighthouse. Bare hands or a gun don't work (you get a reminder). A chopped-out tree grows back after about 30 minutes. Dying loses carried wood and your melee weapon too.
+- **Soft start** (edition **Tarkov Survival (Soft)** in the launcher): the same world and rules, but you start with Tarkov's standard kit, every skill at level 10, and a small cabin with a bedroll and a storage box built for you near your first spawn on Woods. Pick it when you want to skip the first hard hour.
 - **Continue Survival** returns you to exactly where you saved. Leave through the pause menu; the game also saves automatically.
 
 ## Building (Woods, Shoreline and Lighthouse only)

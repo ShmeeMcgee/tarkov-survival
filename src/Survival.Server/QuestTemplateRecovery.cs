@@ -44,10 +44,10 @@ public static class SavedQuestTemplates
     // Profiles whose campaign quest state is saved, recovered and projected: the QA profile, or every Survival
     // character once the campaign is enabled for all.
     public static bool InScope(SptProfile? profile) =>
-        profile?.ProfileInfo?.Edition == "Tarkov Survival" && (CampaignForAll || IsQa(profile));
+        SurvivalEdition.Matches(profile?.ProfileInfo?.Edition) && (CampaignForAll || IsQa(profile));
 
     public static bool IsQa(SptProfile? profile) =>
-        profile?.ProfileInfo?.Edition == "Tarkov Survival" &&
+        profile?.ProfileInfo != null && SurvivalEdition.Matches(profile.ProfileInfo.Edition) &&
         profile.ProfileInfo.Username?.StartsWith("SurvQa", StringComparison.OrdinalIgnoreCase) == true &&
         profile.CharacterData?.PmcData?.Info?.Nickname?.StartsWith("SurvQa", StringComparison.OrdinalIgnoreCase) == true;
 

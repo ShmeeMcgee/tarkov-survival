@@ -115,7 +115,7 @@ public sealed class WorldTraderCatalogRouter(JsonUtil json, SaveServer saves, Te
         WorldTraderCatalogResponse response;
         try
         {
-            if (saves.GetProfile(id)?.ProfileInfo?.Edition != "Tarkov Survival")
+            if (!SurvivalEdition.Matches(saves.GetProfile(id)?.ProfileInfo?.Edition))
                 response = new(false, "Survival profile required.", null);
             else if (request.TraderId == null || !WorldTraderCatalog.FieldTraders.Contains(request.TraderId))
                 response = new(false, "This field trader is unavailable.", null);
@@ -147,7 +147,7 @@ public sealed class WorldTraderSellQuoteRouter(JsonUtil json, SaveServer saves, 
         WorldTraderSellQuoteResponse response;
         try
         {
-            if (saves.GetProfile(id)?.ProfileInfo?.Edition != "Tarkov Survival")
+            if (!SurvivalEdition.Matches(saves.GetProfile(id)?.ProfileInfo?.Edition))
                 response = new(false, "Survival profile required.", null);
             else if (request.TraderId == null || !WorldTraderCatalog.FieldTraders.Contains(request.TraderId) || request.Templates == null || request.Templates.Length is 0 or > 128)
                 response = new(false, "Ask a camp trader for 1 to 128 item types.", null);

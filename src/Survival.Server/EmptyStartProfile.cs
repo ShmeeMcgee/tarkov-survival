@@ -2,6 +2,7 @@ using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Spt.Tables;
@@ -14,7 +15,7 @@ public sealed record Metadata : IModMetadata
     public string ModGuid { get; init; } = "com.shmees.tarkovsurvival";
     public string Name { get; init; } = "Shmees-TarkovSurvival";
     public string Author { get; init; } = "Shmees";
-    public SemanticVersioning.Version Version { get; init; } = new("0.9.3");
+    public SemanticVersioning.Version Version { get; init; } = new("0.9.4");
     public SemanticVersioning.Range SptVersion { get; init; } = new("4.1.6");
     public string License { get; init; } = "Custom - free to play, no redistribution (LICENSE.txt)";
     public List<string>? Contributors { get; init; }
@@ -38,6 +39,9 @@ public sealed class EmptyStartProfile(
     // A Camper axe (Tarkov's small hatchet) in the melee slot, so a new character can chop wood straight away.
     internal const string CamperAxe = "5c012ffc0db834001d23f03f";
     private const string StarterHatchetId = "6b0420000000000000005e42";
+    private const string SoftDescriptionKey = "profile-tarkov-survival-soft-description";
+    private const string SoftPouchId = "6b0420000000000000005e43";
+    private const string SoftHatchetId = "6b0420000000000000005e44";
 
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -55,7 +59,20 @@ public sealed class EmptyStartProfile(
         foreach (var menu in locales.Menu.Values)
             menu[DescriptionKey] = "A PMC with empty pockets, a hatchet, a Waist pouch that survives death, no other equipment and an empty stash.";
 
-        logger.Success("Tarkov Survival registered an empty-start PMC edition for BEAR and USEC.");
+        // Soft start: Tarkov's Standard kit (minus the secure container, which the Waist pouch replaces), every skill at
+        // level 10, an empty stash, and a starter cabin that the client builds on the first Woods spawn.
+        var soft = cloner.Clone(templates.Profiles["Standard"]);
+        if (soft?.Bear?.Character?.Inventory is not { } softBear || soft.Usec?.Character?.Inventory is not { } softUsec)
+            throw new InvalidOperationException("Could not load the 4.1.6 Standard inventory templates.");
+        KeepKit(softBear, SoftPouchId, SoftHatchetId);
+        KeepKit(softUsec, SoftPouchId, SoftHatchetId);
+        LevelSkills(soft.Bear.Character);
+        LevelSkills(soft.Usec.Character);
+        templates.Profiles.Add(SurvivalEdition.Soft, soft with { DescriptionLocaleKey = SoftDescriptionKey });
+        foreach (var menu in locales.Menu.Values)
+            menu[SoftDescriptionKey] = "Soft start: Tarkov's standard kit, a hatchet, a Waist pouch that survives death, every skill at level 10, an empty stash, and a small cabin with a bedroll and a storage box waiting on Woods.";
+
+        logger.Success("Tarkov Survival registered the empty-start and Soft PMC editions for BEAR and USEC.");
         return Task.CompletedTask;
     }
 
@@ -95,5 +112,44 @@ public sealed class EmptyStartProfile(
         });
         inventory.FastPanel?.Clear();
         inventory.FavoriteItems = [];
+    }
+
+    // Soft kit: keep everything worn or carried except the secure container (its contents go with it) and the knife;
+    // empty the stash and sorting table; add the Waist pouch and the Camper axe.
+    private static void KeepKit(BotBaseInventory inventory, string pouchId, string hatchetId)
+    {
+        string equipment = inventory.Equipment?.ToString() ??
+                           throw new InvalidOperationException("The PMC inventory has no equipment root.");
+        var items = inventory.Items ?? throw new InvalidOperationException("The PMC inventory has no items.");
+        var drop = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in items)
+            if (item.ParentId?.ToString() == equipment && (item.SlotId == "SecuredContainer" || item.SlotId == "Scabbard"))
+                drop.Add(item.Id.ToString());
+        foreach (var root in new[] { inventory.Stash, inventory.SortingTable })
+        {
+            if (!root.HasValue) continue;
+            foreach (var item in items)
+                if (item.ParentId?.ToString() == root.Value.ToString()) drop.Add(item.Id.ToString());
+        }
+        bool grew = true;
+        while (grew)
+        {
+            grew = false;
+            foreach (var item in items)
+                if (item.ParentId != null && drop.Contains(item.ParentId.ToString()) && drop.Add(item.Id.ToString())) grew = true;
+        }
+        items.RemoveAll(item => drop.Contains(item.Id.ToString()));
+        items.Add(new Item { Id = new MongoId(pouchId), Template = new MongoId(WaistPouch), ParentId = equipment, SlotId = "SecuredContainer" });
+        items.Add(new Item { Id = new MongoId(hatchetId), Template = new MongoId(CamperAxe), ParentId = equipment, SlotId = "Scabbard" });
+        inventory.FastPanel?.Clear();
+        inventory.FavoriteItems = [];
+    }
+
+    // Every skill at level 10 (100 points per level).
+    private static void LevelSkills(PmcData character)
+    {
+        if (character.Skills?.Common == null) return;
+        foreach (var skill in character.Skills.Common)
+            if (skill.Progress < 1000) skill.Progress = 1000;
     }
 }

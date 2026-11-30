@@ -33,7 +33,7 @@ public sealed class SurvivalTraderLoyalty(SaveServer saves, ISptLogger<SurvivalT
     }
 
     public static bool IsSurvival(SptProfile? account, PmcData? pmc) =>
-        pmc?.Id != null && account?.ProfileInfo?.Edition == "Tarkov Survival" &&
+        pmc?.Id != null && account != null && SurvivalEdition.Matches(account.ProfileInfo?.Edition) &&
         account.CharacterData?.PmcData?.Id == pmc.Id;
 
     public static int? RequiredLevel(TraderLoyaltyLevel requirement, PmcData pmc)

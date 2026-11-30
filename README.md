@@ -38,7 +38,7 @@ The workspace has the verified SP-Tushonka 4.1.6 archive, the 3.0.0.0 installer,
 2. Run `./tools/Open-LabInstaller.ps1` from this folder if the installer is closed. It opens the verified installer with the staged download cache.
 3. Select an empty destination, `G:\SPT-Survival-Lab`, and choose **SPT 4.1**.
 4. With the SPT client and server closed, run `./tools/Install-LabMod.ps1 -LabRoot G:\SPT-Survival-Lab` from the workspace. This backs up any existing lab profiles and verifies their copies before placing the server DLL. For the dev build, also pass `-IncludeLifecycleProbe -IncludeAutoRespawnPrototype -IncludeNativeStorageProbe`.
-5. From the lab's `SPT_Runtime` folder, run `SPT.Server.exe`, then `SPT.Launcher.exe`. Create a fresh profile with edition **Tarkov Survival**. Both PMC factions start with empty intrinsic pockets and an empty stash.
+5. From the lab's `SPT_Runtime` folder, run `SPT.Server.exe`, then `SPT.Launcher.exe`. Create a fresh profile with edition **Tarkov Survival** (or **Tarkov Survival (Soft)** for the standard kit, level-10 skills and a starter cabin). Both PMC factions start with empty intrinsic pockets and an empty stash.
 
 To update the dev plugins while the isolated server is running, exit the game and use the install command with `-ClientOnly` and the three client switches above. This backs up the existing client binaries and verifies that the pinned driver is already installed.
 

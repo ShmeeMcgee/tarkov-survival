@@ -36,6 +36,18 @@ namespace TarkovSurvival.Client
             return json;
         }
 
+        // Which quests exist and their statuses, plus which counters exist - without the counter values that tick
+        // continuously in raid (time survived, distance, kills) and would otherwise force a save every few seconds.
+        public static string CaptureStructure(Profile profile)
+        {
+            if (profile == null) throw new ArgumentNullException(nameof(profile));
+            var quests = (profile.QuestsData ?? new List<QuestDataClass>()).OrderBy(quest => quest.Id, StringComparer.Ordinal)
+                .Select(quest => quest.Id + ":" + quest.Status);
+            var counters = (profile.TaskConditionCounters ?? new Dictionary<MongoID, TaskConditionCounter>()).Keys
+                .Select(id => id.ToString()).OrderBy(id => id, StringComparer.Ordinal);
+            return string.Join("|", quests) + "#" + string.Join("|", counters) + "#" + profile.Info?.Experience;
+        }
+
         public static bool Restore(Profile profile, string json)
         {
             if (json == null) return false;

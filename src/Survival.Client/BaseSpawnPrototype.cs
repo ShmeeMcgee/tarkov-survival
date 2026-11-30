@@ -100,6 +100,11 @@ namespace TarkovSurvival.Client
                     displayedProfile = player.ProfileId;
                     var rebuildClock = System.Diagnostics.Stopwatch.StartNew();
                     var state = Store(player);
+                    if (StarterBase.Wanted(player, world, state))
+                    {
+                        try { StarterBase.Place(player, world, state, LoadRules(), log); }
+                        catch (Exception error) { log.LogWarning("Starter base failed: " + error); }
+                    }
                     DisplayBedrolls(state.LoadBedrolls(), world.LocationId);
                     var savedFoundations = state.LoadFoundations(world.LocationId);
                     foreach (var saved in savedFoundations)

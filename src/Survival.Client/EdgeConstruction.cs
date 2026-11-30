@@ -275,20 +275,28 @@ namespace TarkovSurvival.Client
                 signFont = Resources.FindObjectsOfTypeAll<Font>().FirstOrDefault(f => f != null && f.name.IndexOf("Bender", StringComparison.OrdinalIgnoreCase) >= 0 && f.name.IndexOf("Bold", StringComparison.OrdinalIgnoreCase) >= 0)
                     ?? Resources.FindObjectsOfTypeAll<Font>().FirstOrDefault(f => f != null && f.name.IndexOf("Bender", StringComparison.OrdinalIgnoreCase) >= 0);
             if (signFont == null) return;
-            var holder = new GameObject("Sign text");
-            holder.transform.SetParent(board, false);
+            // The board is a scaled cube (wide x tall x thin, or thin x tall x wide after a quarter turn). The text lives
+            // beside the board under the unscaled deployable root, so the board's non-uniform scale never stretches it:
+            // the old version parented it to the board and, on turned signs, letters ran 20+ m across the map.
             var scale = board.lossyScale;
-            holder.transform.localScale = new Vector3(1f / Mathf.Max(scale.x, 1e-3f), 1f / Mathf.Max(scale.y, 1e-3f), 1f / Mathf.Max(scale.z, 1e-3f));
-            // The board is thin along its smaller horizontal axis; put the text on both faces of that axis.
             bool thinAlongZ = scale.z < scale.x;
-            holder.transform.localPosition = thinAlongZ ? new Vector3(0, 0, side * (.5f + .02f / Mathf.Max(scale.z, 1e-3f))) : new Vector3(side * (.5f + .02f / Mathf.Max(scale.x, 1e-3f)), 0, 0);
-            holder.transform.localRotation = Quaternion.Euler(0, thinAlongZ ? (side > 0 ? 180f : 0f) : (side > 0 ? -90f : 90f), 0);
+            float thin = thinAlongZ ? scale.z : scale.x, wide = thinAlongZ ? scale.x : scale.z;
+            var normal = thinAlongZ ? Vector3.forward : Vector3.right;
+            var holder = new GameObject("Sign text");
+            holder.transform.SetParent(board.parent, false);
+            holder.transform.localScale = Vector3.one;
+            holder.transform.position = board.position + normal * side * (thin * .5f + .012f);
+            // TextMesh faces -Z of its own transform (readable when looking along +Z at it), so turn it to face outward.
+            holder.transform.rotation = Quaternion.LookRotation(-normal * side, Vector3.up);
             var mesh = holder.AddComponent<TextMesh>();
             mesh.font = signFont; mesh.text = text.ToUpperInvariant(); mesh.fontSize = 96;
-            mesh.characterSize = .02f * Mathf.Min(1f, 9f / Mathf.Max(1, text.Length));
+            // At characterSize .02 and fontSize 96 a capital is about .19 m tall and 9 of them fill the .9 m board.
+            float fit = Mathf.Min(1f, 9f / Mathf.Max(1, text.Length)) * (wide / .9f);
+            mesh.characterSize = .02f * fit;
             mesh.anchor = TextAnchor.MiddleCenter; mesh.alignment = TextAlignment.Center; mesh.color = new Color(.16f, .12f, .08f);
             var renderer = holder.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = signFont.material; renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         internal sealed class DeployFlicker : MonoBehaviour

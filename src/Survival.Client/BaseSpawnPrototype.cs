@@ -98,6 +98,7 @@ namespace TarkovSurvival.Client
                     Unload();
                     displayedWorld = world;
                     displayedProfile = player.ProfileId;
+                    var rebuildClock = System.Diagnostics.Stopwatch.StartNew();
                     var state = Store(player);
                     DisplayBedrolls(state.LoadBedrolls(), world.LocationId);
                     var savedFoundations = state.LoadFoundations(world.LocationId);
@@ -115,6 +116,7 @@ namespace TarkovSurvival.Client
                     doors.LoadSteps(state.LoadSteps(world.LocationId), savedFoundations);
                     doors.LoadDeployables(state.LoadDeployables(world.LocationId));
                     doors.LoadPitchedRoofs(savedFoundations, state.LoadPitchedRoofs(world.LocationId));
+                    log.LogInfo($"Rebuilt the saved base on {world.LocationId}: {savedFoundations.Count} foundations in {rebuildClock.ElapsedMilliseconds} ms.");
                 }
 
                 bool menuHandled = menus.Update(world, player);

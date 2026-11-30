@@ -290,7 +290,7 @@ namespace TarkovSurvival.Client
                 foreach (var entry in Bindings())
                     GUILayout.Label(BindingName(entry) + "  —  " + KeyName((KeyCode)entry.BoxedValue), textStyle);
                 GUILayout.Space(12);
-                GUILayout.Label("Use Customize Survival keys to change keyboard shortcuts. Crafting and Building open separate in-world menus; choose a recipe or preview there. Recurring loot, scav/boss replenishment and complete map/trader coverage are unfinished.", textStyle);
+                GUILayout.Label("Use Customize Survival keys to change keyboard shortcuts. Crafting and Building open separate in-world menus; choose a recipe or preview there. This is a public beta: please report anything odd on the Discord (About page) with your BepInEx\\LogOutput.log.", textStyle);
             }
             else if (page == "Customize Controls")
             {
@@ -327,19 +327,24 @@ namespace TarkovSurvival.Client
             }
             else if (page == "About")
             {
+                GUILayout.Label("Tarkov Survival " + ModVersion() + " - public beta", headerStyle);
+                GUILayout.Label("A single-player survival mod for SPT 4.1.6 by Shmees. Bugs and ideas: the Discord below (attach BepInEx\\LogOutput.log).", textStyle);
+                GUILayout.Space(16);
                 if (GUILayout.Button("https://shmees.dev", buttonStyle, GUILayout.Height(48)))
                     Application.OpenURL("https://shmees.dev");
                 GUILayout.Space(16);
                 if (GUILayout.Button("https://www.youtube.com/@Shmees14", buttonStyle, GUILayout.Height(48)))
                     Application.OpenURL("https://www.youtube.com/@Shmees14");
                 GUILayout.Space(16);
-                if (GUILayout.Button("https://discord.gg/uYXA8j463", buttonStyle, GUILayout.Height(48)))
-                    Application.OpenURL("https://discord.gg/uYXA8j463");
+                if (GUILayout.Button("https://discord.gg/yPWMqtwACm", buttonStyle, GUILayout.Height(48)))
+                    Application.OpenURL("https://discord.gg/yPWMqtwACm");
             }
             GUILayout.EndScrollView();
             GUILayout.EndArea();
             if (GUI.Button(new Rect(width * .5f - 100, height - 56, 200, 38), "Back", buttonStyle)) Close();
         }
+
+        private static string ModVersion() => Chainloader.PluginInfos.TryGetValue("com.shmees.tarkovsurvival.world", out var info) ? info.Metadata.Version.ToString() : "";
 
         private static IEnumerable<ConfigEntryBase> SurvivalKeys() => Chainloader.PluginInfos.Values
             .Where(info => info.Metadata.GUID.StartsWith("com.shmees.tarkovsurvival.", StringComparison.Ordinal))

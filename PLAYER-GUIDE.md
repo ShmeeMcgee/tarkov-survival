@@ -12,6 +12,7 @@ One continuous Tarkov world. No raids, no stash, no flea market. You build, trad
 
 ## Building (Woods, Shoreline and Lighthouse only)
 
+- **Build mode** (H): starts with the piece you used last. Left click builds it; hold right click for the wheel, point at another piece and let go to switch. H again leaves build mode (J still builds too). Your weapon does not fire or aim while you are in build mode.
 - **Crafting** (F2) and **Building** (F1) menus list every recipe with its wood cost. Wood is only spent when the piece is actually placed.
 - Pieces: foundation (12), wall (8), doorway (8), door (5), window frame (8), window shutter (3), window bars (3), foundation steps (4), high wooden wall (20), high wooden gate (30), roof (8), ramp (10), stairs (10), triangle foundation (6), floor (8), storage box (8), bedroll (4), weapon workbench (30).
 - **Second storey:** aim at a finished roof to put walls, doorways or windows on it, then roof them over. Build a ramp up to the roof and put an upper doorway where it lands to walk in.
@@ -29,7 +30,7 @@ One continuous Tarkov world. No raids, no stash, no flea market. You build, trad
 - When a placement ghost is green, the hint under the crosshair also shows the piece's wood cost and how much wood you carry.
 - **Window bars** (Building > Doors & windows): wooden bars fixed in a window frame instead of a shutter - you can see and shoot out, nobody climbs in. Aim at the window frame and build; Demolish takes them out again (then a shutter fits).
 - While placing, a **green ghost** means the spot is valid and a **red ghost** means it is blocked; the hint under your crosshair says why. Tarkov's own pop-ups tell you what was built or why it was refused.
-- Roofs need supports on two opposite sides (walls or doorways). Ramps need level ground below an open roof edge. Floors bridge a one-tile gap between two level foundations.
+- Roofs need supports on two opposite sides: walls, doorways, windows, or log pillars in both corners of that side - so four corner pillars carry a roof with no walls at all. Aim a pillar near a corner of the deck (or of a flat roof, for the storey above) and it stands in that corner. A wall or doorway between two rooms holds up the roof on both sides. Ramps need level ground below an open roof edge. Floors bridge a one-tile gap between two level foundations.
 - Everything is built from the map's own weathered Tarkov wood and tarps.
 - **Storage boxes** hold real Tarkov items (12x25) and keep them forever, including everything inside them.
 - The **weapon workbench** lets you swap or remove attachments on a carried gun, using only parts you carry. It never repairs the gun.

@@ -16,9 +16,10 @@ This development build targets SP-Tushonka **4.1.6** with EFT **40743**. The ins
 
 | Key | Action |
 | --- | --- |
+| H | Build mode on / off: left click builds, hold right click for the piece wheel |
 | F1 / F2 | Building menu / Crafting menu |
 | F3 | Foundation preview |
-| J | Build the previewed piece |
+| Left click or J | Build the previewed piece |
 | , (comma) / . (period) | Next piece / Rotate stairs and furniture |
 | F4 | Craft and place a bedroll |
 | F6 | Open or close the aimed door, shutter or gate |

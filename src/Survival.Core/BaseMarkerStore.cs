@@ -155,7 +155,7 @@ namespace TarkovSurvival
                 if (!rules.WoodCosts.TryGetValue("roof", out int cost) || total < cost ||
                     !marker.Foundations.Any(piece => piece.Id == foundationId && piece.Position.Map == map) ||
                     marker.RoofSupports.Contains(foundationId) || marker.Stairs.Any(stairs => stairs.FoundationId == foundationId) ||
-                    !FoundationEdgePiece.CanSupportRoof(foundationId, marker.EdgePieces))
+                    !FoundationEdgePiece.CanSupportRoof(marker.Foundations.First(piece => piece.Id == foundationId).Position, marker.EdgePieces, 0, Pillars(marker)))
                     return false;
                 marker.RoofSupports.Add(foundationId);
                 total = marker.Wood -= cost;
@@ -187,7 +187,7 @@ namespace TarkovSurvival
                 if (!rules.WoodCosts.TryGetValue("roof", out int cost) || total < cost ||
                     !marker.Foundations.Any(piece => piece.Id == foundationId && piece.Position.Map == map) ||
                     !marker.RoofSupports.Contains(foundationId) || marker.UpperRoofs.Contains(foundationId) ||
-                    !FoundationEdgePiece.CanSupportRoof(foundationId, marker.EdgePieces, 1) || marker.PitchedRoofs.Contains(foundationId + "|0"))
+                    !FoundationEdgePiece.CanSupportRoof(marker.Foundations.First(piece => piece.Id == foundationId).Position, marker.EdgePieces, 1, Pillars(marker)) || marker.PitchedRoofs.Contains(foundationId + "|0"))
                     return false;
                 marker.UpperRoofs.Add(foundationId);
                 total = marker.Wood -= cost;
@@ -507,6 +507,9 @@ namespace TarkovSurvival
             return succeeded;
         }
 
+        private static List<WorldPosition> Pillars(Marker marker) =>
+            marker.Deployables == null ? new List<WorldPosition>() : marker.Deployables.Where(piece => piece != null && piece.Kind == "pillar").Select(piece => piece.Position).ToList();
+
         private static bool CanAttachRamp(Marker marker, Building foundation, RoofRamp ramp)
         {
             var edge = FoundationEdgePiece.OnEdge(foundation.Position, ramp.Edge);
@@ -676,8 +679,12 @@ namespace TarkovSurvival
                     {
                         var piece = marker.EdgePieces.SingleOrDefault(p => p.Id == id && p.Position.Map == map);
                         if (piece == null) { why = "That piece no longer exists."; return false; }
-                        bool roofAbove = piece.Level == 0 ? marker.RoofSupports.Contains(piece.FoundationId) : marker.UpperRoofs.Contains(piece.FoundationId);
-                        if (roofAbove && !FoundationEdgePiece.CanSupportRoof(piece.FoundationId, marker.EdgePieces.Where(p => p.Id != id), piece.Level))
+                        // The roof it holds up may be its own foundation's or the neighbour's across a shared edge.
+                        var roofed = piece.Level == 0 ? marker.RoofSupports : marker.UpperRoofs;
+                        var remaining = marker.EdgePieces.Where(p => p.Id != id).ToList();
+                        if (marker.Foundations.Any(f => roofed.Contains(f.Id) && f.Position.Map == map &&
+                                FoundationEdgePiece.CanSupportRoof(f.Position, marker.EdgePieces, piece.Level, Pillars(marker)) &&
+                                !FoundationEdgePiece.CanSupportRoof(f.Position, remaining, piece.Level, Pillars(marker))))
                         { why = "It holds up a roof. Remove the roof first."; return false; }
                         if (piece.Level == 0 && marker.Triangles.Any(t => marker.TriangleRoofs.Contains(t.Id) &&
                                 TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces) >= 2 &&
@@ -720,6 +727,18 @@ namespace TarkovSurvival
                     {
                         var item = marker.Deployables.SingleOrDefault(p => p.Id == id && p.Position.Map == map);
                         if (item == null) { why = "That piece no longer exists."; return false; }
+                        if (item.Kind == "pillar")
+                        {
+                            var others = marker.Deployables.Where(p => p.Kind == "pillar" && p.Id != id).Select(p => p.Position).ToList();
+                            for (int level = 0; level <= 1; level++)
+                            {
+                                var roofed = level == 0 ? marker.RoofSupports : marker.UpperRoofs;
+                                if (marker.Foundations.Any(f => roofed.Contains(f.Id) && f.Position.Map == map &&
+                                        FoundationEdgePiece.CanSupportRoof(f.Position, marker.EdgePieces, level, Pillars(marker)) &&
+                                        !FoundationEdgePiece.CanSupportRoof(f.Position, marker.EdgePieces, level, others)))
+                                { why = "It holds up a roof. Remove the roof first."; return false; }
+                            }
+                        }
                         marker.Deployables.Remove(item);
                         total = marker.Wood += Refund(item.Kind);
                         return true;
@@ -1184,7 +1203,7 @@ namespace TarkovSurvival
             }
             foreach (var foundationId in marker.RoofSupports)
                 if (!marker.Foundations.Any(piece => piece.Id == foundationId) ||
-                    !FoundationEdgePiece.CanSupportRoof(foundationId, marker.EdgePieces))
+                    !FoundationEdgePiece.CanSupportRoof(marker.Foundations.First(piece => piece.Id == foundationId).Position, marker.EdgePieces, 0, Pillars(marker)))
                     throw new InvalidDataException("The saved roof has no opposing supports.");
             var rampSupports = new HashSet<string>(StringComparer.Ordinal);
             foreach (var ramp in marker.Ramps)

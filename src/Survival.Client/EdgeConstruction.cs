@@ -404,7 +404,7 @@ namespace TarkovSurvival.Client
             show("Pitched roof built. Wood left: " + wood + ".");
         }
 
-        private void PreviewDeploy(Player player, RaycastHit hit, bool place, Func<BaseMarkerStore> openStore, Func<Rules> readRules, string map, Action<string> show)
+        private void PreviewDeploy(Player player, RaycastHit hit, IDictionary<GameObject, Building> foundations, bool place, Func<BaseMarkerStore> openStore, Func<Rules> readRules, string map, Action<string> show)
         {
             string kind = DeployKind;
             bool mounted = Deployable.WallMounted(kind);
@@ -474,6 +474,26 @@ namespace TarkovSurvival.Client
                 }
                 if (snapped) { point = new Vector3(bestPoint.x, point.y, bestPoint.z); yaw = bestYaw; }
             }
+            bool carrying = false;
+            if (kind == "pillar")
+            {
+                // Aimed near a corner of a deck (or of a flat roof), the pillar stands in that corner, where it carries
+                // the roof above: walls or pillars, a roof only asks for two opposite sides.
+                float nearest = FoundationEdgePiece.PillarSnapRange * FoundationEdgePiece.PillarSnapRange;
+                foreach (var foundation in foundations.Values)
+                    for (int level = 0; level <= 1; level++)
+                    {
+                        if (level == 1 && !roofs.ContainsKey(foundation.Id)) continue;
+                        for (int corner = 0; corner < 4; corner++)
+                        {
+                            var spot = FoundationEdgePiece.PillarSpot(foundation.Position, corner, level);
+                            if (Mathf.Abs(spot.Y - hit.point.y) > .25f) continue;
+                            float d = (new Vector2(spot.X, spot.Z) - new Vector2(hit.point.x, hit.point.z)).sqrMagnitude;
+                            if (d < nearest) { nearest = d; point = new Vector3(spot.X, spot.Y, spot.Z); yaw = 0f; carrying = true; }
+                        }
+                    }
+                snapped |= carrying;
+            }
             var at = new WorldPosition { Map = map, X = point.x, Y = point.y, Z = point.z, Yaw = yaw };
             var parts = Deployable.Parts(kind, at).ToArray();
             // Solid parts must be clear, lifted 3 cm so a slight slope under the feet does not count - 15 cm on bare ground,
@@ -485,7 +505,7 @@ namespace TarkovSurvival.Client
             bool named = kind != "sign" || Deployable.ValidSignText(SignText);
             DrawPreview(parts.Where(part => part.Material != "none").Select(part => part.Box).Take(preview.Length).ToList(), clear && named,
                 !named ? "Type the sign's text in the Building menu first." : "Something is in the way.", 100);
-            if (clear && named) Hint = "Ready - press Build. " + Deployable.Title(kind) + (snapped ? (Deployable.HighWall(kind) ? " (continues the wall)" : " (against the wall)") : "") + (kind == "sign" ? " \"" + SignText + "\"" : "") + "; " + RotateKeyName + " turns it." + Stability.Text(100);
+            if (clear && named) Hint = "Ready - press Build. " + Deployable.Title(kind) + (carrying ? " (corner post: carries a roof)" : snapped ? (Deployable.HighWall(kind) ? " (continues the wall)" : " (against the wall)") : "") + (kind == "sign" ? " \"" + SignText + "\"" : "") + "; " + RotateKeyName + " turns it." + Stability.Text(100);
             if (!place) return;
             if (!clear || !named) { show(Hint); return; }
             if (!openStore().TryPlaceDeployable(kind, at, SignText, readRules(), out var saved, out int wood, out string reason)) { show(reason + " Wood: " + wood + "."); return; }
@@ -1028,6 +1048,56 @@ namespace TarkovSurvival.Client
                     BaseBallistics.AddShadow(collider.gameObject);
                 }
             }
+            MaintainCarvers();
+        }
+
+        // Upright ground-storey pieces keep bots off them (BaseBallistics.MaintainCarver): walls, doorway posts, window
+        // walls, closed doors, triangle walls, high walls, gates (closed leaves), barricades and pillars. Upper-storey
+        // pieces stand above any NavMesh; furniture indoors is left alone.
+        private void MaintainCarvers()
+        {
+            foreach (var frame in frames.Values)
+            {
+                if (frame.State.Level != 0 || frame.Root == null || !frame.Root.activeInHierarchy) continue;
+                foreach (Transform part in frame.Root.transform)
+                    BaseBallistics.MaintainCarver(part.gameObject, frame.State.Position.Y, frame.Door == null || part.gameObject != frame.Door || !frame.State.IsOpen);
+            }
+            foreach (var wall in triangleWalls.Values)
+                if (wall != null && wall.activeInHierarchy) CarveStanding(wall, false);
+            foreach (var item in deployables.Values)
+            {
+                if (item == null || !item.activeInHierarchy) continue;
+                string kind = item.name.Replace("Survival deployable ", "");
+                if (kind == "palisade" || kind == "palisade-gate" || kind == "barricade" || kind == "pillar") CarveStanding(item, kind == "palisade-gate");
+            }
+        }
+
+        private static void CarveStanding(GameObject root, bool gate)
+        {
+            float baseY = float.MaxValue; Vector3 postA = default, postB = default; int posts = 0;
+            foreach (Transform part in root.transform)
+            {
+                var collider = part.GetComponent<BoxCollider>();
+                if (collider == null || !collider.enabled) continue;
+                baseY = Mathf.Min(baseY, collider.bounds.min.y);
+                if (gate && part.name == "Gate post") { if (posts++ == 0) postA = part.position; else postB = part.position; }
+            }
+            if (baseY == float.MaxValue) return;
+            // Palisade logs and gate posts reach down to the ground on a slope: each part carves from its own foot; beams
+            // and braces high above the lowest foot do not.
+            foreach (Transform part in root.transform)
+            {
+                bool blocking = true;
+                if (gate && posts >= 2 && part.name.StartsWith("Gate leaf", StringComparison.Ordinal))
+                {
+                    // A closed leaf hangs between the posts; an open one stands out from that line.
+                    var line = postB - postA; line.y = 0; var to = part.position - postA; to.y = 0;
+                    blocking = line.sqrMagnitude < .01f || Vector3.Cross(line.normalized, to).magnitude < .35f;
+                }
+                var collider = part.GetComponent<BoxCollider>();
+                float foot = collider != null && collider.enabled && collider.bounds.min.y - baseY < 1.6f ? collider.bounds.min.y : baseY;
+                BaseBallistics.MaintainCarver(part.gameObject, foot, blocking);
+            }
         }
 
         public void Update(Player player, IDictionary<GameObject, Building> foundations, Func<BaseMarkerStore> openStore,
@@ -1117,7 +1187,7 @@ namespace TarkovSurvival.Client
 
             if (previewPiece == PreviewPiece.Deploy)
             {
-                PreviewDeploy(player, hit, place, openStore, readRules, map, show);
+                PreviewDeploy(player, hit, foundations, place, openStore, readRules, map, show);
                 return;
             }
             if (previewPiece == PreviewPiece.PitchedRoof)
@@ -1163,6 +1233,10 @@ namespace TarkovSurvival.Client
                     roofSupport = foundations.Values.FirstOrDefault(piece =>
                         roofs.TryGetValue(piece.Id, out var savedRoof) && savedRoof == target);
                 int roofLevel = frame != null && frame.State.Level == 1 ? 1 : 0;
+                // Aiming at something standing low on a deck (a rug, furniture, a storage box) counts as aiming at that
+                // foundation, as it already does for walls - a furnished room could not be aimed at for its roof.
+                if (previewPiece == PreviewPiece.Roof && roofSupport == null)
+                    roofSupport = FoundationUnder(foundations.Values, hit.point);
                 if (previewPiece == PreviewPiece.Roof && roofSupport == null)
                 {
                     string triangleId = triangles.FirstOrDefault(pair => pair.Value == target).Key ??
@@ -1337,6 +1411,25 @@ namespace TarkovSurvival.Client
             }
         }
 
+        // Where the built log pillars stand (their feet), read from the pieces in the world.
+        private List<WorldPosition> StandingPillars(string map)
+        {
+            var feet = new List<WorldPosition>();
+            foreach (var item in deployables.Values)
+            {
+                if (item == null || item.name != "Survival deployable pillar") continue;
+                foreach (Transform part in item.transform)
+                {
+                    var box = part.GetComponent<BoxCollider>();
+                    if (box == null || !box.enabled) continue;
+                    var bounds = box.bounds;
+                    feet.Add(new WorldPosition { Map = map, X = bounds.center.x, Y = bounds.min.y, Z = bounds.center.z });
+                    break;
+                }
+            }
+            return feet;
+        }
+
         private void PreviewRoof(Building support, int level, bool place, Func<BaseMarkerStore> openStore,
                                  Func<Rules> readRules, string map, Action<string> show)
         {
@@ -1349,14 +1442,14 @@ namespace TarkovSurvival.Client
             }
             var part = FoundationEdgePiece.RoofBounds(support.Position, level);
             bool exists = (level == 0 ? roofs : upperRoofs).ContainsKey(support.Id);
-            bool held = FoundationEdgePiece.CanSupportRoof(support.Id, frames.Values.Select(frame => frame.State), level);
+            bool held = FoundationEdgePiece.CanSupportRoof(support.Position, frames.Values.Select(frame => frame.State), level, StandingPillars(map));
             bool clear = !exists && held && PartClear(part, null);
-            DrawPreview(new[] { part }, clear, exists ? "There is already a roof here." : !held ? "A roof needs walls or doorways on two opposite sides." : "Something is in the way above the foundation.", Stability.Level(level));
+            DrawPreview(new[] { part }, clear, exists ? "There is already a roof here." : !held ? "A roof needs walls, doorways or corner pillars on two opposite sides." : "Something is in the way above the foundation.", Stability.Level(level));
             if (!place)
                 return;
             if (!clear)
             {
-                show("The roof needs opposing supports and clear space above the foundation.");
+                show("The roof needs walls, doorways or corner pillars on two opposite sides, and clear space above the foundation.");
                 return;
             }
             var staged = CreatePart("Wooden roof", part, null, active: false);

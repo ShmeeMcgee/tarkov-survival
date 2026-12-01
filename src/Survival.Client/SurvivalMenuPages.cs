@@ -264,7 +264,7 @@ namespace TarkovSurvival.Client
                 GUILayout.Label("BASES", headerStyle);
                 foreach (var line in new[]
                 {
-                    "Where: Woods, Shoreline and Lighthouse. Everything is wood: open the Building menu (" + Key("OpenBuildingMenu") + "), pick a piece, aim and build (" + Key("PlacePiece") + "). Keys can be changed under Controls.",
+                    "Where: Woods, Shoreline and Lighthouse. Everything is wood: press " + Key("BuildMode") + " for build mode - left click builds, hold right click for the wheel to switch piece, " + Key("BuildMode") + " again leaves. The Building menu (" + Key("OpenBuildingMenu") + ") has every piece including furniture; " + Key("PlacePiece") + " builds too. Keys can be changed under Controls.",
                     "Placing: the ghost turns green when a spot is valid and shows the piece's stability and wood cost; red says why not. " + Key("RotatePiece") + " turns stairs and furniture; " + Key("CycleBuildingPiece") + " cycles pieces.",
                     "Floors: foundations (on log legs over slopes, up to 1.5 m; one placed beside another is built level with it), triangle foundations on foundation edges (or aim at the wall on that edge), short bridge floors, foundation steps up onto a raised deck. Shallow water doesn't get in the way.",
                     "Walls: walls, half walls, doorways and doors, window frames with shutters or wooden bars, hatch walls; walls and half walls also fit triangle edges.",
@@ -419,6 +419,7 @@ namespace TarkovSurvival.Client
                 case "RegistrationKey": return "Storage diagnostic";
                 case "OpenCraftingMenu": return "Open crafting menu";
                 case "OpenBuildingMenu": return "Open building menu";
+                case "BuildMode": return "Build mode on / off";
                 default: return entry.Definition.Key;
             }
         }

@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.5")]
+    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.6")]
     [BepInDependency("com.maschine.Redeploy", "1.1.2")]
     public sealed class AutoRespawnPrototype : BaseUnityPlugin
     {
@@ -98,6 +98,8 @@ namespace TarkovSurvival.Client
                 OffNumpad(rotate, KeyCode.KeypadPlus);
                 EdgeConstruction.DoorKeyName = KeyLabel.Of(bases.DoorKey);
                 bases.RotateKey = rotate;
+                bases.WheelKey = Config.Bind("Controls", "BuildMode", KeyCode.H, "Enter or leave build mode. In build mode the left mouse button builds and holding the right one opens the piece wheel.");
+                bases.MouseBuilds = Config.Bind("Controls", "MouseBuilds", true, "In build mode the left mouse button builds the piece and holding the right one opens the piece wheel (the weapon does not fire or aim meanwhile).");
                 try
                 {
                     TreeHarvestProbe.AttachMelee(harmony, bases.StrikeTree);
@@ -108,6 +110,7 @@ namespace TarkovSurvival.Client
             else
                 log.LogWarning("Base marker spawn hook unavailable. The regular respawn flow remains active.");
             BaseBallistics.Log = Logger;
+            BaseBallistics.Install(harmony);
             log.LogInfo("Automatic same-raid respawn prototype attached.");
         }
 

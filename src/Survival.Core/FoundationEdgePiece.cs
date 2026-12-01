@@ -28,15 +28,67 @@ namespace TarkovSurvival
             Depth = BaseMarkerStore.FoundationWidth
         };
 
-        public static bool CanSupportRoof(string foundationId, IEnumerable<FoundationEdgePiece> pieces) => CanSupportRoof(foundationId, pieces, 0);
+        public static bool CanSupportRoof(WorldPosition foundation, IEnumerable<FoundationEdgePiece> pieces) => CanSupportRoof(foundation, pieces, 0, null);
 
-        // Walls/doorways/windows of the given storey on two opposite edges hold up that storey's roof.
-        public static bool CanSupportRoof(string foundationId, IEnumerable<FoundationEdgePiece> pieces, int level)
+        public static bool CanSupportRoof(WorldPosition foundation, IEnumerable<FoundationEdgePiece> pieces, int level) => CanSupportRoof(foundation, pieces, level, null);
+
+        // Corner pillars: a log pillar standing in a corner of the deck (or of the roof, for the upper storey) carries the
+        // roof there. The four corners are numbered 0-3: bit 0 = east side, bit 1 = north side. A pillar stands just inside
+        // the corner, clear of the walls that meet there.
+        public const float PillarInset = .18f;
+        public const float PillarSnapRange = .7f;
+
+        public static WorldPosition PillarSpot(WorldPosition foundation, int corner, int level)
         {
-            int supported = 0;
+            float reach = BaseMarkerStore.FoundationWidth * .5f - PillarInset;
+            return new WorldPosition
+            {
+                Map = foundation.Map,
+                X = foundation.X + ((corner & 1) != 0 ? reach : -reach),
+                Y = foundation.Y + BaseMarkerStore.FoundationHeight + level * StoreyHeight,
+                Z = foundation.Z + ((corner & 2) != 0 ? reach : -reach)
+            };
+        }
+
+        public static bool PillarAt(WorldPosition foundation, int corner, int level, IEnumerable<WorldPosition> pillars)
+        {
+            if (pillars == null) return false;
+            var spot = PillarSpot(foundation, corner, level);
+            foreach (var pillar in pillars)
+                if (pillar != null && pillar.Map == spot.Map && Math.Abs(pillar.X - spot.X) < .12f && Math.Abs(pillar.Z - spot.Z) < .12f &&
+                    Math.Abs(pillar.Y - spot.Y) < .15f)
+                    return true;
+            return false;
+        }
+
+        // A roof rests on two opposite edges of its storey. An edge carries it when a wall, doorway or window stands on
+        // it, or when a pillar stands in both of its corners - so four corner pillars hold a roof with no walls at all,
+        // and one wall plus the two pillars across from it do as well. A piece counts by where it stands, not by which
+        // foundation it was built from: the piece on an edge shared by two foundations is saved under only one of them,
+        // yet it holds up the roof on both sides (an inner room whose doorways were all placed from the neighbouring
+        // rooms could not be roofed).
+        public static bool CanSupportRoof(WorldPosition foundation, IEnumerable<FoundationEdgePiece> pieces, int level, IEnumerable<WorldPosition> pillars)
+        {
+            if (foundation == null) return false;
+            var standing = new List<FoundationEdgePiece>();
             foreach (var piece in pieces)
-                if (piece.FoundationId == foundationId && piece.Level == level && !piece.IsHalf)
-                    supported |= 1 << (int)piece.Edge;
+                if (piece != null && piece.Level == level && !piece.IsHalf && piece.Position != null && piece.Position.Map == foundation.Map)
+                    standing.Add(piece);
+            int corners = 0;
+            for (int corner = 0; corner < 4; corner++)
+                if (PillarAt(foundation, corner, level, pillars)) corners |= 1 << corner;
+            int supported = 0;
+            foreach (FoundationEdge edge in Enum.GetValues(typeof(FoundationEdge)))
+            {
+                // North: corners 2,3. East: 1,3. South: 0,1. West: 0,2.
+                int ends = edge == FoundationEdge.North ? 12 : edge == FoundationEdge.East ? 10 : edge == FoundationEdge.South ? 3 : 5;
+                if ((corners & ends) == ends) { supported |= 1 << (int)edge; continue; }
+                var spot = OnEdge(foundation, edge, level);
+                foreach (var piece in standing)
+                    if (Math.Abs(piece.Position.X - spot.X) < .05f && Math.Abs(piece.Position.Z - spot.Z) < .05f &&
+                        Math.Abs(piece.Position.Y - spot.Y) < .05f)
+                    { supported |= 1 << (int)edge; break; }
+            }
             const int northSouth = (1 << (int)FoundationEdge.North) | (1 << (int)FoundationEdge.South);
             const int eastWest = (1 << (int)FoundationEdge.East) | (1 << (int)FoundationEdge.West);
             return (supported & northSouth) == northSouth || (supported & eastWest) == eastWest;

@@ -262,6 +262,211 @@ namespace TarkovSurvival.Client
         private void Choose(string action) { Close(); select(action); }
     }
 
+    // Build mode and its wheel (Dec 1), as in Rust. One key puts you in build mode with the piece you
+    // used last; there the left mouse button builds and holding the right one brings up this wheel: point at a piece
+    // and let go - that piece is selected, exactly as if it had been picked in the Building menu. Letting go in the
+    // middle keeps the current piece.
+    internal sealed class BuildWheel
+    {
+        private static readonly (string Label, string Recipe, string Action)[] Slots =
+        {
+            ("Foundation", "foundation", "foundation"), ("Triangle", "triangle", "triangle"), ("Steps", "steps", "steps"),
+            ("Wall", "wall", "wall"), ("Half wall", "halfwall", "halfwall"), ("Doorway / door", "doorway", "doorway"),
+            ("Window / shutter", "window", "window"), ("Hatch wall", "hatch", "hatch"), ("Window bars", "window-bars", "bars"),
+            ("Pillar", "pillar", "deploy-pillar"), ("Roof", "roof", "roof"), ("Pitched roof", "pitched-roof", "pitched-roof"),
+            ("Floor", "floor", "floor"), ("Stairs", "stairs", "stairs"), ("Ramp", "ramp", "ramp"), ("Demolish", null, "demolish")
+        };
+        internal static int SlotCount => Slots.Length;
+        internal static string SlotAction(int index) => Slots[index].Action;
+        private readonly Action<string> select;
+        private readonly Func<Rules> readRules;
+        private readonly Func<Player, int> readWood;
+        private readonly string menuKeyName;
+        private InputTree inputTree;
+        private ConstructionMenuInput input;
+        private Player actor;
+        private GameWorld world;
+        private Rules rules;
+        private int wood;
+        private bool held;
+        private int hovered = -1;
+        private GUIStyle slotStyle, hotStyle, centreStyle, smallStyle;
+        internal bool IsOpen => input != null;
+        internal int Hovered => hovered;
+        internal static int Picks;   // QA
+
+        internal BuildWheel(Action<string> select, Func<Rules> readRules, Func<Player, int> readWood, string menuKeyName)
+        { this.select = select; this.readRules = readRules; this.readWood = readWood; this.menuKeyName = menuKeyName; }
+
+        private static float Scale => Mathf.Clamp(Screen.height / 1080f, .7f, 2f);
+
+        // Centre of slot index on the wheel (an ellipse: wider than tall so the labels never overlap), GUI coordinates.
+        internal static Vector2 SlotCentre(int index)
+        {
+            float angle = index * Mathf.PI * 2f / Slots.Length, scale = Scale;
+            return new Vector2(Screen.width * .5f + Mathf.Sin(angle) * 430f * scale, Screen.height * .5f - Mathf.Cos(angle) * 300f * scale);
+        }
+
+        internal static int SlotAt(Vector2 gui)
+        {
+            float scale = Scale, x = (gui.x - Screen.width * .5f) / (430f * scale), y = (gui.y - Screen.height * .5f) / (300f * scale);
+            if (x * x + y * y < .3f * .3f) return -1;   // the middle: nothing
+            float turn = Mathf.Atan2(x, -y) / (Mathf.PI * 2f);
+            return Mathf.RoundToInt((turn < 0 ? turn + 1f : turn) * Slots.Length) % Slots.Length;
+        }
+
+        // True while the wheel is open (the caller hides previews and skips its own keys meanwhile).
+        internal bool Update(GameWorld current, Player player)
+        {
+            if (!IsOpen) return false;
+            if (world != current || actor != player || player.HealthController?.IsAlive != true || Input.GetKeyDown(KeyCode.Escape)) { Close(); return true; }
+            var mouse = Input.mousePosition;
+            hovered = SlotAt(new Vector2(mouse.x, Screen.height - mouse.y));
+            if (held)
+            {
+                // Opened by holding the right mouse button: letting go picks what the mouse points at. Losing the
+                // focus (alt-tab) just closes the wheel.
+                if (!Application.isFocused) Close();
+                else if (!Input.GetMouseButton(1) || Input.GetMouseButtonDown(0)) Pick(hovered);
+                return true;
+            }
+            if (!Application.isFocused) return true;
+            if (Input.GetMouseButtonDown(0)) { Pick(hovered); return true; }
+            if (Input.GetMouseButtonDown(1)) { Close(); return true; }
+            return true;
+        }
+
+        internal void Open(GameWorld current, Player player) => Open(current, player, false);
+
+        // heldOpen: the right mouse button is down and closes the wheel when it comes up; otherwise a click picks.
+        internal void Open(GameWorld current, Player player, bool heldOpen)
+        {
+            if (IsOpen) return;
+            rules = readRules(); wood = readWood(player);
+            inputTree = GameObject.Find("___Input")?.GetComponent<InputTree>();
+            if (inputTree == null) throw new InvalidOperationException("The native game input tree is unavailable.");
+            var host = new GameObject("Survival Build Wheel Input");
+            input = host.AddComponent<ConstructionMenuInput>();
+            input.Blocking = true;
+            inputTree.Add(input);
+            actor = player; world = current; held = heldOpen; hovered = -1;
+            SurvivalFeedback.Sound(EFT.UI.EUISoundType.MenuInspectorWindowOpen);
+        }
+
+        internal void Pick(int index)
+        {
+            Close();
+            if (index < 0 || index >= Slots.Length) return;
+            Picks++;
+            select(Slots[index].Action);
+        }
+
+        internal void Close()
+        {
+            if (input != null)
+            {
+                input.Blocking = false;
+                if (inputTree != null) inputTree.Remove(input);
+                UnityEngine.Object.Destroy(input.gameObject);
+            }
+            input = null; inputTree = null; actor = null; world = null; hovered = -1;
+        }
+
+        internal void Draw()
+        {
+            if (!IsOpen || rules == null) return;
+            float scale = Scale;
+            if (slotStyle == null)
+            {
+                slotStyle = new GUIStyle(SurvivalSkin.Notice) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+                hotStyle = new GUIStyle(SurvivalSkin.Selected) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontStyle = FontStyle.Bold };
+                centreStyle = new GUIStyle(SurvivalSkin.Title) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+                smallStyle = new GUIStyle(SurvivalSkin.Hint) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+            }
+            slotStyle.fontSize = hotStyle.fontSize = Mathf.RoundToInt(15 * scale);
+            centreStyle.fontSize = Mathf.RoundToInt(24 * scale); smallStyle.fontSize = Mathf.RoundToInt(16 * scale);
+            int depth = GUI.depth; var tint = GUI.color;
+            GUI.depth = -1000;
+            try
+            {
+                if (Event.current.type == EventType.Repaint)
+                {
+                    GUI.color = new Color(0f, 0f, 0f, .5f);
+                    GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                    GUI.color = tint;
+                }
+                float width = 156f * scale, height = 50f * scale;
+                for (int index = 0; index < Slots.Length; index++)
+                {
+                    var slot = Slots[index]; var centre = SlotCentre(index);
+                    string cost = slot.Recipe == null ? "wood back" : rules.WoodCosts.TryGetValue(slot.Recipe, out int price) ? price + " wood" : "unavailable";
+                    bool hot = index == hovered;
+                    var box = new Rect(centre.x - width * .5f, centre.y - height * .5f, width, height);
+                    if (hot) box = new Rect(box.x - 6f * scale, box.y - 4f * scale, box.width + 12f * scale, box.height + 8f * scale);
+                    GUI.Box(box, slot.Label + "\n" + cost, hot ? hotStyle : slotStyle);
+                }
+                float cx = Screen.width * .5f, cy = Screen.height * .5f;
+                GUI.Label(new Rect(cx - 220f * scale, cy - 58f * scale, 440f * scale, 40f * scale), hovered >= 0 ? Slots[hovered].Label : "Build", centreStyle);
+                GUI.Label(new Rect(cx - 220f * scale, cy - 14f * scale, 440f * scale, 26f * scale), "Wood: " + wood, smallStyle);
+                GUI.Label(new Rect(cx - 240f * scale, cy + 14f * scale, 480f * scale, 64f * scale),
+                    (held ? "Let go on a piece to switch to it. Let go here to keep the current one." : "Click a piece. Click here to close.") + "\nFurniture, lights and signs: Building menu (" + menuKeyName + ").", smallStyle);
+            }
+            finally { GUI.depth = depth; GUI.color = tint; }
+        }
+    }
+
+    // Build mode (a piece is being previewed): the mouse builds, Rust-style - left button places the piece, holding the
+    // right button brings up the wheel. Firing and aiming are swallowed meanwhile so the weapon does neither; every
+    // other control is untouched, and outside build mode the node is not in the input tree at all.
+    internal sealed class PreviewMouseInput : InputNode
+    {
+        public override ECursorResult ShouldLockCursor() => ECursorResult.Ignore;
+        public override ETranslateResult TranslateCommand(ECommand command)
+        {
+            switch (command)
+            {
+                case ECommand.ToggleShooting:
+                case ECommand.EndShooting:
+                case ECommand.ToggleAlternativeShooting:
+                case ECommand.EndAlternativeShooting: return ETranslateResult.Block;
+                default: return ETranslateResult.Ignore;
+            }
+        }
+        public override void TranslateAxes(ref float[] axes) { }
+    }
+
+    internal sealed class PreviewMouse
+    {
+        private InputTree inputTree;
+        private PreviewMouseInput input;
+        internal bool Active => input != null;
+
+        internal void Sync(bool previewing)
+        {
+            if (previewing == Active) return;
+            if (previewing)
+            {
+                inputTree = GameObject.Find("___Input")?.GetComponent<InputTree>();
+                if (inputTree == null) return;
+                input = new GameObject("Survival Preview Mouse Input").AddComponent<PreviewMouseInput>();
+                inputTree.Add(input);
+                since = Time.frameCount;
+            }
+            else
+            {
+                if (inputTree != null) inputTree.Remove(input);
+                UnityEngine.Object.Destroy(input.gameObject);
+                input = null; inputTree = null;
+            }
+        }
+
+        // Read only once the node has been in place for a frame, so the click that picked the piece never also builds it.
+        private int since;
+        // Only while the game has the focus: clicks made in another window never build.
+        internal bool Place => input != null && Application.isFocused && Time.frameCount > since && Input.GetMouseButtonDown(0);
+        internal bool Wheel => input != null && Application.isFocused && Time.frameCount > since && Input.GetMouseButtonDown(1);
+    }
+
     internal sealed class ConstructionMenuInput : InputNode
     {
         internal bool Blocking;

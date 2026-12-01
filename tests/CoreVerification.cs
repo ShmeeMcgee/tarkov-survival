@@ -790,6 +790,41 @@ internal static class CoreVerification
             "a half wall does not hold up a roof");
         Check(store.TryDemolish("edge", half.Id, "woods", rules, 1f, out int back, out _) && back == wood + rules.WoodCosts["halfwall"], "a half wall refunds its own cost");
         Check(store.TryPlaceEdgePiece(house.Id, FoundationEdge.North, "woods", "wall", rules, out _, out wood) && store.TryPlaceRoof(house.Id, "woods", rules, out wood), "full walls hold the roof");
+        // An inner room is roofed by the doorways on its shared edges, whichever neighbour they were built from.
+        Check(store.TryPlaceFoundation(new WorldPosition { Map = "woods", X = 230, Y = 5, Z = 200 }, rules, out var westRoom, out wood) &
+              store.TryPlaceFoundation(new WorldPosition { Map = "woods", X = 232, Y = 5, Z = 200 }, rules, out var innerRoom, out wood) &
+              store.TryPlaceFoundation(new WorldPosition { Map = "woods", X = 234, Y = 5, Z = 200 }, rules, out var eastRoom, out wood), "shared edges: three rooms in a row");
+        Check(store.TryPlaceEdgePiece(westRoom.Id, FoundationEdge.East, "woods", "doorway", rules, out var sharedDoorway, out wood) && !store.TryPlaceRoof(innerRoom.Id, "woods", rules, out wood),
+            "one neighbour's doorway alone does not hold the inner roof");
+        Check(!store.TryPlaceEdgePiece(innerRoom.Id, FoundationEdge.West, "woods", "doorway", rules, out _, out wood), "a shared edge takes one piece");
+        Check(store.TryPlaceEdgePiece(eastRoom.Id, FoundationEdge.West, "woods", "window", rules, out _, out wood) && store.TryPlaceRoof(innerRoom.Id, "woods", rules, out wood),
+            "neighbours' doorway and window on the shared edges hold the inner roof");
+        Check(!store.TryPlaceRoof(westRoom.Id, "woods", rules, out wood), "a room with one supported edge still gets no roof");
+        Check(!store.TryDemolish("edge", sharedDoorway.Id, "woods", rules, 1f, out _, out string sharedWhy) && sharedWhy.Contains("roof"), "a shared doorway under the neighbour's roof is refused");
+        Check(new BaseMarkerStore(directory, "abcdef00000000000000000f").LoadRoofSupports("woods").Contains(innerRoom.Id), "the inner roof survives a reload");
+        Check(store.TryPlaceEdgePiece(innerRoom.Id, FoundationEdge.West, "woods", "doorway", 1, rules, out _, out wood) &&
+              store.TryPlaceEdgePiece(innerRoom.Id, FoundationEdge.East, "woods", "doorway", 1, rules, out _, out wood) && store.TryPlaceUpperRoof(innerRoom.Id, "woods", rules, out wood),
+            "upper doorways hold the upper roof");
+        // Corner pillars hold a roof without walls; one wall plus the two pillars across from it do as well.
+        Check(store.TryPlaceFoundation(new WorldPosition { Map = "woods", X = 260, Y = 5, Z = 200 }, rules, out var pavilion, out wood), "pillars: foundation");
+        var pillarIds = new System.Collections.Generic.List<string>();
+        for (int corner = 0; corner < 3; corner++)
+        {
+            Check(store.TryPlaceDeployable("pillar", FoundationEdgePiece.PillarSpot(pavilion.Position, corner, 0), null, rules, out var pillar, out wood, out _), "pillars: corner " + corner);
+            pillarIds.Add(pillar.Id);
+        }
+        Check(!store.TryPlaceRoof(pavilion.Id, "woods", rules, out wood), "three corner pillars do not hold a roof");
+        Check(store.TryPlaceEdgePiece(pavilion.Id, FoundationEdge.North, "woods", "wall", rules, out var pavilionWall, out wood) && store.TryPlaceRoof(pavilion.Id, "woods", rules, out wood),
+            "a wall and the two pillars across from it hold a roof");
+        Check(!store.TryDemolish("deployable", pillarIds[0], "woods", rules, 1f, out _, out string pillarWhy) && pillarWhy.Contains("roof"), "a pillar under a roof is refused");
+        Check(store.TryPlaceDeployable("pillar", FoundationEdgePiece.PillarSpot(pavilion.Position, 3, 0), null, rules, out var lastPillar, out wood, out _) &&
+              store.TryDemolish("edge", pavilionWall.Id, "woods", rules, 1f, out wood, out _), "with four pillars the wall can go");
+        Check(new BaseMarkerStore(directory, "abcdef00000000000000000f").LoadRoofSupports("woods").Contains(pavilion.Id), "a roof on four pillars survives a reload");
+        Check(store.TryPlaceDeployable("pillar", new WorldPosition { Map = "woods", X = 262.2f, Y = 5.3f, Z = 200 }, null, rules, out var loosePillar, out wood, out _) &&
+              store.TryDemolish("deployable", loosePillar.Id, "woods", rules, 1f, out wood, out _), "a pillar that holds nothing comes down");
+        for (int corner = 0; corner < 4; corner++)
+            Check(store.TryPlaceDeployable("pillar", FoundationEdgePiece.PillarSpot(pavilion.Position, corner, 1), null, rules, out _, out wood, out _), "pillars: upper corner " + corner);
+        Check(store.TryPlaceUpperRoof(pavilion.Id, "woods", rules, out wood), "four pillars on the roof hold the upper roof");
         // Pitched roof.
         int before = wood;
         Check(store.TryPlacePitchedRoof(house.Id, 0, "woods", rules, out wood, out string reason) && wood == before - rules.WoodCosts["pitched-roof"], "a pitched roof goes on a flat roof");

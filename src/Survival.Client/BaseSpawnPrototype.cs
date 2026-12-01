@@ -41,6 +41,15 @@ namespace TarkovSurvival.Client
         // Rotate the stairs preview a quarter turn (bound by the plugin after construction).
         internal ConfigEntry<KeyCode> RotateKey { get => rotateKey; set { rotateKey = value; if (value != null) EdgeConstruction.RotateKeyName = KeyLabel.Of(value.Value); } }
         internal ConfigEntry<KeyCode> DoorKey => doorUseKey;
+        // Build mode key and the mouse-builds switch (set by the plugin after construction, like the Rotate key).
+        internal ConfigEntry<KeyCode> WheelKey { get; set; }
+        // The piece build mode starts with: the one used last.
+        private string lastBuildAction = "foundation";
+        internal bool BuildMode => doors.PreviewEnabled || foundationPreview != null;
+        internal ConfigEntry<bool> MouseBuilds { get; set; }
+        private readonly BuildWheel wheel;
+        private readonly PreviewMouse previewMouse = new PreviewMouse();
+        internal BuildWheel Wheel => wheel;
         private bool foundationHintValid;
         private RaidArrivalTerrain previewTerrain;
         private Player previewPlayer;
@@ -67,6 +76,7 @@ namespace TarkovSurvival.Client
             menus = new ConstructionMenu(craftingMenuKey, buildingMenuKey, QueueMenuAction, LoadRules,
                 player => Store(player).LoadWood(), player => Store(player).LoadBedrolls(),
                 (player, id, name) => Store(player).RenameBedroll(id, name, out string error) ? null : error);
+            wheel = new BuildWheel(QueueMenuAction, LoadRules, player => Store(player).LoadWood(), KeyLabel.Of(buildingMenuKey));
         }
 
         public void Update()
@@ -83,7 +93,7 @@ namespace TarkovSurvival.Client
             if (player == null || !player.IsYourPlayer || player.HealthController?.IsAlive != true ||
                 player.Side == EPlayerSide.Savage || !SurvivalProfile.Matches(player.ProfileId))
             {
-                menus.Close();
+                menus.Close(); wheel.Close(); previewMouse.Sync(false);
                 ClearMenuAction();
                 if (foundationPreview != null)
                     foundationPreview.SetActive(false);
@@ -125,14 +135,38 @@ namespace TarkovSurvival.Client
                 }
 
                 bool menuHandled = menus.Update(world, player);
+                if (menuHandled) wheel.Close();
+                else menuHandled = wheel.Update(world, player);
                 if (menuHandled || Cursor.lockState != CursorLockMode.Locked)
                 {
+                    previewMouse.Sync(false);
                     if (foundationPreview != null)
                         foundationPreview.SetActive(false);
                     doors.HidePreview();
                     return;
                 }
                 var requestedAction = TakeMenuAction(world, player);
+                // Build mode: the key enters it with the last piece and leaves it again; inside, the left mouse button builds
+                // and holding the right one brings up the wheel to switch piece.
+                bool enteredBuildMode = false;
+                bool buildKey = WheelKey != null && WheelKey.Value != KeyCode.None && Input.GetKeyDown(WheelKey.Value);
+                bool mousePlace = previewMouse.Place;
+                if (requestedAction == null && buildKey && Rules.AllowsBuilding(world.LocationId))
+                {
+                    enteredBuildMode = !BuildMode;
+                    requestedAction = BuildMode ? "cancel" : lastBuildAction;
+                    if (!enteredBuildMode) Show("Build mode off.");
+                }
+                else if (requestedAction == null && previewMouse.Wheel)
+                {
+                    wheel.Open(world, player, true);
+                    if (foundationPreview != null) foundationPreview.SetActive(false);
+                    doors.HidePreview(); previewMouse.Sync(false);
+                    return;
+                }
+                if (requestedAction != null && requestedAction != "cancel" && requestedAction != "place" && requestedAction != "rotate" && requestedAction != "bedroll" &&
+                    requestedAction != "storage" && requestedAction != "workbench" && requestedAction != "door" && requestedAction != "shutter" && requestedAction != "demolish")
+                    lastBuildAction = requestedAction;
                 if (requestedAction == "cancel")
                 {
                     ClearPreviews();
@@ -165,13 +199,14 @@ namespace TarkovSurvival.Client
                         requestedAction == "shutter" ? "Aim at an empty window frame, then build the shutter." :
                         requestedAction == "bars" ? "Window bars selected. Aim at an empty window frame and build." :
                         requestedAction == "steps" ? "Steps selected. Aim at a raised foundation near the edge to step up from." :
-                        requestedAction == "demolish" ? "Demolish selected. Aim at a piece you built and press Build. Full refund within a minute of placing it." :
+                        requestedAction == "demolish" ? "Demolish selected. Aim at a piece you built and build. Full refund within a minute of placing it." :
                         requestedAction == "stairs" ? "Stairs selected. Aim at a foundation without a roof; " + EdgeConstruction.RotateKeyName + " turns them." :
                         requestedAction == "triangle" ? "Triangle foundation selected. Aim at the edge of a foundation or another triangle." :
                         requestedAction == "pitched-roof" ? "Pitched roof selected. Aim at a finished flat roof." :
                         requestedAction.StartsWith("deploy-", StringComparison.Ordinal) ? Deployable.Title(EdgeConstruction.DeployKind) + " selected. Aim at the ground or a floor; " + EdgeConstruction.RotateKeyName + " turns it." :
-                        piece + " selected. Aim and build, or use Building > Build selected preview.");
+                        piece + " selected. Aim and build.");
                 }
+                if (enteredBuildMode) Show("Build mode: left click builds, hold right click to switch piece, " + KeyLabel.Of(WheelKey) + " leaves.");
                 hintPlayer = player;
                 woodVisible = showWoodCounter.Value;
                 if (woodVisible && Time.realtimeSinceStartup >= nextWoodRead)
@@ -188,7 +223,8 @@ namespace TarkovSurvival.Client
                 if (!Rules.AllowsBuilding(world.LocationId))
                 {
                     ClearPreviews(); ClearMenuAction();
-                    if (requestedAction != null || Input.GetKeyDown(craftKey.Value) || Input.GetKeyDown(previewKey.Value) ||
+                    previewMouse.Sync(false);
+                    if (requestedAction != null || buildKey || Input.GetKeyDown(craftKey.Value) || Input.GetKeyDown(previewKey.Value) ||
                         Input.GetKeyDown(foundationKey.Value) || Input.GetKeyDown(doorPreviewKey.Value)) Show(Rules.BuildingMapMessage);
                     if (Input.GetKeyDown(doorUseKey.Value))
                         doors.Update(player, placedFoundations, () => Store(player), LoadRules, world.LocationId, false, true, Show);
@@ -207,7 +243,7 @@ namespace TarkovSurvival.Client
                 }
                 bool toggleFoundation = Input.GetKeyDown(previewKey.Value) ||
                     (requestedAction == "foundation" && foundationPreview == null);
-                bool place = Input.GetKeyDown(foundationKey.Value) || requestedAction == "place";
+                bool place = Input.GetKeyDown(foundationKey.Value) || requestedAction == "place" || mousePlace;
                 if (toggleFoundation || requestedAction == "foundation")
                     doors.ClearPreview();
                 if (!doors.PreviewEnabled)
@@ -215,6 +251,7 @@ namespace TarkovSurvival.Client
                 if (doors.PreviewEnabled && ((RotateKey != null && RotateKey.Value != KeyCode.None && Input.GetKeyDown(RotateKey.Value)) || requestedAction == "rotate"))
                     doors.Rotate();
                 MeleeHint(player);
+                previewMouse.Sync((MouseBuilds == null || MouseBuilds.Value) && (doors.PreviewEnabled || foundationPreview != null));
                 doors.MaintainShadows(placedFoundations.Keys);
                 bool useDoor = Input.GetKeyDown(doorUseKey.Value);
                 if (doors.PreviewEnabled || useDoor)
@@ -249,7 +286,7 @@ namespace TarkovSurvival.Client
             }
             catch (Exception error)
             {
-                menus.Close();
+                menus.Close(); wheel.Close(); previewMouse.Sync(false);
                 ClearMenuAction();
                 Show("That didn't work. Try again in a moment.");
                 log.LogWarning(error.Message);
@@ -400,7 +437,7 @@ namespace TarkovSurvival.Client
 
         public void Unload()
         {
-            menus.Close();
+            menus.Close(); wheel.Close(); previewMouse.Sync(false);
             ClearMenuAction();
             if (foundationPreview != null)
                 UnityEngine.Object.Destroy(foundationPreview);
@@ -427,6 +464,10 @@ namespace TarkovSurvival.Client
         {
             string hint = doors.PreviewEnabled ? doors.Hint : foundationPreview != null ? foundationHint : null;
             ok = doors.PreviewEnabled ? doors.HintValid : foundationHintValid;
+            if (wheel.IsOpen) return null;   // the wheel has the middle of the screen
+            // In build mode the mouse builds: say so instead of "press Build".
+            if (hint != null && (MouseBuilds == null || MouseBuilds.Value))
+                hint = hint.Replace("press Build to place", "left click to place").Replace("press Build", "left click");
             string recipe = doors.PreviewEnabled ? doors.CurrentRecipe : "foundation";
             if (hint == null || !ok || recipe == null || !hint.StartsWith("Ready", StringComparison.Ordinal)) return hint;
             // With the wood counter switched off, read the balance here (once a second) so the cost still shows.
@@ -451,6 +492,7 @@ namespace TarkovSurvival.Client
         public void DrawStatus()
         {
             menus.Draw();
+            wheel.Draw();
             string hint = DisplayHint(out bool ok);
             if (Event.current.type == EventType.Repaint && hint != null && Redeploy.Services.RespawnSessionState.IsInRaid)
             {
@@ -485,6 +527,7 @@ namespace TarkovSurvival.Client
 
         private string BuildInstruction => foundationKey.Value == KeyCode.None
             ? "Use Building > Build selected preview."
+            : MouseBuilds == null || MouseBuilds.Value ? "Left click builds (" + KeyLabel.Of(foundationKey.Value) + " too)."
             : "Build with " + KeyLabel.Of(foundationKey.Value) + " or from the Building menu.";
 
         private void ClearPreviews()

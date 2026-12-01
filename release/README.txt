@@ -44,7 +44,8 @@ INSTALL (2 minutes)
 FIRST STEPS
 -----------
 * You wake on Woods with a Camper axe and a 2x2 Waist pouch. Hit the same tree six times for 10 wood.
-* F1 opens the Building menu, F2 Crafting. A green ghost means the piece fits; J builds it. Build on Woods,
+* H is build mode: left click builds, hold right click for the wheel to switch piece, H again leaves.
+  F1 opens the full Building menu, F2 Crafting. A green ghost means the piece fits (J builds too). Build on Woods,
   Shoreline or Lighthouse. Wood only, no upkeep, no decay.
 * F4 crafts and places a bedroll: that is where you wake up after death (you can have several, on any map).
 * F8 places a storage box (12x25). What is inside stays forever. Everything you carry is lost when you die,

@@ -47,7 +47,11 @@ FIRST STEPS
 * H is build mode: left click builds, hold right click for the wheel to switch piece, H again leaves.
   F1 opens the full Building menu, F2 Crafting. A green ghost means the piece fits (J builds too). Build on Woods,
   Shoreline or Lighthouse. Wood only, no upkeep, no decay.
+  Scroll while the wheel is open to turn it (Structure, Furnishing, Yard & Lights). Middle click copies a piece you
+  built; the reload key turns the piece.
 * F4 crafts and places a bedroll: that is where you wake up after death (you can have several, on any map).
+  Soft edition: at one of your bedrolls, F5 fast travels to any map you have been to, or sleeps until morning at night.
+* Sit by a campfire you built to mend wounds slowly; press the door key at a water barrel for a drink.
 * F8 places a storage box (12x25). What is inside stays forever. Everything you carry is lost when you die,
   except the Waist pouch, its contents and your pocket special slots.
 * Walk up to a trader camp and press F10 to buy, sell and take tasks.

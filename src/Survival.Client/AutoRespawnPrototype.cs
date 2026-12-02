@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.6")]
+    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.7")]
     [BepInDependency("com.maschine.Redeploy", "1.1.2")]
     public sealed class AutoRespawnPrototype : BaseUnityPlugin
     {
@@ -109,16 +109,19 @@ namespace TarkovSurvival.Client
             }
             else
                 log.LogWarning("Base marker spawn hook unavailable. The regular respawn flow remains active.");
+            UsePrompt.Enabled = Config.Bind("Controls", "KeyPrompts", true, "Show the key to press under the crosshair when you look at your door, gate, workbench or storage box.");
+            RainBarrel.Enabled = Config.Bind("Barrel", "Drinking", true, "Drink from a water barrel you built with the door key: +25 water, then the barrel takes ten minutes to fill again.");
+            CampfireRest.Enabled = Config.Bind("Campfire", "RestHealing", true, "Standing by a campfire you built slowly mends your wounds (not bleeding, fractures or lost limbs).");
             BaseBallistics.Log = Logger;
             BaseBallistics.Install(harmony);
             log.LogInfo("Automatic same-raid respawn prototype attached.");
         }
 
-        private void Update() { bases?.Update(); try { SurvivalStory.Update(); } catch (Exception error) { log.LogWarning("Story intro: " + error.Message); }
+        private void Update() { bases?.Update(); try { CampfireRest.Update(); } catch (Exception) { } try { SurvivalStory.Update(); } catch (Exception error) { log.LogWarning("Story intro: " + error.Message); }
             try { SurvivalEnding.Update(); } catch (Exception error) { log.LogWarning("Story ending: " + error.Message); } }
         private void OnGUI()
         {
-            using (SurvivalSkin.Use()) { bases?.DrawStatus(); SurvivalStory.Draw(); SurvivalEnding.Draw(); }
+            using (SurvivalSkin.Use()) { bases?.DrawStatus(); SurvivalStory.Draw(); SurvivalEnding.Draw(); TargetPractice.Draw(); CampfireRest.Draw(); UsePrompt.Draw(); }
         }
 
         private void OnDestroy()

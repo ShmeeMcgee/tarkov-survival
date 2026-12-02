@@ -13,9 +13,9 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.6")]
+    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.7")]
     [BepInDependency("com.SPT.core", "4.1.6")]
-    public sealed class NativeStorageProbe : BaseUnityPlugin, ISurvivalStoragePlacement, ISurvivalWorkbench
+    public sealed class NativeStorageProbe : BaseUnityPlugin, ISurvivalStoragePlacement, ISurvivalStorageRemoval, ISurvivalWorkbench
     {
         private ConfigEntry<KeyCode> checkKey;
         private ConfigEntry<KeyCode> crateKey;
@@ -40,6 +40,66 @@ namespace TarkovSurvival.Client
         private NativeWorkbench workbench;
         private NativeQuestObjectiveBridge objectiveBridge;
         public bool RequestWorkbenchPlacement(object actor) => workbench?.RequestPlacement(actor)==true;
+        public string WorkbenchPlacementProblem(object actor) => workbench==null ? "The workbench is not available right now." : workbench.PlacementProblem(actor);
+        public string StoragePlacementProblem(object actor)
+        {
+            var world = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance : null;
+            var player = actor as Player;
+            if (player == null || world?.MainPlayer != player) return "The storage box is not available right now.";
+            return NativeStorageContainer.TryPlacement(world, RaidAim.CameraFor(player), out _, out string reason) ? null : reason;
+        }
+        // Picking an empty storage box back up (Dec 2). The box must be empty, so nothing in it can be lost; the
+        // campaign record goes first (it re-checks that the box is empty), then the placement and its wood refund.
+        internal static int StorageRemoved;   // QA counter
+        private NativeStorageContainer BoxFor(object actor, object collider, out Player player, out GameWorld world, out string problem)
+        {
+            world = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance : null;
+            player = actor as Player; problem = null;
+            var target = (collider as Component)?.gameObject ?? collider as GameObject;
+            var box = target == null ? null : placed.FirstOrDefault(candidate => candidate.Owns(target));
+            if (box == null) { problem = "That storage box cannot be picked up."; return null; }
+            if (player == null || world?.MainPlayer != player || !SurvivalProfile.Matches(player.ProfileId))
+            { problem = "The storage box is not available right now."; return null; }
+            if (!NativeCheckpointRestore.CanCheckpoint(world)) { problem = "Wait until the game can save, then try again."; return null; }
+            int held = FlatItemRecords.Read(NativeInventorySnapshot.Capture(box.Root)).Count - 1;
+            if (held > 0) { problem = "Empty the storage box first (" + held + (held == 1 ? " item" : " items") + " inside)."; return null; }
+            return box;
+        }
+
+        public string StorageRemovalProblem(object actor, object collider)
+        {
+            try { BoxFor(actor, collider, out _, out _, out string problem); return problem; }
+            catch (Exception) { return "That storage box cannot be picked up right now."; }
+        }
+
+        public string RemoveStorage(object actor, object collider)
+        {
+            try
+            {
+                var box = BoxFor(actor, collider, out var player, out var world, out string problem);
+                if (box == null) return problem;
+                string id = box.Root.Id.ToString(), map = world.LocationId;
+                var campaign = NativeCheckpointProbe.OpenStore(player.ProfileId);
+                var current = campaign.Load();
+                if (current != null) campaign.CommitStorageRemoval(current.Revision, id, map);
+                var rules = Rules.Load(Path.Combine(BepInEx.Paths.ConfigPath, "TarkovSurvival", "survival.json"));
+                if (!Store(player).TryDemolish("storage", id, map, rules, 1f, out int wood, out string reason))
+                    return reason;
+                var at = box.Centre;
+                placed.Remove(box);
+                box.Remove();
+                StorageRemoved++;
+                SurvivalFeedback.WoodFall(at);
+                Logger.LogInfo($"Picked up an empty storage box on {map}. Wood: {wood}.");
+                return "Storage box picked up. Wood: " + wood + ".";
+            }
+            catch (Exception error)
+            {
+                Logger.LogWarning("Could not pick up a storage box: " + error.Message);
+                return "The storage box could not be picked up. See the log.";
+            }
+        }
+
         private float nextWorldTaskWarning;
         private Player placementRequester;
         private float placementRequestUntil;
@@ -95,6 +155,7 @@ namespace TarkovSurvival.Client
             objectiveBridge = new NativeQuestObjectiveBridge(Config, Logger);
             NativeQuestPickupCheckpoint.Attach(harmony, checkpoint, Logger);
             NativeTransitAccess.Attach(Config, harmony, Logger);
+            fastTravel = new FastTravel(Config, Logger);
             NativeProgressBoundary.Attach(harmony, Logger);
             try { worldTasks = new NativeWorldTraderTasks(Config, Logger, checkpoint, harmony); }
             catch (Exception error) { Logger.LogWarning("World task contacts are unavailable: " + error.Message); }
@@ -193,6 +254,7 @@ namespace TarkovSurvival.Client
             try { objectiveBridge?.Update(); }
             catch(Exception error) { ReportWorldTaskIssue(error); }
             var world = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance : null;
+            try { fastTravel?.Update(world, world?.MainPlayer); } catch (Exception error) { ReportWorldTaskIssue(error); }
             try { NativeSecurePouch.EnsureStarter(world, world?.MainPlayer, checkpoint, Logger); }
             catch (Exception error) { ReportWorldTaskIssue(error); }
             NativeMoveProbe.ClearOutside(world);
@@ -302,6 +364,9 @@ namespace TarkovSurvival.Client
             }
         }
 
+        private FastTravel fastTravel;
+        internal FastTravel Travel => fastTravel;
+
         private void OnGUI()
         {
             using (SurvivalSkin.Use()) DrawSurvivalGui();
@@ -311,6 +376,7 @@ namespace TarkovSurvival.Client
         {
             workbench?.Draw();
             continueMenu?.Draw();
+            try { fastTravel?.Draw(); } catch (Exception error) { ReportWorldTaskIssue(error); }
             try { worldTasks?.Draw(); }
             catch (Exception error) { ReportWorldTaskIssue(error); }
             if (Event.current.type == EventType.Repaint && Time.realtimeSinceStartup < placementStatusUntil)
@@ -370,6 +436,7 @@ namespace TarkovSurvival.Client
                     Logger.LogInfo($"Placed and saved toolbox on {position.Map}. Wood remaining: {wood}.");
                     checkpoint.CapturePlacedStorage(world, player);
                     ShowPlacementStatus("Storage box placed. Wood left: " + wood + ".");
+                    SurvivalFeedback.Hammer(new Vector3(position.X, position.Y + .3f, position.Z));
                     return;
                 }
                 Logger.LogInfo($"Toolbox placement was rejected. Cost: {rules.WoodCosts["storage"]}. Wood available: {wood}.");

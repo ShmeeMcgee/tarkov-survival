@@ -138,8 +138,20 @@ namespace TarkovSurvival.Client
                 if (!stilted && IsGroundMesh(other) && GroundStaysLow(other, position)) continue;
                 blocker = other;
             }
-            if (blocker != null) { LastRefusal = "Something is in the way of the foundation (" + blocker.name + ")."; LastBlockerDetail = blocker.name + "<" + (blocker.transform.parent != null ? blocker.transform.parent.name : "-") + " bottom " + blocker.bounds.min.y.ToString("F2") + " deck " + (position.Y + Size.y).ToString("F2"); }
+            if (blocker != null) { LastRefusal = BlockerText(blocker); LastBlockerDetail = blocker.name + "<" + (blocker.transform.parent != null ? blocker.transform.parent.name : "-") + " bottom " + blocker.bounds.min.y.ToString("F2") + " deck " + (position.Y + Size.y).ToString("F2"); }
             return blocker == null;
+        }
+
+        // What the player is told about a blocker: plain words, never the game's object name (that stays in the log detail).
+        private static string BlockerText(Collider blocker)
+        {
+            if (blocker.GetComponentInParent<EFT.Player>() != null) return "You are standing where the foundation goes. Step back.";
+            string path = (blocker.name + " " + (blocker.transform.parent != null ? blocker.transform.parent.name : "") + " " +
+                           (blocker.transform.root != null ? blocker.transform.root.name : "")).ToLowerInvariant();
+            if (path.Contains("wooden ") || path.Contains("wood foundation") || path.Contains("tarkov survival")) return "One of your own pieces is in the way of the foundation.";
+            if (path.Contains("tree") || path.Contains("pine") || path.Contains("birch") || path.Contains("trunk") || path.Contains("fir_") || path.Contains("spruce")) return "A tree is in the way of the foundation.";
+            if (path.Contains("rock") || path.Contains("stone") || path.Contains("boulder")) return "A rock is in the way of the foundation.";
+            return "Something is in the way of the foundation.";
         }
 
         // Ground under a snapped foundation: centre and corners must find ground between MaximumLegLength below the deck

@@ -67,7 +67,12 @@ namespace TarkovSurvival
         // foundation it was built from: the piece on an edge shared by two foundations is saved under only one of them,
         // yet it holds up the roof on both sides (an inner room whose doorways were all placed from the neighbouring
         // rooms could not be roofed).
-        public static bool CanSupportRoof(WorldPosition foundation, IEnumerable<FoundationEdgePiece> pieces, int level, IEnumerable<WorldPosition> pillars)
+        public static bool CanSupportRoof(WorldPosition foundation, IEnumerable<FoundationEdgePiece> pieces, int level, IEnumerable<WorldPosition> pillars) =>
+            CanSupportRoof(foundation, pieces, level, pillars, null);
+
+        // otherWalls: full-height walls standing on an edge that are saved elsewhere - the wall of a triangle foundation
+        // built against this one. On the ground storey they carry this roof like any other wall.
+        public static bool CanSupportRoof(WorldPosition foundation, IEnumerable<FoundationEdgePiece> pieces, int level, IEnumerable<WorldPosition> pillars, IEnumerable<WorldPosition> otherWalls)
         {
             if (foundation == null) return false;
             var standing = new List<FoundationEdgePiece>();
@@ -84,6 +89,12 @@ namespace TarkovSurvival
                 int ends = edge == FoundationEdge.North ? 12 : edge == FoundationEdge.East ? 10 : edge == FoundationEdge.South ? 3 : 5;
                 if ((corners & ends) == ends) { supported |= 1 << (int)edge; continue; }
                 var spot = OnEdge(foundation, edge, level);
+                if (level == 0 && otherWalls != null)
+                {
+                    bool shared = false;
+                    foreach (var wall in otherWalls) if (wall != null && TriangleFoundation.SameEdge(wall, spot)) { shared = true; break; }
+                    if (shared) { supported |= 1 << (int)edge; continue; }
+                }
                 foreach (var piece in standing)
                     if (Math.Abs(piece.Position.X - spot.X) < .05f && Math.Abs(piece.Position.Z - spot.Z) < .05f &&
                         Math.Abs(piece.Position.Y - spot.Y) < .05f)
@@ -121,6 +132,16 @@ namespace TarkovSurvival
         // of 1.08 m) so a player can step from the doorway straight onto the first flight of U-stairs without hitting the
         // upper flight overhead. The game sets it from the stairs next to the doorway; saves are unchanged.
         [IgnoreDataMember] public bool IntoStairwell { get; set; }
+        // Reinforced (Dec 2): a full wall braced with three logs across its outer face. Bullets do not pass it.
+        [DataMember(EmitDefaultValue = false)] public bool IsReinforced { get; set; }
+
+        public IEnumerable<EdgePiecePart> BraceParts()
+        {
+            if (!IsWall || IsHalf) yield break;
+            float width = BaseMarkerStore.FoundationWidth - FrameDepth;
+            foreach (float bottom in new[] { .32f, 1.04f, 1.76f })
+                yield return Part(0, bottom, FrameDepth * .5f + .035f, width, .16f, .07f);
+        }
         public const float StairwellOpeningWidth = 1.56f;
         private float Opening => IntoStairwell && !IsWall && !IsWindow && Level == 0 ? StairwellOpeningWidth : OpeningWidth;
         private float LeafWidth => Opening - (OpeningWidth - DoorWidth);

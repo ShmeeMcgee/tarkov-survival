@@ -124,9 +124,26 @@ namespace TarkovSurvival.Client
                 SetMember(ballistic, "TypeOfMaterial", woodMaterial);
                 SetMember(ballistic, "PenetrationLevel", penetrationLevel);
                 SetMember(ballistic, "PenetrationChance", penetrationChance);
+                // A reinforced wall (its root carries log braces) lets nothing through.
+                if (piece.transform.parent != null && piece.transform.parent.Find("Log brace") != null) Bulletproof(ballistic);
                 Shadows++;
             }
             catch (Exception error) { Log?.LogWarning("Base ballistics: shadow not added to " + piece?.name + ": " + error.Message); }
+        }
+
+        internal static int Hardened;   // QA
+        private static void Bulletproof(BallisticCollider ballistic)
+        {
+            ballistic.PenetrationChance = 0f;
+            ballistic.PenetrationLevel = 1000f;
+            Hardened++;
+        }
+
+        // Every ballistic shadow under a wall that has just been reinforced.
+        internal static void Harden(GameObject root)
+        {
+            try { foreach (var ballistic in root.GetComponentsInChildren<BallisticCollider>(true)) if (IsShadow(ballistic.GetComponent<Collider>())) Bulletproof(ballistic); }
+            catch (Exception error) { Log?.LogWarning("Base ballistics: wall not hardened: " + error.Message); }
         }
 
         // ---- Bots keep off the walls (player report, Dec 1: "PMCs walk into my base walls, their gun clips through and

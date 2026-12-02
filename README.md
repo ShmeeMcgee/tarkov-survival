@@ -22,6 +22,7 @@ This development build targets SP-Tushonka **4.1.6** with EFT **40743**. The ins
 | Left click or J | Build the previewed piece |
 | , (comma) / . (period) | Next piece / Rotate stairs and furniture |
 | F4 | Craft and place a bedroll |
+| F5 | Fast travel from a bedroll to a map you have visited; at night, sleep until morning (Soft edition only) |
 | F6 | Open or close the aimed door, shutter or gate |
 | F7 / F8 | Open a nearby storage box / Place a storage box |
 | F9 | Weapon workbench |

@@ -258,6 +258,7 @@ namespace TarkovSurvival.Client
                 GUILayout.Space(12);
                 GUILayout.Label("GETTING STARTED", headerStyle);
                 GUILayout.Label("Two editions in the launcher: Tarkov Survival (empty pockets, the hard start) and Tarkov Survival (Soft): the standard kit, every skill at level 10 and a small starter cabin with a bedroll and a storage box near your first spawn on Woods. Same world and rules after that.", textStyle);
+                GUILayout.Label("Soft edition only - fast travel: stand by one of your bedrolls and press " + Key("FastTravel") + ". You can go straight back to any map you have already walked to (never Labs) and you wake at your bedroll there if you have one. You take what you carry, packing up takes a few seconds (moving or being hit cancels it) and you rest ten minutes between trips. At night (21:00 - 05:00) the same window lets you sleep until morning: five seconds lying down, then you wake at 07:00.", textStyle);
                 GUILayout.Space(8);
                 GUILayout.Label("You start with empty pockets, a hatchet (Camper axe) and a 2x2 Waist pouch. Land six hits with a melee weapon on the same tree to gather wood. Bare hands cannot harvest. Every time you wake up after a death you have a fresh hatchet (everything else outside the pouch is lost); any Tarkov melee weapon chops.", textStyle);
                 GUILayout.Space(12);
@@ -268,12 +269,12 @@ namespace TarkovSurvival.Client
                     "Placing: the ghost turns green when a spot is valid and shows the piece's stability and wood cost; red says why not. " + Key("RotatePiece") + " turns stairs and furniture; " + Key("CycleBuildingPiece") + " cycles pieces.",
                     "Floors: foundations (on log legs over slopes, up to 1.5 m; one placed beside another is built level with it), triangle foundations on foundation edges (or aim at the wall on that edge), short bridge floors, foundation steps up onto a raised deck. Shallow water doesn't get in the way.",
                     "Walls: walls, half walls, doorways and doors, window frames with shutters or wooden bars, hatch walls; walls and half walls also fit triangle edges.",
-                    "Roofs: flat roofs (two opposite walls), triangle roofs (two full walls), pitched roofs on a finished flat roof; aim at a finished roof to build a second storey.",
+                    "Roofs: a flat roof rests on two opposite sides - each side a wall, doorway or window, or a log pillar in both of its corners (aim a pillar near a corner and it stands there; four pillars carry a roof with no walls). A wall or doorway between two rooms holds both roofs. Triangle roofs (two full walls), pitched roofs on a finished flat roof; aim at a finished roof to build a second storey.",
                     "Getting up: U-shaped stairs fill a roofless foundation next to your house and arrive on its roof; a doorway between the house and the stairwell is built extra wide and tall so you can walk straight onto the stairs. Also ramps to a roof, and foundation steps.",
-                    "Furnishing: table, chair, shelves, rug, pillar, barricade (they back onto a wall when aimed near one), lanterns, wall lanterns and campfires for light, a hanging sign with your own text.",
-                    "Outside: high wooden walls (3 m log sections that snap end to end or round a corner) and a high wooden gate that opens and closes with the door key (" + Key("UseDoor") + ").",
+                    "Furnishing: table, chair, stool, bench, shelves, supply crate, weapon rack, rug, pillar, barricade, practice target (they back onto a wall when aimed near one; shoot the target and it calls the hit and the distance), lanterns, wall lanterns, standing torches and campfires for light (rest by your campfire and your wounds slowly mend), a hanging sign with your own text. Outside: wooden spikes (they wound the legs of anyone who walks over them - bots do not avoid them, and they do not spare you), picket fences, a canvas canopy on four posts, a firewood pile and a camp banner. The build wheel has three rings - scroll the mouse wheel while it is open: structure, furnishing, yard and lights. The storage box and workbench are on the furnishing ring too.",
+                    "Outside: high wooden walls (3 m log sections that snap end to end or round a corner) and a high wooden gate that opens and closes with the door key (" + Key("UseDoor") + "). Scavs and PMCs walk around your walls and closed doors and cannot shoot from the far side of one. Wooden spikes hurt whoever walks over them. A water barrel gives you a drink (" + Key("UseDoor") + ") every ten minutes; the chopping block is camp dressing.",
                     "Keeping things: bedrolls (several, named), storage boxes (12x25, real Tarkov items), a weapon workbench.",
-                    "Demolish (Building > Demolish): all the wood back within a minute of placing a piece, half after; pieces something rests on come down last. Furniture, lights, signs and high walls/gates are picked up whole at any time.",
+                    "Demolish (Building > Demolish): all the wood back within a minute of placing a piece, half after; pieces something rests on come down last. Furniture, lights, signs, high walls/gates and the workbench are picked up whole at any time. A storage box stays where it was built.",
                 })
                     GUILayout.Label("• " + line, textStyle);
                 GUILayout.Space(12);
@@ -420,6 +421,7 @@ namespace TarkovSurvival.Client
                 case "OpenCraftingMenu": return "Open crafting menu";
                 case "OpenBuildingMenu": return "Open building menu";
                 case "BuildMode": return "Build mode on / off";
+                case "FastTravel": return "Fast travel (Soft edition)";
                 default: return entry.Definition.Key;
             }
         }

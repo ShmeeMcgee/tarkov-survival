@@ -151,6 +151,7 @@ namespace TarkovSurvival.Client
                     Recipe("Doorway", "doorway", "doorway", ref y, contentWidth, false);
                     Recipe("Window frame", "window", "window", ref y, contentWidth, false);
                     Recipe("Hatch wall (small lookout hatch)", "hatch", "hatch", ref y, contentWidth, false);
+                    Recipe("Reinforce a wall (log braces, stops bullets)", "reinforce", "reinforce", ref y, contentWidth, false);
                     Section("Doors & windows", new Color(.42f, .3f, .2f), ref y, contentWidth);
                     Recipe("Door", "door", "door", ref y, contentWidth, false);
                     Recipe("Window shutter / hatch", "shutter", "shutter", ref y, contentWidth, false);
@@ -163,13 +164,20 @@ namespace TarkovSurvival.Client
                     Recipe("Ramp", "ramp", "ramp", ref y, contentWidth, false);
                     Recipe("Stairs (U-shape, fills a foundation)", "stairs", "stairs", ref y, contentWidth, false);
                     Section("Furniture", new Color(.58f, .4f, .24f), ref y, contentWidth);
-                    foreach (string kind in new[] { "table", "chair", "shelf", "rug", "pillar", "barricade" })
+                    foreach (string kind in new[] { "table", "chair", "stool", "bench", "shelf", "crate", "rack", "rug", "pillar", "barricade", "target" })
                         Recipe(Deployable.Title(kind), kind, "deploy-" + kind, ref y, contentWidth, false);
                     Section("Outside", new Color(.36f, .3f, .22f), ref y, contentWidth);
                     foreach (string kind in new[] { "palisade", "palisade-gate" })
                         Recipe(Deployable.Title(kind) + (kind == "palisade" ? " (3 m, snaps end to end)" : " (" + EdgeConstruction.DoorKeyName + " opens it)"), kind, "deploy-" + kind, ref y, contentWidth, false);
+                    Recipe(Deployable.Title("fence") + " (2 m of pickets)", "fence", "deploy-fence", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("canopy") + " (shade on four posts)", "canopy", "deploy-canopy", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("woodpile") + " (stacked between stakes)", "woodpile", "deploy-woodpile", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("banner") + " (pole and canvas)", "banner", "deploy-banner", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("spikes") + " (hurt whoever walks over them)", "spikes", "deploy-spikes", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("barrel") + " (drink from it with " + EdgeConstruction.DoorKeyName + ")", "barrel", "deploy-barrel", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("chopblock") + " (stump, split logs and an axe)", "chopblock", "deploy-chopblock", ref y, contentWidth, false);
                     Section("Lights", new Color(.85f, .62f, .25f), ref y, contentWidth);
-                    foreach (string kind in new[] { "lantern", "wall-lantern", "campfire" })
+                    foreach (string kind in new[] { "lantern", "wall-lantern", "torch", "campfire" })
                         Recipe(Deployable.Title(kind), kind, "deploy-" + kind, ref y, contentWidth, false);
                     Section("Signs", new Color(.45f, .35f, .25f), ref y, contentWidth);
                     GUI.Label(new Rect(8, y + 6, 120, 28), "Sign text", textStyle);
@@ -268,13 +276,31 @@ namespace TarkovSurvival.Client
     // middle keeps the current piece.
     internal sealed class BuildWheel
     {
-        private static readonly (string Label, string Recipe, string Action)[] Slots =
+        // Three rings: structure first; the mouse wheel turns to furniture, then to lights and yard pieces.
+        private static int ring;
+        private static (string Label, string Recipe, string Action)[] Slots => ring == 0 ? Structure : ring == 1 ? Furnishing : Yard;
+        private static readonly string[] RingNames = { "STRUCTURE", "FURNISHING", "YARD & LIGHTS" };
+        private static readonly (string Label, string Recipe, string Action)[] Yard =
+        {
+            ("Campfire", "campfire", "deploy-campfire"), ("Torch", "torch", "deploy-torch"), ("Lantern", "lantern", "deploy-lantern"), ("Wall lantern", "wall-lantern", "deploy-wall-lantern"),
+            ("Picket fence", "fence", "deploy-fence"), ("Canopy", "canopy", "deploy-canopy"), ("Firewood pile", "woodpile", "deploy-woodpile"), ("Banner", "banner", "deploy-banner"),
+            ("Barricade", "barricade", "deploy-barricade"), ("High wall", "palisade", "deploy-palisade"), ("High gate", "palisade-gate", "deploy-palisade-gate"), ("Spikes", "spikes", "deploy-spikes"), ("Barrel", "barrel", "deploy-barrel"), ("Chopping block", "chopblock", "deploy-chopblock"), ("Demolish", null, "demolish")
+        };
+        private static readonly (string Label, string Recipe, string Action)[] Furnishing =
+        {
+            ("Table", "table", "deploy-table"), ("Chair", "chair", "deploy-chair"), ("Stool", "stool", "deploy-stool"), ("Bench", "bench", "deploy-bench"),
+            ("Shelves", "shelf", "deploy-shelf"), ("Supply crate", "crate", "deploy-crate"), ("Weapon rack", "rack", "deploy-rack"), ("Rug", "rug", "deploy-rug"),
+            ("Practice target", "target", "deploy-target"),
+            // Built by the world plugin; in build mode they are aimed with the same green/red ghost as furniture.
+            ("Storage box", "storage", "deploy-" + Deployable.GhostStorage), ("Workbench", "workbench", "deploy-" + Deployable.GhostWorkbench), ("Demolish", null, "demolish")
+        };
+        private static readonly (string Label, string Recipe, string Action)[] Structure =
         {
             ("Foundation", "foundation", "foundation"), ("Triangle", "triangle", "triangle"), ("Steps", "steps", "steps"),
             ("Wall", "wall", "wall"), ("Half wall", "halfwall", "halfwall"), ("Doorway / door", "doorway", "doorway"),
             ("Window / shutter", "window", "window"), ("Hatch wall", "hatch", "hatch"), ("Window bars", "window-bars", "bars"),
             ("Pillar", "pillar", "deploy-pillar"), ("Roof", "roof", "roof"), ("Pitched roof", "pitched-roof", "pitched-roof"),
-            ("Floor", "floor", "floor"), ("Stairs", "stairs", "stairs"), ("Ramp", "ramp", "ramp"), ("Demolish", null, "demolish")
+            ("Floor", "floor", "floor"), ("Stairs", "stairs", "stairs"), ("Ramp", "ramp", "ramp"), ("Reinforce wall", "reinforce", "reinforce"), ("Demolish", null, "demolish")
         };
         internal static int SlotCount => Slots.Length;
         internal static string SlotAction(int index) => Slots[index].Action;
@@ -290,7 +316,17 @@ namespace TarkovSurvival.Client
         private int wood;
         private bool held;
         private int hovered = -1;
-        private GUIStyle slotStyle, hotStyle, centreStyle, smallStyle;
+        private GUIStyle slotStyle, hotStyle, centreStyle, smallStyle, currentStyle;
+        // The piece in hand when the wheel opened: drawn in gold so you can see where you are.
+        internal string Current;
+        internal static string LabelOf(string action)
+        {
+            foreach (var slot in Structure) if (slot.Action == action) return slot.Label;
+            foreach (var slot in Furnishing) if (slot.Action == action) return slot.Label;
+            foreach (var slot in Yard) if (slot.Action == action) return slot.Label;
+            return null;
+        }
+        private float nextRing;
         internal bool IsOpen => input != null;
         internal int Hovered => hovered;
         internal static int Picks;   // QA
@@ -320,6 +356,8 @@ namespace TarkovSurvival.Client
         {
             if (!IsOpen) return false;
             if (world != current || actor != player || player.HealthController?.IsAlive != true || Input.GetKeyDown(KeyCode.Escape)) { Close(); return true; }
+            if (Mathf.Abs(Input.mouseScrollDelta.y) > .01f && Time.realtimeSinceStartup >= nextRing)
+            { ring = (ring + (Input.mouseScrollDelta.y < 0f ? 1 : 2)) % 3; nextRing = Time.realtimeSinceStartup + .25f; SurvivalFeedback.Sound(EFT.UI.EUISoundType.MenuInspectorWindowOpen); }
             var mouse = Input.mousePosition;
             hovered = SlotAt(new Vector2(mouse.x, Screen.height - mouse.y));
             if (held)
@@ -350,6 +388,12 @@ namespace TarkovSurvival.Client
             input.Blocking = true;
             inputTree.Add(input);
             actor = player; world = current; held = heldOpen; hovered = -1;
+            ring = 0;
+            if (Current != null && Current != "demolish")
+            {
+                foreach (var slot in Furnishing) if (slot.Action == Current) ring = 1;
+                foreach (var slot in Yard) if (slot.Action == Current) ring = 2;
+            }
             SurvivalFeedback.Sound(EFT.UI.EUISoundType.MenuInspectorWindowOpen);
         }
 
@@ -382,8 +426,10 @@ namespace TarkovSurvival.Client
                 hotStyle = new GUIStyle(SurvivalSkin.Selected) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontStyle = FontStyle.Bold };
                 centreStyle = new GUIStyle(SurvivalSkin.Title) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
                 smallStyle = new GUIStyle(SurvivalSkin.Hint) { alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                currentStyle = new GUIStyle(slotStyle) { fontStyle = FontStyle.Bold };
+                currentStyle.normal.textColor = SurvivalSkin.Gold;
             }
-            slotStyle.fontSize = hotStyle.fontSize = Mathf.RoundToInt(15 * scale);
+            slotStyle.fontSize = hotStyle.fontSize = currentStyle.fontSize = Mathf.RoundToInt(15 * scale);
             centreStyle.fontSize = Mathf.RoundToInt(24 * scale); smallStyle.fontSize = Mathf.RoundToInt(16 * scale);
             int depth = GUI.depth; var tint = GUI.color;
             GUI.depth = -1000;
@@ -399,17 +445,34 @@ namespace TarkovSurvival.Client
                 for (int index = 0; index < Slots.Length; index++)
                 {
                     var slot = Slots[index]; var centre = SlotCentre(index);
-                    string cost = slot.Recipe == null ? "wood back" : rules.WoodCosts.TryGetValue(slot.Recipe, out int price) ? price + " wood" : "unavailable";
-                    bool hot = index == hovered;
+                    int price = 0;
+                    string cost = slot.Recipe == null ? "wood back" : rules.WoodCosts.TryGetValue(slot.Recipe, out price) ? price + " wood" : "unavailable";
+                    bool hot = index == hovered, tooDear = slot.Recipe != null && price > wood;
                     var box = new Rect(centre.x - width * .5f, centre.y - height * .5f, width, height);
                     if (hot) box = new Rect(box.x - 6f * scale, box.y - 4f * scale, box.width + 12f * scale, box.height + 8f * scale);
-                    GUI.Box(box, slot.Label + "\n" + cost, hot ? hotStyle : slotStyle);
+                    // A piece you cannot pay for yet is dimmed and says how much wood is missing.
+                    if (tooDear) { GUI.color = new Color(1f, 1f, 1f, .5f); cost = "need " + (price - wood) + " more"; }
+                    GUI.Box(box, slot.Label + "\n" + (slot.Action == Current && !hot && !tooDear ? "in hand" : cost), hot ? hotStyle : slot.Action == Current ? currentStyle : slotStyle);
+                    GUI.color = tint;
                 }
                 float cx = Screen.width * .5f, cy = Screen.height * .5f;
-                GUI.Label(new Rect(cx - 220f * scale, cy - 58f * scale, 440f * scale, 40f * scale), hovered >= 0 ? Slots[hovered].Label : "Build", centreStyle);
-                GUI.Label(new Rect(cx - 220f * scale, cy - 14f * scale, 440f * scale, 26f * scale), "Wood: " + wood, smallStyle);
-                GUI.Label(new Rect(cx - 240f * scale, cy + 14f * scale, 480f * scale, 64f * scale),
-                    (held ? "Let go on a piece to switch to it. Let go here to keep the current one." : "Click a piece. Click here to close.") + "\nFurniture, lights and signs: Building menu (" + menuKeyName + ").", smallStyle);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    // A dark plate behind the centre text so it reads over bright grass and snow.
+                    GUI.color = new Color(0f, 0f, 0f, .55f);
+                    GUI.DrawTexture(new Rect(cx - 215f * scale, cy - 96f * scale, 430f * scale, 196f * scale), Texture2D.whiteTexture);
+                    GUI.color = tint;
+                }
+                GUI.color = SurvivalSkin.Gold;
+                GUI.Label(new Rect(cx - 205f * scale, cy - 90f * scale, 410f * scale, 24f * scale), RingNames[ring] + "  -  " + (ring + 1) + " / 3", smallStyle);
+                GUI.color = tint;
+                GUI.Label(new Rect(cx - 205f * scale, cy - 62f * scale, 410f * scale, 40f * scale), hovered >= 0 ? Slots[hovered].Label : "Build", centreStyle);
+                GUI.Label(new Rect(cx - 205f * scale, cy - 18f * scale, 410f * scale, 26f * scale), "Wood: " + wood, smallStyle);
+                GUI.Label(new Rect(cx - 205f * scale, cy + 12f * scale, 410f * scale, 26f * scale),
+                    held ? "Let go on a piece to pick it." : "Click a piece. Click here to close.", smallStyle);
+                GUI.Label(new Rect(cx - 205f * scale, cy + 40f * scale, 410f * scale, 26f * scale),
+                    "Scroll: " + RingNames[(ring + 1) % 3].ToLowerInvariant() + " / " + RingNames[(ring + 2) % 3].ToLowerInvariant(), smallStyle);
+                if (ring == 2) GUI.Label(new Rect(cx - 205f * scale, cy + 68f * scale, 410f * scale, 26f * scale), "Signs: Building menu (" + menuKeyName + ")", smallStyle);
             }
             finally { GUI.depth = depth; GUI.color = tint; }
         }
@@ -420,11 +483,15 @@ namespace TarkovSurvival.Client
     // other control is untouched, and outside build mode the node is not in the input tree at all.
     internal sealed class PreviewMouseInput : InputNode
     {
+        // The reload key turns the piece in build mode (stairs, furniture, high walls), as R does in Rust.
+        internal bool Rotate;
         public override ECursorResult ShouldLockCursor() => ECursorResult.Ignore;
         public override ETranslateResult TranslateCommand(ECommand command)
         {
             switch (command)
             {
+                case ECommand.ReloadWeapon:
+                case ECommand.QuickReloadWeapon: Rotate = true; return ETranslateResult.Block;
                 case ECommand.ToggleShooting:
                 case ECommand.EndShooting:
                 case ECommand.ToggleAlternativeShooting:
@@ -465,6 +532,7 @@ namespace TarkovSurvival.Client
         // Only while the game has the focus: clicks made in another window never build.
         internal bool Place => input != null && Application.isFocused && Time.frameCount > since && Input.GetMouseButtonDown(0);
         internal bool Wheel => input != null && Application.isFocused && Time.frameCount > since && Input.GetMouseButtonDown(1);
+        internal bool TakeRotate() { if (input == null || !input.Rotate) return false; input.Rotate = false; return true; }
     }
 
     internal sealed class ConstructionMenuInput : InputNode

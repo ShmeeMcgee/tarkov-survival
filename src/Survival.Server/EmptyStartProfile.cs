@@ -15,7 +15,7 @@ public sealed record Metadata : IModMetadata
     public string ModGuid { get; init; } = "com.shmees.tarkovsurvival";
     public string Name { get; init; } = "Shmees-TarkovSurvival";
     public string Author { get; init; } = "Shmees";
-    public SemanticVersioning.Version Version { get; init; } = new("0.9.6");
+    public SemanticVersioning.Version Version { get; init; } = new("0.9.7");
     public SemanticVersioning.Range SptVersion { get; init; } = new("4.1.6");
     public string License { get; init; } = "Custom - free to play, no redistribution (LICENSE.txt)";
     public List<string>? Contributors { get; init; }

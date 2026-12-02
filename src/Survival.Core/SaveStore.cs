@@ -194,6 +194,9 @@ namespace TarkovSurvival
             });
         }
 
+        public Campaign CommitStorageRemoval(long revision, string storageId, string map) =>
+            Commit(revision, campaign => campaign.RemoveEmptyStorage(storageId, map));
+
         public Campaign CommitObservedStorageMove(long revision, string storageId, bool deposit, string itemId,
                                                    IReadOnlyList<ItemRecord> playerBefore, IReadOnlyList<ItemRecord> storageBefore,
                                                    IReadOnlyList<ItemRecord> playerAfter, IReadOnlyList<ItemRecord> storageAfter,

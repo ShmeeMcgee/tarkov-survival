@@ -83,7 +83,7 @@ namespace TarkovSurvival.Client
             PreviewPiece.Wall => "wall", PreviewPiece.HalfWall => "halfwall", PreviewPiece.Doorway => "doorway", PreviewPiece.Window => "window",
             PreviewPiece.Hatch => "hatch", PreviewPiece.Roof => "roof", PreviewPiece.Ramp => "ramp", PreviewPiece.Floor => "floor",
             PreviewPiece.Stairs => "stairs", PreviewPiece.Triangle => "triangle", PreviewPiece.PitchedRoof => "pitched-roof",
-            PreviewPiece.Bars => "window-bars", PreviewPiece.Steps => "steps", PreviewPiece.Deploy => DeployKind,
+            PreviewPiece.Bars => "window-bars", PreviewPiece.Steps => "steps", PreviewPiece.Deploy => Deployable.GhostRecipe(DeployKind), PreviewPiece.Reinforce => "reinforce",
             _ => null
         };
         internal bool HintValid { get; private set; }
@@ -197,9 +197,32 @@ namespace TarkovSurvival.Client
             RefreshStairwellDoorways();
         }
 
+        internal static Func<string, bool> PlaceGhost;
+        internal static Func<string, string> GhostProblem;
+        private float nextGhostCheck; private string ghostProblem, ghostCheckedKind;
+        private GameObject justPlaced; private string justPlacedKind; private Vector3 justPlacedAt;
         public void LoadDeployables(IReadOnlyList<Building> saved)
         {
-            foreach (var item in saved) deployables[item.Id] = CreateDeployable(item);
+            foreach (var item in saved) { SettleOffGrassTerrain(item); deployables[item.Id] = CreateDeployable(item); }
+        }
+
+        // Pieces placed before Dec 2 on a map with a floating grass terrain (Shoreline) were saved about 0.6 m in the air.
+        // One that sits exactly on that grass surface with the real ground well below it is shown on the ground instead.
+        internal static int GrassSettled;   // QA counter
+        private static void SettleOffGrassTerrain(Building item)
+        {
+            try
+            {
+                var p = item.Position; var from = new Vector3(p.X, p.Y + .25f, p.Z);
+                foreach (var hit in Physics.RaycastAll(from, Vector3.down, .5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (!RaidAim.IsGrassTerrain(hit.collider) || Mathf.Abs(hit.point.y - p.Y) > .12f) continue;
+                    if (Physics.Raycast(from, Vector3.down, out var ground, 1.8f, LayersMaskController.PlayerCollisionsMask, QueryTriggerInteraction.Ignore) && ground.point.y < p.Y - .2f)
+                    { p.Y = ground.point.y + (p.Y - hit.point.y); GrassSettled++; }
+                    return;
+                }
+            }
+            catch (Exception) { }
         }
 
         public void LoadPitchedRoofs(IReadOnlyList<Building> foundations, IReadOnlyList<string> saved)
@@ -218,9 +241,39 @@ namespace TarkovSurvival.Client
 
         private static Font signFont;
         private static Mesh sphereMesh;
+        private static Texture2D bannerRed;
+        // The ghost of a round part is round too (same meshes the finished piece uses).
+        private static Mesh GhostShape(string kind, string name, EdgePiecePart box)
+        {
+            if (name == "Palisade log") return RoundLog(.32f / Mathf.Max(1f, box.Height), .56f, 0);
+            if (name == "Gate post") return RoundLog(.3f / Mathf.Max(1f, box.Height), .56f, 0);
+            if (name == "Gate beam") return RoundLog(0f, .5f, box.Width >= box.Depth ? 1 : 2);
+            if (name == "Spike") return RoundLog(.3f, .5f, 0);
+            if (kind == "barrel" || name == "Block stump" || name == "Block top") return RoundLog(0f, .5f, 0);
+            return null;
+        }
+
+        // The world plugin owns the code that lays one of the game's own item models on a spot (its camp goods); this
+        // plugin reaches it by name, and simply goes without the prop if that plugin is not there.
+        private static Type campGoods;
+        private static bool CampItem(string method, params object[] arguments)
+        {
+            try
+            {
+                if (campGoods == null)
+                    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                    { campGoods = assembly.GetType("TarkovSurvival.Client.CampGoods", false); if (campGoods != null) break; }
+                var call = campGoods?.GetMethod(method, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+                if (call == null) return false;
+                call.Invoke(null, arguments); return true;
+            }
+            catch (Exception) { return false; }
+        }
+
         private static GameObject CreateDeployable(Building item)
         {
             var root = new GameObject("Survival deployable " + item.Kind);
+            bool goods = false;
             foreach (var part in Deployable.Parts(item.Kind, item.Position, item.Kind == "palisade-gate" && item.Name == "open"))
             {
                 var box = part.Box;
@@ -238,19 +291,99 @@ namespace TarkovSurvival.Client
                 var piece = CreatePart(part.Name, box, root.transform, collision: part.Solid);
                 var renderer = piece.GetComponent<Renderer>();
                 if (part.Material == "none") { renderer.enabled = false; continue; }
+                // Round timber (Dec 2): the high wall's logs are round with sharpened tips, and upright posts are round too.
+                // Only the look changes - the mesh fills the same box, so the collider, ballistics and placement are untouched.
+                if (part.Name == "Spike")
+                {
+                    // Spikes: a long hewn point, each stake leaning its own way.
+                    piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(.3f, .5f, 0);
+                    float lean = (box.X * 53.3f + box.Z * 91.7f) % 1f;
+                    piece.transform.rotation = Quaternion.Euler(Mathf.Sin(lean * 40f) * 14f, 0f, Mathf.Cos(lean * 23f) * 14f);
+                    SurvivalMaterials.Apply(renderer, SurfaceKind.Logs);
+                    continue;
+                }
+                if (part.Name == "Palisade log") piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(.32f / Mathf.Max(1f, box.Height), .56f, 0);
+                // The gate's posts are sharpened like the wall's logs (oval, they are deeper than wide); its beam is a round log.
+                else if (part.Name == "Gate post") piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(.3f / Mathf.Max(1f, box.Height), .56f, 0);
+                else if (part.Name == "Gate beam") piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, box.Width >= box.Depth ? 1 : 2);
+                else if (part.Material == "logs" && part.Name != "Fire log")
+                {
+                    // Any log-like part - at least three times as long as it is thick, with a roughly square section -
+                    // becomes a round log along its length: legs, posts, poles, rails, beams, barricade logs, firewood.
+                    float w = box.Width, h = box.Height, d = box.Depth;
+                    int axis = h >= w && h >= d ? 0 : w >= d ? 1 : 2;
+                    float length = axis == 0 ? h : axis == 1 ? w : d, a = axis == 0 ? w : h, b = axis == 2 ? w : d;
+                    if (axis == 1) { a = h; b = d; }
+                    if (length >= 3f * Mathf.Max(a, b) && Mathf.Min(a, b) >= .7f * Mathf.Max(a, b))
+                        piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, axis);
+                }
+                // Campfire (Dec 2): the two square crossed logs are replaced by round, charred logs stacked as a real fire lay
+                // (DressCampfire); the ember bed is a round glowing disc instead of an orange square.
+                if (item.Kind == "torch" && (part.Name == "Torch basket" || part.Name == "Embers"))
+                {
+                    // Torch head (Dec 2): a round charred bowl with a small dark-red glow in it, not an orange cube on a plate.
+                    piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0);
+                    if (part.Name == "Embers") { piece.transform.localScale = Vector3.Scale(piece.transform.localScale, new Vector3(.85f, .5f, .85f)); Tint(piece, new Color(.6f, .16f, .03f)); }
+                    else
+                    {
+                        if (charBrown == null) { charBrown = Solid("Tarkov Survival charred log", new Color(.2f, .15f, .11f)); charBlack = Solid("Tarkov Survival coal", new Color(.05f, .045f, .04f)); }
+                        SurvivalMaterials.ApplyTinted(renderer, SurfaceKind.Logs, new Color(.3f, .26f, .23f), charBrown);
+                    }
+                    continue;
+                }
+                if (item.Kind == "campfire" && part.Name == "Fire log") { renderer.enabled = false; continue; }
+                if (item.Kind == "campfire" && part.Name == "Embers")
+                {
+                    piece.GetComponent<MeshFilter>().sharedMesh = CylinderMesh();
+                    piece.transform.localScale = new Vector3(.56f, .02f, .56f);
+                    Tint(piece, new Color(.62f, .17f, .04f));
+                    continue;
+                }
                 if (part.Name == "Stone")
                 {
                     // Fire-ring stones: rounded, slightly squashed, each turned differently.
                     if (sphereMesh == null) { var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); sphereMesh = ball.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.Destroy(ball); }
                     piece.GetComponent<MeshFilter>().sharedMesh = sphereMesh;
                     piece.transform.rotation = Quaternion.Euler(0, (part.Box.X * 97f + part.Box.Z * 53f) % 360f, 0);
+                    // No two stones the same size (0.8x to 1.3x), a little wider than tall.
+                    float stone = .8f + Mathf.Abs((part.Box.X * 31.7f + part.Box.Z * 17.3f) % 1f) * .5f;
+                    piece.transform.localScale = Vector3.Scale(piece.transform.localScale, new Vector3(stone * 1.1f, stone * .9f, stone));
                     SurvivalMaterials.Apply(renderer, SurfaceKind.Stone);
                     continue;
                 }
-                if (part.Material == "glass") { Tint(piece, new Color(1f, .82f, .45f)); continue; }
+                if (part.Material == "glass")
+                {
+                    Tint(piece, new Color(1f, .78f, .38f));
+                    if (part.Name == "Lantern glass") DressLantern(root, box);
+                    continue;
+                }
+                if (part.Name == "Banner cloth")
+                {
+                    // The camp banner hangs in a deep red so it reads from across a field.
+                    if (bannerRed == null) { bannerRed = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "Tarkov Survival banner red" }; bannerRed.SetPixel(0, 0, new Color(.52f, .13f, .1f)); bannerRed.Apply(); }
+                    SurvivalMaterials.ApplyTinted(renderer, SurfaceKind.Canvas, new Color(.62f, .16f, .12f), bannerRed);
+                    continue;
+                }
                 if (part.Material == "ember") { Tint(piece, new Color(.95f, .35f, .08f)); continue; }
+                if (item.Kind == "chopblock")
+                {
+                    if (part.Name == "Block stump" || part.Name == "Block top") piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0);
+                    if (part.Name == "Block top") { Tint(piece, new Color(.74f, .62f, .43f)); continue; }
+                    if (part.Name == "Block axe") { goods = CampItem("AddExact", piece, "5c012ffc0db834001d23f03f"); SurvivalMaterials.Apply(renderer, SurfaceKind.Planks); continue; }
+                }
+                if (item.Kind == "barrel")
+                {
+                    // Round like a real cask; the water is a dull dark blue-grey disc inside the rim.
+                    piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0);
+                    if (part.Name == "Barrel water") { Tint(piece, WaterLevel.Full); continue; }
+                    if (part.Name == "Barrel hoop") { Tint(piece, new Color(.13f, .12f, .11f)); continue; }
+                }
+                if (part.Material == "chalk") { Tint(piece, new Color(.86f, .83f, .74f)); continue; }
+                if (part.Material == "soot") { Tint(piece, new Color(.09f, .085f, .08f)); continue; }
                 if (!part.Solid || part.Material != "planks") SurvivalMaterials.Apply(renderer, KindOf(part.Material));
             }
+            if (item.Kind == "campfire") DressCampfire(root, new Vector3(item.Position.X, item.Position.Y, item.Position.Z));
+            if (item.Kind == "spikes") root.AddComponent<SpikeTrap>().Centre = new Vector3(item.Position.X, item.Position.Y, item.Position.Z);
             if (Deployable.Light(item.Kind, item.Position, out float x, out float y, out float z, out float range, out float intensity))
             {
                 var holder = new GameObject("Deployable light");
@@ -258,14 +391,17 @@ namespace TarkovSurvival.Client
                 holder.transform.position = new Vector3(x, y, z);
                 var light = holder.AddComponent<Light>();
                 light.type = LightType.Point; light.range = range; light.intensity = intensity; light.shadows = LightShadows.None;
-                light.color = item.Kind == "campfire" ? new Color(1f, .55f, .2f) : new Color(1f, .78f, .45f);
+                light.color = item.Kind == "campfire" || item.Kind == "torch" ? new Color(1f, .55f, .2f) : new Color(1f, .78f, .45f);
                 holder.AddComponent<DeployFlicker>().Base = intensity;
+                if (item.Kind == "campfire" || item.Kind == "torch") holder.AddComponent<DeployFlame>().Big = item.Kind == "campfire";
+                if (item.Kind == "campfire") CampfireRest.Register(holder.transform);
             }
             if (item.Kind == "sign" && !string.IsNullOrEmpty(item.Name))
             {
                 var board = root.transform.Cast<Transform>().FirstOrDefault(child => child.name == "Sign board");
                 if (board != null) foreach (float side in new[] { 1f, -1f }) AddSignText(board, item.Name, side);
             }
+            if (goods) CampItem("ReplaceAll", new object[] { null });
             return root;
         }
 
@@ -305,6 +441,71 @@ namespace TarkovSurvival.Client
             internal float Base; private Light lamp; private float seed;
             private void Awake() { lamp = GetComponent<Light>(); seed = UnityEngine.Random.value * 100f; }
             private void Update() { if (lamp != null) lamp.intensity = Base * (.84f + .16f * Mathf.PerlinNoise(Time.time * 2.3f, seed)); }
+        }
+
+        // A real flame on campfires and torches: a copy of the game's own stove / candle fire effect from the loaded map
+        // (nothing shipped). Maps without one keep the glowing embers and the flickering light.
+        internal sealed class DeployFlame : MonoBehaviour
+        {
+            internal bool Big; private GameObject flame; private float next;
+            private static GameObject template; private static float nextScan;
+            internal static int Lit; internal static string Source;   // QA
+            private static readonly string[] Wanted = { "TorchFire", "Candle_Fire" };
+
+            private void Update()
+            {
+                if (flame != null || Time.time < next) return;
+                next = Time.time + 6f;
+                try
+                {
+                    var source = Template();
+                    if (source == null) return;
+                    flame = Instantiate(source, transform);
+                    flame.name = "Survival flame";
+                    flame.transform.position = transform.position + (Big ? Vector3.down * .3f : Vector3.down * .06f);
+                    flame.transform.rotation = source.transform.rotation;
+                    flame.transform.localScale = source.transform.localScale * (Big ? 2.5f : 1f);
+                    foreach (var collider in flame.GetComponentsInChildren<Collider>(true)) Destroy(collider);
+                    foreach (var child in flame.GetComponentsInChildren<Transform>(true)) child.gameObject.SetActive(true);
+                    if (Big)
+                    {
+                        // A campfire burns with more than one tongue: two smaller flames low among the logs.
+                        foreach (var offset in new[] { new Vector3(.1f, -.38f, .06f), new Vector3(-.08f, -.4f, -.09f) })
+                        {
+                            var tongue = Instantiate(source, transform);
+                            tongue.name = "Survival flame";
+                            tongue.transform.position = transform.position + offset;
+                            tongue.transform.rotation = source.transform.rotation;
+                            tongue.transform.localScale = source.transform.localScale * 1.5f;
+                            foreach (var collider in tongue.GetComponentsInChildren<Collider>(true)) Destroy(collider);
+                            foreach (var child in tongue.GetComponentsInChildren<Transform>(true)) child.gameObject.SetActive(true);
+                        }
+                    }
+                    Lit++;
+                }
+                catch (Exception) { next = Time.time + 60f; }
+            }
+
+            private static GameObject Template()
+            {
+                if (template != null) return template;
+                if (Time.time < nextScan) return null;
+                nextScan = Time.time + 20f;
+                int best = int.MaxValue; Transform found = null;
+                foreach (var candidate in Resources.FindObjectsOfTypeAll<Transform>())
+                {
+                    if (candidate == null) continue;
+                    int rank = Array.IndexOf(Wanted, candidate.name);
+                    if (rank < 0 || rank >= best) continue;
+                    if (candidate.GetComponentInParent<DeployFlame>() != null) continue;
+                    bool particles = false;
+                    foreach (var component in candidate.GetComponents<Component>()) if (component != null && component.GetType().Name == "ParticleSystem") particles = true;
+                    if (!particles) continue;
+                    best = rank; found = candidate;
+                }
+                if (found != null) { template = found.gameObject; Source = found.name + " < " + (found.parent != null ? found.parent.name : "-"); }
+                return template;
+            }
         }
 
         // ---- Pitched (gable) roof over a flat roof: two board slopes on a ridge beam, gable ends, small overhangs. ----
@@ -422,7 +623,7 @@ namespace TarkovSurvival.Client
             bool snapped = false;
             if (mounted)
                 yaw = Mathf.Round(Mathf.Atan2(hit.normal.x, hit.normal.z) * Mathf.Rad2Deg / 90f) * 90f;   // faces out of the wall
-            else if (kind == "shelf" || kind == "chair" || kind == "table" || kind == "sign" || kind == "barricade")
+            else if (kind == "shelf" || kind == "chair" || kind == "table" || kind == "sign" || kind == "barricade" || kind == "bench" || kind == "crate" || kind == "target" || kind == "rack" || kind == "woodpile")
             {
                 // Against a wall: if a wall is within reach of the aimed spot, the piece backs onto it, square to it.
                 var foot = Deployable.Footprint(kind);
@@ -494,6 +695,15 @@ namespace TarkovSurvival.Client
                     }
                 snapped |= carrying;
             }
+            // Still looking at the piece just built: no red "in the way" ghost drawn over it - say it is done instead.
+            if (!place && justPlaced != null && kind == justPlacedKind && ((hit.collider != null && hit.collider.transform.IsChildOf(justPlaced.transform)) ||
+                (new Vector2(point.x - justPlacedAt.x, point.z - justPlacedAt.z).sqrMagnitude < .09f && Mathf.Abs(point.y - justPlacedAt.y) < .6f)))
+            {
+                HidePreview();
+                Hint = Deployable.Title(justPlacedKind) + " built. Aim somewhere else for the next one."; HintValid = true;
+                return;
+            }
+            if (Deployable.IsGhost(kind)) yaw = 0f;   // the box and the bench always stand square to the map
             var at = new WorldPosition { Map = map, X = point.x, Y = point.y, Z = point.z, Yaw = yaw };
             var parts = Deployable.Parts(kind, at).ToArray();
             // Solid parts must be clear, lifted 3 cm so a slight slope under the feet does not count - 15 cm on bare ground,
@@ -503,15 +713,32 @@ namespace TarkovSurvival.Client
                 parts.Where(part => part.Solid).All(part => PartClear(new EdgePiecePart { X = part.Box.X, Y = part.Box.Y + lift, Z = part.Box.Z,
                 Width = part.Box.Width, Height = Mathf.Max(.02f, part.Box.Height - lift - .03f), Depth = part.Box.Depth }, null, Deployable.HighWall(kind)));
             bool named = kind != "sign" || Deployable.ValidSignText(SignText);
-            DrawPreview(parts.Where(part => part.Material != "none").Select(part => part.Box).Take(preview.Length).ToList(), clear && named,
-                !named ? "Type the sign's text in the Building menu first." : "Something is in the way.", 100);
+            string blockedBy = "Something is in the way.";
+            if (Deployable.IsGhost(kind))
+            {
+                // The world plugin's own placement test decides (asked five times a second): the ghost never promises a spot it refuses.
+                if (Time.realtimeSinceStartup >= nextGhostCheck || ghostCheckedKind != kind)
+                { nextGhostCheck = Time.realtimeSinceStartup + .2f; ghostCheckedKind = kind; try { ghostProblem = GhostProblem != null ? GhostProblem(kind) : null; } catch { ghostProblem = null; } }
+                if (ghostProblem != null) { clear = false; blockedBy = ghostProblem; }
+            }
+            var drawn = parts.Where(part => part.Material != "none").Take(preview.Length).ToList();
+            DrawPreview(drawn.Select(part => part.Box).ToList(), clear && named,
+                !named ? "Type the sign's text in the Building menu first." : blockedBy, 100, drawn.Select(part => GhostShape(kind, part.Name, part.Box)).ToList());
             if (clear && named) Hint = "Ready - press Build. " + Deployable.Title(kind) + (carrying ? " (corner post: carries a roof)" : snapped ? (Deployable.HighWall(kind) ? " (continues the wall)" : " (against the wall)") : "") + (kind == "sign" ? " \"" + SignText + "\"" : "") + "; " + RotateKeyName + " turns it." + Stability.Text(100);
             if (!place) return;
             if (!clear || !named) { show(Hint); return; }
+            if (Deployable.IsGhost(kind))
+            {
+                // Built by the world plugin where the crosshair is; it reports the result (and any refusal) itself.
+                if (PlaceGhost == null || !PlaceGhost(kind)) show(Deployable.Title(kind) + " placement is unavailable. Try again after the world has loaded.");
+                HidePreview(); nextGhostCheck = 0f;
+                return;
+            }
             if (!openStore().TryPlaceDeployable(kind, at, SignText, readRules(), out var saved, out int wood, out string reason)) { show(reason + " Wood: " + wood + "."); return; }
             deployables[saved.Id] = CreateDeployable(saved);
             palisadeCache = null;
             RecordPlaced(saved.Id); SurvivalFeedback.Hammer(hit.point + Vector3.up * .3f);
+            justPlaced = deployables[saved.Id]; justPlacedKind = kind; justPlacedAt = point;
             Physics.SyncTransforms();
             HidePreview();
             show(Deployable.Title(kind) + " placed. Wood left: " + wood + ".");
@@ -581,6 +808,15 @@ namespace TarkovSurvival.Client
         private GameObject stepsPreview;
         private List<Building> palisadeCache; private float nextPalisadeRead;
         internal static int GatesToggled;   // QA
+
+        // For the on-screen key prompt: is this collider part of one of the doors or shutters, and is it open?
+        internal bool DoorLookedAt(GameObject target, out bool open, out bool window)
+        {
+            open = false; window = false;
+            var parent = target.transform.parent;
+            if (parent == null || !frames.TryGetValue(parent.gameObject, out var frame) || frame.State.DoorId == null) return false;
+            open = frame.State.IsOpen; window = frame.State.IsWindow; return true;
+        }
 
         private void PreviewSteps(Building support, Vector3 point, bool place, Func<BaseMarkerStore> openStore, Func<Rules> readRules, string map, Action<string> show)
         {
@@ -1046,6 +1282,7 @@ namespace TarkovSurvival.Client
                     if (collider == null || !collider.enabled || collider.isTrigger || BaseBallistics.IsShadow(collider) || collider.gameObject.layer != 0) continue;
                     if (!shadowed.Add(collider.GetInstanceID())) continue;
                     BaseBallistics.AddShadow(collider.gameObject);
+                    if (collider.gameObject.name == "Target board") TargetPractice.Watch(collider.gameObject);
                 }
             }
             MaintainCarvers();
@@ -1266,6 +1503,31 @@ namespace TarkovSurvival.Client
                 PreviewSteps(stepSupport, hit.point, place, openStore, readRules, map, show);
                 return;
             }
+            if (previewPiece == PreviewPiece.Reinforce)
+            {
+                if (frame == null || !frame.State.IsWall || frame.State.IsHalf)
+                {
+                    HidePreview(); Hint = "Aim at a full wall to reinforce it."; HintValid = false;
+                    if (place) show(Hint);
+                    return;
+                }
+                var braces = frame.State.BraceParts().ToArray();
+                bool plain = !frame.State.IsReinforced;
+                DrawPreview(braces, plain, "This wall is already reinforced.");
+                if (plain) Hint = "Ready - press Build. Log braces: bullets stop at this wall.";
+                if (!place) return;
+                if (!plain) { show(Hint); return; }
+                if (!openStore().TryReinforce(frame.State.Id, map, readRules(), out var bracedWall, out int braceWood, out string braceWhy))
+                { show(braceWhy + " Wood: " + braceWood + "."); return; }
+                frame.State.IsReinforced = true;
+                AddBraces(frame.Root, frame.State);
+                BaseBallistics.Harden(frame.Root);
+                SurvivalFeedback.Hammer(frame.Root.transform.position + Vector3.up * 1.2f);
+                Physics.SyncTransforms();
+                HidePreview();
+                show("Wall reinforced. Wood left: " + braceWood + ".");
+                return;
+            }
             if (previewPiece == PreviewPiece.Bars)
             {
                 if (frame == null || !frame.State.IsWindow || frame.State.IsHatch)
@@ -1411,6 +1673,7 @@ namespace TarkovSurvival.Client
             }
         }
 
+        private List<WorldPosition> triWallCache; private float nextTriWallRead;
         // Where the built log pillars stand (their feet), read from the pieces in the world.
         private List<WorldPosition> StandingPillars(string map)
         {
@@ -1442,8 +1705,13 @@ namespace TarkovSurvival.Client
             }
             var part = FoundationEdgePiece.RoofBounds(support.Position, level);
             bool exists = (level == 0 ? roofs : upperRoofs).ContainsKey(support.Id);
-            bool held = FoundationEdgePiece.CanSupportRoof(support.Position, frames.Values.Select(frame => frame.State), level, StandingPillars(map));
-            bool clear = !exists && held && PartClear(part, null);
+            if (triWallCache == null || Time.realtimeSinceStartup >= nextTriWallRead)
+            {
+                nextTriWallRead = Time.realtimeSinceStartup + 1f;
+                try { triWallCache = openStore().LoadTriangleWalls(map).Where(wall => wall.Kind == "tri-wall").Select(wall => wall.Position).ToList(); } catch { triWallCache = new List<WorldPosition>(); }
+            }
+            bool held = FoundationEdgePiece.CanSupportRoof(support.Position, frames.Values.Select(frame => frame.State), level, StandingPillars(map), triWallCache);
+            bool clear = !exists && held && PartClear(part, null, false, RoofTrim);
             DrawPreview(new[] { part }, clear, exists ? "There is already a roof here." : !held ? "A roof needs walls, doorways or corner pillars on two opposite sides." : "Something is in the way above the foundation.", Stability.Level(level));
             if (!place)
                 return;
@@ -1606,6 +1874,16 @@ namespace TarkovSurvival.Client
                     float sign = Mathf.Sign(Vector3.Cross(far, goal).y);
                     swing.leaves.Add((leaf, hinge, sign * 90f));
                 }
+                // Rails and the cover batten ride on their leaf: same hinge, same turn (found on their own they would pick
+                // a hinge from their own outline, and the batten at the middle would spin on the spot).
+                for (int index = 0; index < swing.leaves.Count; index++)
+                {
+                    var (part, _, _) = swing.leaves[index];
+                    if (!part.name.EndsWith(" rail", StringComparison.Ordinal)) continue;
+                    string owner = part.name.Substring(0, part.name.Length - 5);
+                    foreach (var (leaf, hinge, angle) in swing.leaves)
+                        if (leaf.name == owner) { swing.leaves[index] = (part, hinge, angle); break; }
+                }
             }
             private void Update()
             {
@@ -1713,11 +1991,20 @@ namespace TarkovSurvival.Client
                 hit.gameObject.layer == playerLayer || hit.gameObject.layer == playerBody || (me != null && hit.transform.IsChildOf(me.gameObject.transform)));
         }
 
-        private static bool PartClear(EdgePiecePart part, Transform ignored, bool ignoreTerrain = false)
+        private static bool PartClear(EdgePiecePart part, Transform ignored, bool ignoreTerrain = false, Func<Collider, bool> skip = null)
         {
             var size = new Vector3(part.Width, part.Height, part.Depth);
             return BoxClear(new Vector3(part.X, part.Y, part.Z), size * .5f - Vector3.one * .008f,
-                Quaternion.identity, ignored, ignoreTerrain);
+                Quaternion.identity, ignored, ignoreTerrain, skip);
+        }
+
+        // The eaves of a pitched roof and the rim of a triangle roof reach a few centimetres over the next foundation;
+        // that overhang must not stop the neighbour getting its own flat roof.
+        private bool RoofTrim(Collider collider)
+        {
+            foreach (var roof in pitchedRoofs.Values) if (roof != null && collider.transform.IsChildOf(roof.transform)) return true;
+            foreach (var roof in triangleRoofs.Values) if (roof != null && collider.transform.IsChildOf(roof.transform)) return true;
+            return false;
         }
 
         // The player's prone-test volume (a large invisible box around a standing player) is not an obstacle - it made a
@@ -1738,7 +2025,7 @@ namespace TarkovSurvival.Client
         internal static string LastBoxBlockers;   // QA
         // ignoreTerrain: pieces that stand on a foundation deck (frames, walls, doors) - on sloped ground the terrain can bulge up
         // through a stilted deck between its sample points; that must not block a doorway or wall.
-        private static bool BoxClear(Vector3 center, Vector3 halfSize, Quaternion rotation, Transform ignored, bool ignoreTerrain = false)
+        private static bool BoxClear(Vector3 center, Vector3 halfSize, Quaternion rotation, Transform ignored, bool ignoreTerrain = false, Func<Collider, bool> skip = null)
         {
             if (proneLayer == -2) proneLayer = LayerMask.NameToLayer("PlayerCollisionTest");
             var hits = Physics.OverlapBox(center, halfSize, rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -1748,7 +2035,7 @@ namespace TarkovSurvival.Client
                 !(waterLayer >= 0 && hit.gameObject.layer == waterLayer) && !RaidAim.IsWater(hit) &&
                 !IsVegetation(hit) &&   // grass and bushes: the player walks through them, so they never block a piece
                 !(ignoreTerrain && hit is TerrainCollider) &&
-                !(ignored != null && hit.transform.IsChildOf(ignored))).ToList();
+                !(ignored != null && hit.transform.IsChildOf(ignored)) && !(skip != null && skip(hit))).ToList();
             if (blocking.Count > 0) LastBoxBlockers = string.Join(", ", blocking.Take(4).Select(hit => hit.name + "<" + (hit.transform.parent != null ? hit.transform.parent.name : "-") + "@" + LayerMask.LayerToName(hit.gameObject.layer)));
             return blocking.Count == 0;
         }
@@ -1775,6 +2062,15 @@ namespace TarkovSurvival.Client
             root.SetActive(true);
         }
 
+        private static void AddBraces(GameObject root, FoundationEdgePiece state)
+        {
+            foreach (var part in state.BraceParts())
+            {
+                var brace = CreatePart("Log brace", part, root.transform);
+                SurvivalMaterials.Apply(brace.GetComponent<Renderer>(), SurfaceKind.Logs);
+            }
+        }
+
         private static void AddBars(GameObject root, FoundationEdgePiece state)
         {
             foreach (var part in state.BarParts())
@@ -1797,11 +2093,15 @@ namespace TarkovSurvival.Client
                     piece.transform.rotation = Quaternion.Euler(0, 180f, 0);
             }
             if (state.HasBars) AddBars(root, state);
+            if (state.IsReinforced) AddBraces(root, state);
             return root;
         }
 
         // Demolish: aim at a piece you built; a red ghost outlines it; Build removes it (full refund within the grace
         // period, half after). Pieces something rests on are refused by the save layer with the reason.
+        private readonly Dictionary<GameObject, string> benchIds = new Dictionary<GameObject, string>();
+        internal static Func<ISurvivalStorageRemoval> StorageRemover;   // set by the building plugin (world plugin lookup)
+        internal static object hintActor;                              // the local player, for the world plugin's checks
         private void PreviewDemolish(GameObject target, PlacedDoorway frame, IDictionary<GameObject, Building> foundations, bool place,
                                      Func<BaseMarkerStore> openStore, Func<Rules> readRules, string map, Action<string> show)
         {
@@ -1828,6 +2128,34 @@ namespace TarkovSurvival.Client
                 foreach (var pair in deployables) if (target.transform.parent != null && pair.Value == target.transform.parent.gameObject) { kind = "deployable"; id = pair.Key; label = Deployable.Title(target.transform.parent.name.Replace("Survival deployable ", "")); graceKey = id; victim = pair.Value; }
                 foreach (var pair in pitchedRoofs) if (target.transform.parent != null && pair.Value == target.transform.parent.gameObject) { kind = "pitched-roof"; id = pair.Key; label = "Pitched roof"; graceKey = "pitched-roof:" + id; victim = pair.Value; }
             }
+            if (victim == null && target.name == "Survival wood workbench")
+            {
+                // The weapon workbench belongs to the world plugin; it is found again in the save by where it stands.
+                if (!benchIds.TryGetValue(target, out string benchId))
+                {
+                    var p = target.transform.position;
+                    var bench = openStore().LoadWorkbenches(map).OrderBy(b => (new Vector3(b.Position.X, b.Position.Y, b.Position.Z) - p).sqrMagnitude).FirstOrDefault();
+                    benchId = bench != null && (new Vector3(bench.Position.X, bench.Position.Y, bench.Position.Z) - p).sqrMagnitude < .01f ? bench.Id : null;
+                    foreach (var gone in benchIds.Keys.Where(key => key == null).ToList()) benchIds.Remove(gone);
+                    benchIds[target] = benchId;
+                }
+                if (benchId != null) { kind = "workbench"; id = benchId; label = "Workbench"; graceKey = "workbench:" + id; victim = target; }
+            }
+            if (victim == null && target.name == "Tarkov Survival Storage Box")
+            {
+                // The box and its contents belong to the world plugin; an empty box can be picked up (full refund).
+                var remover = StorageRemover?.Invoke();
+                string problem = remover == null ? "A storage box cannot be picked up right now." : remover.StorageRemovalProblem(hintActor, target);
+                var outline = target.GetComponent<Renderer>()?.bounds ?? new Bounds(target.transform.position, Vector3.one);
+                foreach (var part in target.GetComponentsInChildren<Renderer>()) outline.Encapsulate(part.bounds);
+                DrawPreview(new[] { new EdgePiecePart { X = outline.center.x, Y = outline.center.y, Z = outline.center.z, Width = outline.size.x + .04f, Height = outline.size.y + .04f, Depth = outline.size.z + .04f } }, false);
+                if (problem != null) { Hint = problem; HintValid = false; if (place) show(problem); return; }
+                Hint = "Pick up storage box (full refund) - press Build."; HintValid = true;
+                if (!place) return;
+                HidePreview();
+                show(remover.RemoveStorage(hintActor, target));
+                return;
+            }
             if (victim == null)
             {
                 HidePreview(); Hint = "Aim at a piece you built (wall, door, roof, stairs, floor, foundation, furniture...)."; HintValid = false;
@@ -1836,12 +2164,13 @@ namespace TarkovSurvival.Client
             }
             var renderer = victim.GetComponentInChildren<Renderer>();
             var box = renderer != null ? renderer.bounds : new Bounds(victim.transform.position, Vector3.one);
-            if (victim == frame?.Root || kind == "stairs" || kind == "triangle-wall" || kind == "steps" || kind == "deployable" || kind == "pitched-roof") foreach (var part in victim.GetComponentsInChildren<Renderer>()) box.Encapsulate(part.bounds);
+            if (victim == frame?.Root || kind == "stairs" || kind == "triangle-wall" || kind == "steps" || kind == "deployable" || kind == "workbench" || kind == "pitched-roof") foreach (var part in victim.GetComponentsInChildren<Renderer>()) box.Encapsulate(part.bounds);
             DrawPreview(new[] { new EdgePiecePart { X = box.center.x, Y = box.center.y, Z = box.center.z, Width = box.size.x + .04f, Height = box.size.y + .04f, Depth = box.size.z + .04f } }, false);
             // Rust-style pickup: furniture, lights, signs and high walls/gates come back whole at any time; structure pieces
             // refund fully only in the first minute.
-            float refund = kind == "deployable" ? 1f : RefundFor(graceKey);
-            Hint = (kind == "deployable" ? "Pick up " : "Demolish ") + label.ToLowerInvariant() + (refund >= 1f ? " (full refund)" : " (half the wood back)") + " - press Build."; HintValid = true;
+            bool whole = kind == "deployable" || kind == "workbench";
+            float refund = whole ? 1f : RefundFor(graceKey);
+            Hint = (whole ? "Pick up " : "Demolish ") + label.ToLowerInvariant() + (refund >= 1f ? " (full refund)" : " (half the wood back)") + " - press Build."; HintValid = true;
             if (!place) return;
             if (!openStore().TryDemolish(kind, id, map, readRules(), refund, out int wood, out string reason))
             { show(reason); return; }
@@ -1863,15 +2192,17 @@ namespace TarkovSurvival.Client
                 case "steps": stepPieces.Remove(id); UnityEngine.Object.Destroy(victim); break;
                 case "stairs": stairsPieces.Remove(id); stairsState.Remove(id); stairwells.Remove(id); UnityEngine.Object.Destroy(victim); RefreshStairwellDoorways(); break;
                 case "deployable": deployables.Remove(id); UnityEngine.Object.Destroy(victim); break;
+                case "workbench": benchIds.Remove(victim); UnityEngine.Object.Destroy(victim); break;
                 case "pitched-roof": pitchedRoofs.Remove(id); UnityEngine.Object.Destroy(victim); break;
             }
             Physics.SyncTransforms();
             HidePreview();
             SurvivalFeedback.WoodFall(box.center);
-            show(label + (kind == "deployable" ? " picked up" : " demolished") + ". Wood: " + wood + ".");
+            show(label + (whole ? " picked up" : " demolished") + ". Wood: " + wood + ".");
         }
 
-        private void DrawPreview(IReadOnlyList<EdgePiecePart> parts, bool valid, string reason = null, int stability = 0)
+        private static Mesh ghostCube;
+        private void DrawPreview(IReadOnlyList<EdgePiecePart> parts, bool valid, string reason = null, int stability = 0, IReadOnlyList<Mesh> shapes = null)
         {
             Hint = valid ? "Ready - press Build to place." + (stability > 0 ? Stability.Text(stability) : "") : reason ?? "Blocked here."; HintValid = valid;
             if (trianglePreview != null) trianglePreview.SetActive(false);
@@ -1883,6 +2214,11 @@ namespace TarkovSurvival.Client
                         null, collision: false));
                     SetBounds(sketch, parts[index]);
                     sketch.transform.rotation = Quaternion.identity;
+                    // Round pieces (palisade logs, posts, barrel, stump) show a round ghost; everything else the plain box.
+                    var filter = sketch.GetComponent<MeshFilter>();
+                    if (ghostCube == null) ghostCube = filter.sharedMesh;
+                    var shape = shapes != null && index < shapes.Count && shapes[index] != null ? shapes[index] : ghostCube;
+                    if (filter.sharedMesh != shape) filter.sharedMesh = shape;
                     SurvivalMaterials.Ghost(sketch.GetComponent<Renderer>(), valid);
                     sketch.SetActive(true);
                 }
@@ -1909,6 +2245,142 @@ namespace TarkovSurvival.Client
             part.transform.position = new Vector3(bounds.X, bounds.Y, bounds.Z);
             part.transform.localScale = new Vector3(bounds.Width, bounds.Height, bounds.Depth);
             SurvivalMaterials.Refit(part.GetComponent<Renderer>());
+        }
+
+        // A unit log standing on end that fills a 1 x 1 x 1 box (so it can replace a cube without touching scale or
+        // collider): twelve sides, bark texture wrapped three times round, and either a flat top or a hewn point taking
+        // the top `tip` of its height. `radius` .5 touches the box; .56 lets neighbouring wall logs overlap (no slits).
+        private static readonly Dictionary<int, Mesh> roundLogs = new Dictionary<int, Mesh>();
+        private static Mesh RoundLog(float tip, float radius, int axis)
+        {
+            tip = Mathf.Clamp(Mathf.Round(tip * 100f) / 100f, 0f, .3f);
+            int key = axis * 100000 + Mathf.RoundToInt(tip * 100f) * 1000 + Mathf.RoundToInt(radius * 100f);
+            if (roundLogs.TryGetValue(key, out var cached) && cached != null) return cached;
+            const int sides = 12;
+            var vertices = new List<Vector3>(); var uv = new List<Vector2>(); var triangles = new List<int>();
+            float shoulder = .5f - tip;
+            void Ring(float y, float v, float scale)
+            {
+                for (int i = 0; i <= sides; i++)
+                {
+                    float a = i * Mathf.PI * 2f / sides;
+                    vertices.Add(new Vector3(Mathf.Sin(a) * radius * scale, y, Mathf.Cos(a) * radius * scale));
+                    uv.Add(new Vector2(i * 3f / sides, v));
+                }
+            }
+            Ring(-.5f, 0f, 1f); Ring(shoulder, 1f - tip, 1f);
+            for (int i = 0; i < sides; i++)
+            {
+                int a = i, b = i + 1, c = sides + 1 + i, d = sides + 2 + i;
+                triangles.AddRange(new[] { a, b, c, b, d, c });
+            }
+            int start = vertices.Count;
+            Ring(shoulder, 1f - tip, 1f);
+            if (tip > 0f) Ring(.5f, 1f, .06f);                      // hewn point: a blunt tip, slightly off true
+            else { vertices.Add(new Vector3(0, .5f, 0)); uv.Add(new Vector2(.5f, .5f)); }
+            for (int i = 0; i < sides; i++)
+            {
+                int a = start + i, b = start + i + 1;
+                if (tip > 0f) { int c = start + sides + 1 + i, d = start + sides + 2 + i; triangles.AddRange(new[] { a, b, c, b, d, c }); }
+                else triangles.AddRange(new[] { a, b, start + sides + 1 });
+            }
+            // The cut end underneath (or at the far end of a lying log).
+            int under = vertices.Count;
+            Ring(-.5f, 0f, 1f); vertices.Add(new Vector3(0, -.5f, 0)); uv.Add(new Vector2(.5f, .5f));
+            for (int i = 0; i < sides; i++) triangles.AddRange(new[] { under + i + 1, under + i, under + sides + 1 });
+            // Lying logs: turn the upright log onto X or Z (a cyclic swap of the axes, so faces keep their winding).
+            if (axis == 1) for (int i = 0; i < vertices.Count; i++) { var v = vertices[i]; vertices[i] = new Vector3(v.y, v.z, v.x); }
+            else if (axis == 2) for (int i = 0; i < vertices.Count; i++) { var v = vertices[i]; vertices[i] = new Vector3(v.z, v.x, v.y); }
+            var mesh = new Mesh { name = "Tarkov Survival round log " + key };
+            mesh.SetVertices(vertices); mesh.SetUVs(0, uv); mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            roundLogs[key] = mesh;
+            return mesh;
+        }
+
+        private static Mesh cylinderMesh;
+        private static Texture2D charBrown, charBlack;
+        private static Mesh CylinderMesh()
+        {
+            if (cylinderMesh == null) { var rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder); cylinderMesh = rod.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.Destroy(rod); }
+            return cylinderMesh;
+        }
+
+        private static Texture2D Solid(string name, Color colour)
+        {
+            var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = name };
+            texture.SetPixel(0, 0, colour); texture.Apply();
+            return texture;
+        }
+
+        // Lantern (Dec 2): the glass box gets an iron cage - four corner bars, a rim top and bottom, a small peaked cap,
+        // a carrying loop - and a bright wick inside, so up close it reads as a lantern and not a yellow block.
+        private static void DressLantern(GameObject root, EdgePiecePart glass)
+        {
+            var iron = new Color(.07f, .068f, .065f);
+            void Bar(string name, float x, float y, float z, float w, float h, float d, Color colour)
+            {
+                var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                bar.name = name;
+                var collider = bar.GetComponent<Collider>(); if (collider != null) UnityEngine.Object.Destroy(collider);
+                bar.transform.SetParent(root.transform, false);
+                bar.transform.position = new Vector3(glass.X + x, glass.Y + y, glass.Z + z);
+                bar.transform.localScale = new Vector3(w, h, d);
+                Tint(bar, colour);
+                bar.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            float hw = glass.Width * .5f, hh = glass.Height * .5f, hd = glass.Depth * .5f, t = .014f;
+            foreach (float x in new[] { -hw, hw }) foreach (float z in new[] { -hd, hd }) Bar("Lantern bar", x, 0, z, t, glass.Height + .01f, t, iron);
+            foreach (float y in new[] { -hh, hh }) Bar("Lantern rim", 0, y, 0, glass.Width + .03f, .016f, glass.Depth + .03f, iron);
+            Bar("Lantern roof", 0, hh + .022f, 0, glass.Width * .7f, .03f, glass.Depth * .7f, iron);
+            Bar("Lantern roof", 0, hh + .048f, 0, glass.Width * .36f, .024f, glass.Depth * .36f, iron);
+            foreach (float x in new[] { -.03f, .03f }) Bar("Lantern loop", x, hh + .085f, 0, .008f, .05f, .008f, iron);
+            Bar("Lantern loop", 0, hh + .112f, 0, .068f, .008f, .008f, iron);
+            Bar("Lantern wick", 0, -hh * .35f, 0, .028f, glass.Height * .42f, .028f, new Color(1f, .95f, .75f));
+        }
+
+        // A fire lay of round logs: five leaning together over the embers, two lying across the ring, a few black coals.
+        // Decoration only (no colliders); the piece's invisible "Fire ring" keeps you out of it.
+        private static void DressCampfire(GameObject root, Vector3 at)
+        {
+            if (charBrown == null) { charBrown = Solid("Tarkov Survival charred log", new Color(.2f, .15f, .11f)); charBlack = Solid("Tarkov Survival coal", new Color(.05f, .045f, .04f)); }
+            void Log(Vector3 from, Vector3 to, float thickness, bool burnt)
+            {
+                var log = new GameObject("Campfire log");
+                log.transform.SetParent(root.transform, false);
+                log.AddComponent<MeshFilter>().sharedMesh = CylinderMesh();
+                var renderer = log.AddComponent<MeshRenderer>();
+                var along = to - from;
+                log.transform.position = (from + to) * .5f;
+                log.transform.rotation = Quaternion.FromToRotation(Vector3.up, along.normalized);
+                log.transform.localScale = new Vector3(thickness, along.magnitude * .5f, thickness);
+                if (burnt) SurvivalMaterials.ApplyTinted(renderer, SurfaceKind.Logs, new Color(.42f, .36f, .32f), charBrown);
+                else SurvivalMaterials.Apply(renderer, SurfaceKind.Logs);
+            }
+            var top = at + new Vector3(0, .4f, 0);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = (i * 72f + 17f) * Mathf.Deg2Rad, reach = .28f + (i % 2) * .04f;
+                var foot = at + new Vector3(Mathf.Sin(a) * reach, .02f, Mathf.Cos(a) * reach);
+                var lean = top + new Vector3(-Mathf.Sin(a) * .05f, (i % 3) * .03f, -Mathf.Cos(a) * .05f);
+                Log(foot, lean, .058f + (i % 2) * .012f, true);
+            }
+            Log(at + new Vector3(-.36f, .07f, .1f), at + new Vector3(.34f, .07f, -.06f), .1f, false);
+            Log(at + new Vector3(.08f, .06f, -.36f), at + new Vector3(-.1f, .06f, .33f), .09f, true);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (i * 60f + 31f) * Mathf.Deg2Rad, r = .12f + (i % 3) * .05f;
+                var coal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                coal.name = "Campfire coal";
+                var collider = coal.GetComponent<Collider>(); if (collider != null) UnityEngine.Object.Destroy(collider);
+                coal.transform.SetParent(root.transform, false);
+                coal.transform.position = at + new Vector3(Mathf.Sin(a) * r, .035f, Mathf.Cos(a) * r);
+                coal.transform.rotation = Quaternion.Euler(i * 37f, i * 71f, i * 19f);
+                coal.transform.localScale = Vector3.one * (.05f + (i % 2) * .02f);
+                var coalRenderer = coal.GetComponent<Renderer>();
+                if (i % 3 == 0) Tint(coal, new Color(1f, .42f, .08f)); else SurvivalMaterials.ApplyTinted(coalRenderer, SurfaceKind.Stone, new Color(.12f, .11f, .1f), charBlack);
+                coalRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         private static void Tint(GameObject part, Color tint)
@@ -1963,7 +2435,7 @@ namespace TarkovSurvival.Client
             ClearPreview();
         }
 
-        private enum PreviewPiece { None, Doorway, Wall, Roof, Ramp, Floor, Window, Demolish, Stairs, Triangle, HalfWall, PitchedRoof, Deploy, Hatch, Bars, Steps }
+        private enum PreviewPiece { None, Doorway, Wall, Roof, Ramp, Floor, Window, Demolish, Stairs, Triangle, HalfWall, PitchedRoof, Deploy, Hatch, Bars, Steps, Reinforce }
 
         private sealed class PlacedDoorway
         {

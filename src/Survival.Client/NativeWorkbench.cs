@@ -67,6 +67,13 @@ namespace TarkovSurvival.Client
             requested=player; requestUntil=Time.realtimeSinceStartup+3f; return true;
         }
 
+        internal string PlacementProblem(object value)
+        {
+            var player=value as Player;
+            if(player==null || world==null || player!=actor) return "The workbench is not available right now.";
+            return NativeWorkbenchPlacement.TryPosition(world,player,out _)?null:NativeWorkbenchPlacement.LastFailure;
+        }
+
         internal void Update()
         {
             var current=Singleton<GameWorld>.Instantiated?Singleton<GameWorld>.Instance:null;
@@ -83,6 +90,12 @@ namespace TarkovSurvival.Client
                 world=current; actor=player;
                 foreach(var saved in Store().LoadWorkbenches(world.LocationId))
                     bodies.Add(NativeWorkbenchPlacement.Create(saved.Position,true),saved);
+            }
+            // A bench picked up with the Demolish tool (building plugin) is gone from the scene: forget it here too.
+            if(bodies.Count>0 && bodies.Keys.Any(body=>body==null))
+            {
+                if(IsOpen) Close();
+                foreach(var gone in bodies.Keys.Where(body=>body==null).ToList()) bodies.Remove(gone);
             }
             if(IsOpen)
             {
@@ -107,7 +120,7 @@ namespace TarkovSurvival.Client
         private void Craft()
         {
             if(!Rules.AllowsBuilding(world.LocationId)) { Show(Rules.BuildingMapMessage); return; }
-            if(!NativeWorkbenchPlacement.TryPosition(world,actor,out var point)) { Show("Aim at clear, level supported ground for the workbench."); return; }
+            if(!NativeWorkbenchPlacement.TryPosition(world,actor,out var point)) { Show(NativeWorkbenchPlacement.LastFailure ?? "The workbench can't go here."); log.LogInfo("Workbench refused: "+NativeWorkbenchPlacement.LastFailure+" ("+NativeWorkbenchPlacement.LastDetail+")"); return; }
             GameObject created=null;
             try
             {
@@ -116,7 +129,8 @@ namespace TarkovSurvival.Client
                 if(!Store().TryPlaceWorkbench(point,rules,out var saved,out int wood))
                 { Show("The workbench can't go here. Check your wood, the space and that a bedroll is nearby."); return; }
                 bodies.Add(created,saved); created.SetActive(true); created=null;
-                Show("Workbench built. Wood left: "+wood+". Aim at it and use "+interact.Value+".");
+                SurvivalFeedback.Hammer(new Vector3(point.X,point.Y+.6f,point.Z));
+                Show("Workbench built. Wood left: "+wood+". Look at it and press "+interact.Value+" to work on a gun.");
             }
             catch(Exception error) { log.LogWarning("Workbench placement failed: "+error.Message); Show("Workbench could not be placed. Check the saved wood balance."); }
             finally { if(created!=null) UnityEngine.Object.Destroy(created); }

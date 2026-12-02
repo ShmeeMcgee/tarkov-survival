@@ -850,8 +850,8 @@ internal static class CoreVerification
         var palisade = Deployable.Parts("palisade", new WorldPosition { Map = "woods", X = 0, Y = 0, Z = 0, Yaw = 0 }).ToArray();
         Check(palisade.Count(p => p.Name == "Palisade log") == 10 && palisade.Count(p => p.Name == "Palisade brace") == 2 && palisade.All(p => p.Box.Y - p.Box.Height * .5f >= -.001f) &&
               Deployable.Kinds.Contains("palisade") && rules.WoodCosts["palisade"] == 20, "a high wooden wall is ten logs and two braces, standing on the ground");
-        var gateClosed = Deployable.Parts("palisade-gate", new WorldPosition { Map = "woods", X = 0, Y = 0, Z = 0, Yaw = 0 }, false).Where(p => p.Name.StartsWith("Gate leaf")).ToArray();
-        var gateOpen = Deployable.Parts("palisade-gate", new WorldPosition { Map = "woods", X = 0, Y = 0, Z = 0, Yaw = 0 }, true).Where(p => p.Name.StartsWith("Gate leaf")).ToArray();
+        var gateClosed = Deployable.Parts("palisade-gate", new WorldPosition { Map = "woods", X = 0, Y = 0, Z = 0, Yaw = 0 }, false).Where(p => p.Name.StartsWith("Gate leaf") && !p.Name.EndsWith(" rail")).ToArray();
+        var gateOpen = Deployable.Parts("palisade-gate", new WorldPosition { Map = "woods", X = 0, Y = 0, Z = 0, Yaw = 0 }, true).Where(p => p.Name.StartsWith("Gate leaf") && !p.Name.EndsWith(" rail")).ToArray();
         Check(gateClosed.Length == 2 && gateOpen.Length == 2 && gateClosed.All(p => p.Box.Width > 1f && p.Box.Depth < .2f) && gateOpen.All(p => p.Box.Depth > 1f && p.Box.Width < .2f && p.Box.Z > .5f) &&
               Math.Abs(gateOpen[0].Box.X) > 1.2f && Deployable.HighWall("palisade-gate") && rules.WoodCosts["palisade-gate"] == 30,
             "a high gate's two leaves span the opening when closed and stand turned outward at the posts when open");

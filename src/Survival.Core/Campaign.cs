@@ -205,6 +205,18 @@ namespace TarkovSurvival
                 BaseMarkerId = building.Id;
         }
 
+        // An empty storage box taken down: only its own root record may be left in it.
+        public void RemoveEmptyStorage(string id, string map)
+        {
+            RequireActiveMap(map);
+            var buildings = Maps[map].Buildings;
+            var box = buildings.SingleOrDefault(piece => piece.Id == id && piece.Kind == "storage");
+            if (box == null) return;   // never registered in the campaign: nothing to remove here
+            if (box.Items.Any(item => item?.ParentId != null))
+                throw new InvalidOperationException("The storage box still holds items.");
+            buildings.Remove(box);
+        }
+
         public void RegisterNativeStorage(string id, WorldPosition position, IReadOnlyList<ItemRecord> observed)
         {
             if (position?.IsValid != true || string.IsNullOrWhiteSpace(id) || observed == null ||

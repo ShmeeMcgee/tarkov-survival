@@ -32,6 +32,10 @@ namespace TarkovSurvival.Client
         public ItemController Owner => container.ItemOwner;
 
         public bool Matches(LootableContainer candidate) => container != null && container == candidate;
+        // The collider the player is aiming at belongs to this box.
+        internal bool Owns(GameObject target) => container != null && target != null &&
+            (target == container.gameObject || target.transform.IsChildOf(container.transform) || container.transform.IsChildOf(target.transform));
+        internal Vector3 Centre => container != null ? container.transform.position : Vector3.zero;
 
         public void SetTestAccess(bool enabled)
         {
@@ -81,8 +85,8 @@ namespace TarkovSurvival.Client
             }
             var center = new Vector3(floor.point.x, highest + extent.y + .02f, floor.point.z);
             if (Vector3.Distance(player.Position, center) < .9f ||
-                Physics.CheckBox(center, extent, Quaternion.identity, Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore))
+                System.Linq.Enumerable.Any(Physics.OverlapBox(center, extent, Quaternion.identity, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore), other => !RaidAim.IsWater(other)))
             {
                 reason = "Something is in the way of the storage box, or you are standing too close.";
                 return false;
@@ -192,6 +196,41 @@ namespace TarkovSurvival.Client
             lid.transform.localPosition = new Vector3(0, 0, size.z * .5f + .01f);
             lid.transform.localScale = new Vector3(size.x + .04f, .04f, size.z + .04f);
             SurvivalMaterials.Apply(lid.GetComponent<Renderer>(), SurfaceKind.Planks);
+
+            // Dressing (Dec 2): corner posts, a base skirt, two iron straps that run up the front and over the lid, a
+            // latch and side handles. Plain cubes without colliders on an unscaled root, so nothing shears or blocks.
+            trim = new GameObject("Storage box trim");
+            trim.transform.position = transform.position;
+            float hx = size.x * .5f, hy = size.y * .5f, hz = size.z * .5f;
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                for (int sz = -1; sz <= 1; sz += 2)
+                    Trim(trim.transform, "Corner post", new Vector3(sx * hx, .005f, sz * hz), new Vector3(.055f, size.y + .01f, .055f), false);
+                Trim(trim.transform, "Iron strap", new Vector3(sx * size.x * .27f, 0, hz + .007f), new Vector3(.05f, size.y, .014f), true);
+                Trim(pivot.transform, "Iron strap", new Vector3(sx * size.x * .27f, .022f, hz + .01f), new Vector3(.05f, .014f, size.z + .05f), true);
+                Trim(trim.transform, "Handle", new Vector3(sx * (hx + .014f), hy * .3f, 0), new Vector3(.028f, .035f, .17f), true);
+                Trim(trim.transform, "Skirt board", new Vector3(0, -hy + .04f, sx * (hz + .006f)), new Vector3(size.x + .03f, .08f, .026f), false);
+            }
+            Trim(trim.transform, "Latch", new Vector3(0, hy - .075f, hz + .014f), new Vector3(.085f, .11f, .022f), true);
+            Trim(pivot.transform, "Latch hasp", new Vector3(0, -.02f, size.z + .034f), new Vector3(.06f, .07f, .016f), true);
+        }
+
+        private GameObject trim;
+        private static Texture2D iron;
+        private static void Trim(Transform parent, string name, Vector3 at, Vector3 size, bool ironwork)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name = name;
+            var collider = part.GetComponent<Collider>(); if (collider != null) UnityEngine.Object.Destroy(collider);
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = at; part.transform.localScale = size;
+            if (!ironwork) { SurvivalMaterials.Apply(part.GetComponent<Renderer>(), SurfaceKind.Logs); return; }
+            if (iron == null)
+            {
+                iron = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "Tarkov Survival iron" };
+                iron.SetPixel(0, 0, new Color(.13f, .12f, .11f)); iron.Apply();
+            }
+            SurvivalMaterials.ApplySolid(part.GetComponent<Renderer>(), iron);
         }
 
         internal void Open()
@@ -216,6 +255,6 @@ namespace TarkovSurvival.Client
             pivot.transform.rotation = Quaternion.Euler(-angle, 0, 0);
         }
 
-        private void OnDestroy() { if (pivot != null) UnityEngine.Object.Destroy(pivot); }
+        private void OnDestroy() { if (pivot != null) UnityEngine.Object.Destroy(pivot); if (trim != null) UnityEngine.Object.Destroy(trim); }
     }
 }

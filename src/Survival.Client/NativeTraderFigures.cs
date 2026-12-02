@@ -61,7 +61,8 @@ namespace TarkovSurvival.Client
             switch ((map ?? "").ToLowerInvariant())
             {
                 case "bigmap": return "Customs"; case "factory4_day": return "Factory"; case "rezervbase": return "Reserve";
-                case "tarkovstreets": return "Streets of Tarkov"; default: return map;
+                case "tarkovstreets": return "Streets of Tarkov"; case "sandbox": case "sandbox_high": return "Ground Zero";
+                case "factory4_night": return "Factory (night)"; case "laboratory": return "The Lab"; default: return map;
             }
         }
     }

@@ -155,6 +155,8 @@ namespace TarkovSurvival.Client
                 !latest.IsPendingTransitDestination(world.LocationId) || latest.PendingArrival.PointId != departure.Point ||
                 latest.Position.Map != departure.Map || latest.CheckpointUnixTime != departure.CheckpointUnixTime)
                 throw new InvalidDataException("The saved transit departure changed before arrival.");
+            // A fast travel ends at your bedroll on this map (when you have one and its ground is ready).
+            if (departure.Point == FastTravel.PointName) FastTravel.ArriveAtBedroll(world, player, log);
             var position = NativeCheckpointProbe.PositionOf(world, player);
             var terrain = RaidArrivalTerrain.WithSavedPlacements(world.LocationId, player.ProfileId, player.gameObject.transform);
             if (!terrain.VerifyStanding(position))

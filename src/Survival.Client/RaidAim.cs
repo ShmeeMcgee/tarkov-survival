@@ -30,8 +30,13 @@ namespace TarkovSurvival.Client
 
         // Water surfaces: the Water layer, and the maps' bullet-splash planes (e.g. "Shoreline_Stump_Water_01_BALLISTIC_water"),
         // which sit on other layers just above shallow water. Neither is something you build on, aim at or are blocked by.
+        // Also the maps' grass terrain (Dec 2): Shoreline carries a second TerrainCollider on the Grass layer that floats
+        // about 0.6 m above the ground you walk on. Aimed pieces (storage box, torch, furniture) landed on it, in mid-air.
+        private static readonly int GrassLayer = LayerMask.NameToLayer("Grass");
+        internal static bool IsGrassTerrain(Collider collider) =>
+            collider != null && GrassLayer >= 0 && collider.gameObject.layer == GrassLayer && collider.GetType().Name == "TerrainCollider";
         internal static bool IsWater(Collider collider) =>
-            collider != null && (collider.gameObject.layer == WaterLayer ||
+            collider != null && (collider.gameObject.layer == WaterLayer || IsGrassTerrain(collider) ||
                 collider.name.EndsWith("_water", StringComparison.OrdinalIgnoreCase));
 
         public static bool TryHit(Ray ray, Player player, float range, out RaycastHit hit)

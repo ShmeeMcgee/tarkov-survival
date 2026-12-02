@@ -157,8 +157,16 @@ namespace TarkovSurvival.Client
                     requestedAction = BuildMode ? "cancel" : lastBuildAction;
                     if (!enteredBuildMode) Show("Build mode off.");
                 }
+                else if (requestedAction == null && BuildMode && previewMouse.Active && Input.GetMouseButtonDown(2) && Application.isFocused && Cursor.lockState == CursorLockMode.Locked)
+                {
+                    // Middle click in build mode: take the piece you are looking at into your hand (walls, floors, furniture...).
+                    string copied = PieceLookedAt(player);
+                    if (copied == null) Show("Middle click copies a piece you built: look straight at one.");
+                    else if (copied != lastBuildAction) requestedAction = copied;
+                }
                 else if (requestedAction == null && previewMouse.Wheel)
                 {
+                    wheel.Current = lastBuildAction;
                     wheel.Open(world, player, true);
                     if (foundationPreview != null) foundationPreview.SetActive(false);
                     doors.HidePreview(); previewMouse.Sync(false);
@@ -187,7 +195,7 @@ namespace TarkovSurvival.Client
                 if (requestedAction == "doorway" || requestedAction == "door" || requestedAction == "wall" ||
                     requestedAction == "roof" || requestedAction == "ramp" || requestedAction == "floor" || requestedAction == "demolish" ||
                     requestedAction == "window" || requestedAction == "shutter" || requestedAction == "stairs" || requestedAction == "triangle" ||
-                    requestedAction == "halfwall" || requestedAction == "pitched-roof" || requestedAction == "hatch" || requestedAction == "bars" || requestedAction == "steps" || (requestedAction != null && requestedAction.StartsWith("deploy-", StringComparison.Ordinal)))
+                    requestedAction == "halfwall" || requestedAction == "pitched-roof" || requestedAction == "hatch" || requestedAction == "bars" || requestedAction == "steps" || requestedAction == "reinforce" || (requestedAction != null && requestedAction.StartsWith("deploy-", StringComparison.Ordinal)))
                 {
                     ClearPreviews();
                     if (requestedAction.StartsWith("deploy-", StringComparison.Ordinal)) EdgeConstruction.DeployKind = requestedAction.Substring("deploy-".Length);
@@ -199,6 +207,7 @@ namespace TarkovSurvival.Client
                         requestedAction == "shutter" ? "Aim at an empty window frame, then build the shutter." :
                         requestedAction == "bars" ? "Window bars selected. Aim at an empty window frame and build." :
                         requestedAction == "steps" ? "Steps selected. Aim at a raised foundation near the edge to step up from." :
+                        requestedAction == "reinforce" ? "Reinforce selected. Aim at a full wall: log braces stop bullets." :
                         requestedAction == "demolish" ? "Demolish selected. Aim at a piece you built and build. Full refund within a minute of placing it." :
                         requestedAction == "stairs" ? "Stairs selected. Aim at a foundation without a roof; " + EdgeConstruction.RotateKeyName + " turns them." :
                         requestedAction == "triangle" ? "Triangle foundation selected. Aim at the edge of a foundation or another triangle." :
@@ -208,11 +217,38 @@ namespace TarkovSurvival.Client
                 }
                 if (enteredBuildMode) Show("Build mode: left click builds, hold right click to switch piece, " + KeyLabel.Of(WheelKey) + " leaves.");
                 hintPlayer = player;
+                if (EdgeConstruction.PlaceGhost == null)
+                    EdgeConstruction.PlaceGhost = kind =>
+                    {
+                        if (hintPlayer == null || !Chainloader.PluginInfos.TryGetValue("com.shmees.tarkovsurvival.world", out var worldPlugin)) return false;
+                        return kind == Deployable.GhostStorage
+                            ? worldPlugin.Instance is ISurvivalStoragePlacement boxes && boxes.RequestStoragePlacement(hintPlayer)
+                            : worldPlugin.Instance is ISurvivalWorkbench benches && benches.RequestWorkbenchPlacement(hintPlayer);
+                    };
+                EdgeConstruction.hintActor = player;
+                if (EdgeConstruction.StorageRemover == null)
+                    EdgeConstruction.StorageRemover = () =>
+                        Chainloader.PluginInfos.TryGetValue("com.shmees.tarkovsurvival.world", out var worldPlugin) ? worldPlugin.Instance as ISurvivalStorageRemoval : null;
+                if (EdgeConstruction.GhostProblem == null)
+                    EdgeConstruction.GhostProblem = kind =>
+                    {
+                        if (hintPlayer == null || !Chainloader.PluginInfos.TryGetValue("com.shmees.tarkovsurvival.world", out var worldPlugin)) return null;
+                        return kind == Deployable.GhostStorage
+                            ? (worldPlugin.Instance as ISurvivalStoragePlacement)?.StoragePlacementProblem(hintPlayer)
+                            : (worldPlugin.Instance as ISurvivalWorkbench)?.WorkbenchPlacementProblem(hintPlayer);
+                    };
                 woodVisible = showWoodCounter.Value;
                 if (woodVisible && Time.realtimeSinceStartup >= nextWoodRead)
                 {
                     nextWoodRead = Time.realtimeSinceStartup + 1f;
-                    try { displayedWood = Store(player).LoadWood(); }
+                    try
+                    {
+                        int? before = displayedWood;
+                        displayedWood = Store(player).LoadWood();
+                        // The counter says what just happened: +6 after a tree, -8 after a wall.
+                        if (before.HasValue && displayedWood.Value != before.Value)
+                        { woodDelta = (Time.realtimeSinceStartup < woodDeltaUntil ? woodDelta : 0) + displayedWood.Value - before.Value; woodDeltaUntil = Time.realtimeSinceStartup + 2.6f; }
+                    }
                     catch (Exception error)
                     {
                         if (displayedWood.HasValue)
@@ -248,12 +284,15 @@ namespace TarkovSurvival.Client
                     doors.ClearPreview();
                 if (!doors.PreviewEnabled)
                     UpdateFoundationPreview(world, player, toggleFoundation, place);
-                if (doors.PreviewEnabled && ((RotateKey != null && RotateKey.Value != KeyCode.None && Input.GetKeyDown(RotateKey.Value)) || requestedAction == "rotate"))
+                bool reloadTurn = previewMouse.TakeRotate();
+                if (doors.PreviewEnabled && ((RotateKey != null && RotateKey.Value != KeyCode.None && Input.GetKeyDown(RotateKey.Value)) || requestedAction == "rotate" || reloadTurn))
                     doors.Rotate();
                 MeleeHint(player);
                 previewMouse.Sync((MouseBuilds == null || MouseBuilds.Value) && (doors.PreviewEnabled || foundationPreview != null));
                 doors.MaintainShadows(placedFoundations.Keys);
+                UsePrompt.Update(player, doors, BuildMode, doorUseKey.Value, bedrolls);
                 bool useDoor = Input.GetKeyDown(doorUseKey.Value);
+                if (useDoor && !BuildMode) RainBarrel.TryDrink(player);
                 if (doors.PreviewEnabled || useDoor)
                     doors.Update(player, placedFoundations, () => Store(player), LoadRules, world.LocationId,
                         doors.PreviewEnabled && place, useDoor, Show);
@@ -410,6 +449,37 @@ namespace TarkovSurvival.Client
                 log.LogWarning("Tree strike could not be saved: " + error.Message);
             }
         }
+        // The build action for the Survival piece under the crosshair (null when it is not one of ours).
+        private static readonly (string Name, string Action)[] PieceNames =
+        {
+            ("Wood triangle foundation", "triangle"), ("Wood triangle roof", "roof"), ("Wood foundation", "foundation"),
+            ("Wooden half wall", "halfwall"), ("Wooden pitched roof", "pitched-roof"), ("Wooden doorway", "doorway"), ("Wooden door", "doorway"),
+            ("Wooden window", "window"), ("Wooden wall", "wall"), ("Wooden floor", "floor"), ("Wooden ramp", "ramp"), ("Wooden roof", "roof"), ("Wooden stairs", "stairs")
+        };
+        private static string PieceLookedAt(Player player)
+        {
+            var camera = RaidAim.CameraFor(player);
+            if (camera == null) return null;
+            var found = Physics.RaycastAll(RaidAim.CenterRay(camera), 14f, ~0, QueryTriggerInteraction.Ignore);
+            Array.Sort(found, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in found)
+            {
+                if (hit.collider == null || hit.collider.GetComponentInParent<Player>() != null) continue;
+                for (var node = hit.collider.transform; node != null; node = node.parent)
+                {
+                    string name = node.name;
+                    if (name.StartsWith("Survival deployable ", StringComparison.Ordinal))
+                    {
+                        string kind = name.Substring("Survival deployable ".Length);
+                        return kind == "sign" ? null : "deploy-" + kind;
+                    }
+                    foreach (var piece in PieceNames) if (name.StartsWith(piece.Name, StringComparison.Ordinal)) return piece.Action;
+                }
+                return null;   // the first solid thing in view is not a Survival piece
+            }
+            return null;
+        }
+
         private void DisplayBedrolls(IReadOnlyList<Building> saved, string map)
         {
             ClearBedrolls();
@@ -417,15 +487,44 @@ namespace TarkovSurvival.Client
             {
                 var position = placement.Position;
                 if (!string.Equals(position.Map, map, StringComparison.OrdinalIgnoreCase)) continue;
-                var bedroll = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                // A proper camp bed instead of one flat slab: ground sheet, sleeping mat, a wool blanket folded back,
+                // a pillow at the head and a strapped blanket roll at the foot. All primitives, no collision.
+                var bedroll = new GameObject("Tarkov Survival Bedroll " + placement.Id);
                 bedrolls.Add(bedroll);
-                bedroll.name = "Tarkov Survival Bedroll " + placement.Id;
-                bedroll.GetComponent<Collider>().enabled = false;
-                bedroll.transform.SetPositionAndRotation(new Vector3(position.X, position.Y + .055f, position.Z),
-                    Quaternion.Euler(0, position.Yaw, 0));
-                bedroll.transform.localScale = new Vector3(.75f, .1f, 1.85f);
-                SurvivalMaterials.Apply(bedroll.GetComponent<Renderer>(), SurfaceKind.Canvas);
+                bedroll.transform.SetPositionAndRotation(new Vector3(position.X, position.Y, position.Z), Quaternion.Euler(0, position.Yaw, 0));
+                BedPart(bedroll, PrimitiveType.Cube, "Ground sheet", new Vector3(0, .012f, 0), new Vector3(.92f, .024f, 2.02f), Vector3.zero, new Color(.30f, .33f, .24f));
+                BedPart(bedroll, PrimitiveType.Cube, "Sleeping mat", new Vector3(0, .055f, 0), new Vector3(.72f, .07f, 1.84f), Vector3.zero, new Color(.62f, .58f, .46f));
+                BedPart(bedroll, PrimitiveType.Cube, "Blanket", new Vector3(.01f, .105f, -.28f), new Vector3(.76f, .04f, 1.12f), Vector3.zero, new Color(.42f, .22f, .18f));
+                BedPart(bedroll, PrimitiveType.Cube, "Blanket fold", new Vector3(.01f, .135f, .22f), new Vector3(.76f, .035f, .2f), new Vector3(-6f, 0, 0), new Color(.50f, .28f, .22f));
+                // A soft pillow (rounded, not a block) and a wool blanket with its two pale stripes and stitched quilting.
+                BedPart(bedroll, PrimitiveType.Sphere, "Pillow", new Vector3(0, .125f, .68f), new Vector3(.54f, .15f, .34f), new Vector3(5f, 0, 0), new Color(.78f, .75f, .66f));
+                foreach (float z in new[] { .04f, -.06f })
+                    BedPart(bedroll, PrimitiveType.Cube, "Blanket stripe", new Vector3(.01f, .1262f, z), new Vector3(.762f, .004f, .05f), Vector3.zero, new Color(.74f, .68f, .52f));
+                foreach (float z in new[] { -.28f, -.5f, -.72f })
+                    BedPart(bedroll, PrimitiveType.Cube, "Blanket seam", new Vector3(.01f, .1262f, z), new Vector3(.762f, .004f, .012f), Vector3.zero, new Color(.27f, .13f, .11f));
+                foreach (float x in new[] { -.24f, .26f })
+                    BedPart(bedroll, PrimitiveType.Cube, "Blanket seam", new Vector3(x, .1262f, -.46f), new Vector3(.012f, .004f, .76f), Vector3.zero, new Color(.27f, .13f, .11f));
+                BedPart(bedroll, PrimitiveType.Cylinder, "Blanket roll", new Vector3(0, .13f, -1.04f), new Vector3(.22f, .34f, .22f), new Vector3(0, 0, 90f), new Color(.36f, .40f, .30f));
+                foreach (float x in new[] { -.2f, .2f })
+                    BedPart(bedroll, PrimitiveType.Cylinder, "Roll strap", new Vector3(x, .13f, -1.04f), new Vector3(.235f, .02f, .235f), new Vector3(0, 0, 90f), new Color(.16f, .12f, .09f));
             }
+        }
+
+        private static readonly Dictionary<Color, Texture2D> bedColours = new Dictionary<Color, Texture2D>();
+        private static void BedPart(GameObject root, PrimitiveType shape, string name, Vector3 at, Vector3 size, Vector3 turn, Color colour)
+        {
+            var part = GameObject.CreatePrimitive(shape);
+            part.name = name;
+            var collider = part.GetComponent<Collider>(); if (collider != null) UnityEngine.Object.Destroy(collider);
+            part.transform.SetParent(root.transform, false);
+            part.transform.localPosition = at; part.transform.localRotation = Quaternion.Euler(turn); part.transform.localScale = size;
+            if (!bedColours.TryGetValue(colour, out var solid) || solid == null)
+            {
+                solid = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "Tarkov Survival bed colour" };
+                solid.SetPixel(0, 0, colour); solid.Apply();
+                bedColours[colour] = solid;
+            }
+            SurvivalMaterials.ApplyTinted(part.GetComponent<Renderer>(), SurfaceKind.Canvas, colour, solid);
         }
 
         private void ClearBedrolls()
@@ -485,7 +584,8 @@ namespace TarkovSurvival.Client
             return costs != null && costs.TryGetValue(recipe, out int cost) ? hint.TrimEnd('.') + ". " + cost + " wood (you have " + displayedWood.Value + ")." : hint;
         }
 
-        private GUIStyle hintStyle;
+        private GUIStyle hintStyle, chipStyle, deltaStyle;
+        private int woodDelta; private float woodDeltaUntil;
         private IReadOnlyDictionary<string, int> costs;
         private float nextHintWoodRead; private Player hintPlayer;
         private float nextCostRead;
@@ -498,8 +598,20 @@ namespace TarkovSurvival.Client
             {
                 if (hintStyle == null) hintStyle = new GUIStyle(SurvivalSkin.Notice) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
                 hintStyle.normal.textColor = ok ? SurvivalSkin.Good : SurvivalSkin.Bad;
-                float hw = Mathf.Min(520, Screen.width - 40);
-                GUI.Box(new Rect((Screen.width - hw) * .5f, Screen.height * .5f + 46, hw, 30), hint, hintStyle);
+                // Wide enough for one line where the screen allows; a long hint grows upward so it never runs under the chip.
+                hintStyle.wordWrap = true;
+                float hw = Mathf.Min(Mathf.Max(520, hintStyle.CalcSize(new GUIContent(hint)).x + 28), Mathf.Min(980, Screen.width - 40));
+                float hh = Mathf.Max(30, hintStyle.CalcHeight(new GUIContent(hint), hw));
+                GUI.Box(new Rect((Screen.width - hw) * .5f, Screen.height * .5f + 76 - hh, hw, hh), hint, hintStyle);
+            }
+            // Build mode chip: what is in hand and how the mouse works, small and out of the way under the hint.
+            if (Event.current.type == EventType.Repaint && BuildMode && previewMouse.Active && !wheel.IsOpen && !menus.IsOpen && Redeploy.Services.RespawnSessionState.IsInRaid)
+            {
+                if (chipStyle == null) { chipStyle = new GUIStyle(SurvivalSkin.Notice) { fontSize = 14, alignment = TextAnchor.MiddleCenter, richText = true }; chipStyle.normal.textColor = SurvivalSkin.DimText; }
+                string piece = doors.Demolishing ? "Demolish" : BuildWheel.LabelOf(lastBuildAction) ?? "Piece";
+                float cw = Mathf.Min(900, Screen.width - 40);
+                GUI.Box(new Rect((Screen.width - cw) * .5f, Screen.height * .5f + 82, cw, 28),
+                    "BUILD MODE  ·  <b><color=#F2D685>" + piece.ToUpperInvariant() + "</color></b>  ·  left click: build  ·  hold right click: wheel  ·  middle click: copy  ·  reload key: turn  ·  " + KeyLabel.Of(WheelKey) + ": exit", chipStyle);
             }
             if (Event.current.type == EventType.Repaint && woodVisible)
             {
@@ -507,6 +619,16 @@ namespace TarkovSurvival.Client
                     woodStyle = new GUIStyle(SurvivalSkin.Notice) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { background = SurvivalSkin.Notice.normal.background, textColor = SurvivalSkin.Gold } };
                 GUI.Box(new Rect((Screen.width - 160) * .5f, 10, 160, 32),
                     "WOOD  " + (displayedWood.HasValue ? displayedWood.Value.ToString() : "—"), woodStyle);
+                if (woodDelta != 0 && Time.realtimeSinceStartup < woodDeltaUntil)
+                {
+                    if (deltaStyle == null) deltaStyle = new GUIStyle(SurvivalSkin.Notice) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                    float fade = Mathf.Clamp01((woodDeltaUntil - Time.realtimeSinceStartup) / .6f);
+                    var colour = woodDelta > 0 ? SurvivalSkin.Good : SurvivalSkin.Bad; colour.a = fade;
+                    deltaStyle.normal.textColor = colour;
+                    var tint = GUI.color; GUI.color = new Color(1f, 1f, 1f, fade);
+                    GUI.Box(new Rect(Screen.width * .5f + 86, 12, 64, 28), (woodDelta > 0 ? "+" : "") + woodDelta, deltaStyle);
+                    GUI.color = tint;
+                }
             }
             if (Event.current.type == EventType.Repaint && Time.realtimeSinceStartup < statusUntil)
             {

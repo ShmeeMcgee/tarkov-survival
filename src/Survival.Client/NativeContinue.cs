@@ -29,6 +29,16 @@ namespace TarkovSurvival.Client
         private static readonly string[] Tips =
         {
             "Six hits on the same tree with any melee weapon gives wood. The hatchet in your scabbard is enough.",
+            "The build wheel has three rings. Hold right click in build mode and scroll: structure, furnishing, yard and lights.",
+            "Reinforce a wall for 6 wood: log braces go across it and bullets stop there.",
+            "Soft edition: stand at one of your bedrolls and press the fast travel key to go back to any map you have walked to.",
+            "Soft edition: at night, the fast travel window at your bedroll lets you sleep until morning.",
+            "Build a practice target and shoot it: it tells you what you hit and from how far.",
+            "Rest by a campfire you built: stay close and out of trouble, and your wounds slowly mend.",
+            "Wooden spikes hurt whoever walks over them - scavs do not see them. Neither will you, in the dark.",
+            "The storage box and the workbench are on the build wheel too - scroll to the furnishing ring.",
+            "Changed your mind about the workbench? Demolish picks it up for all its wood.",
+            "A firewood pile, a banner and a couple of torches cost little wood and make a camp look lived in.",
             "A green ghost means the piece fits and shows the wood cost; red tells you what is in the way.",
             "Your Waist pouch, its contents and your pocket special slots survive death. Everything else you carry does not.",
             "Base storage is never touched by death. Keep spare gear in a storage box at home.",
@@ -40,6 +50,10 @@ namespace TarkovSurvival.Client
             "Quest hand-ins must be found in raid; bought items do not count. Every hand-in item can be found as loot.",
             "Demolish a piece within a minute of placing it for all the wood back; later you get half.",
             "The way out is at the Lighthouse, after dark, once all 150 tasks are done.",
+            "Build mode: press H, left click builds, hold right click for the wheel of pieces. H again puts the plan away.",
+            "Four log pillars in the corners of a foundation hold up a roof with no walls at all.",
+            "Bots walk around your walls and gates now, and cannot shoot from the far side of one. An open door is still an open door.",
+            "Soft edition: stand by a bedroll and press F5 to go straight back to a map you have already walked to.",
         };
         private bool newCampaign;
         private readonly SurvivalMenuPages pages = new SurvivalMenuPages();

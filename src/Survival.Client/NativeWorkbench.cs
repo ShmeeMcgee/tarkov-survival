@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -40,6 +40,10 @@ namespace TarkovSurvival.Client
         private string status;
         private float statusUntil;
         private GUIStyle textStyle, buttonStyle;
+        private bool crafting;                       // Dec 3: the bench's Craft page (NativeCrafting)
+        private float nextCraftCheck;
+        private readonly Dictionary<NativeCrafting.Recipe, string> craftMissing = new Dictionary<NativeCrafting.Recipe, string>();
+        internal bool IsCrafting => crafting;        // QA
         internal bool IsOpen => input != null;
 
         internal NativeWorkbench(ConfigFile config, NativeCheckpointProbe checkpoint, ManualLogSource log, Harmony harmony)
@@ -153,7 +157,7 @@ namespace TarkovSurvival.Client
             inputTree=GameObject.Find("___Input")?.GetComponent<InputTree>();
             if(inputTree==null) throw new InvalidOperationException("Native workbench input tree unavailable.");
             var host=new GameObject("Survival workbench input"); input=host.AddComponent<WorkbenchInput>(); input.Blocking=true;
-            inputTree.Add(input); bench=place; weapon=null; selectedSlot=null; candidates=Array.Empty<Item>(); scroll=Vector2.zero;
+            inputTree.Add(input); bench=place; weapon=null; crafting=false; nextCraftCheck=0; selectedSlot=null; candidates=Array.Empty<Item>(); scroll=Vector2.zero;
             status="Select a gun you are not holding. Bring attachments in your carried inventory."; statusUntil=float.PositiveInfinity;
         }
 
@@ -166,7 +170,7 @@ namespace TarkovSurvival.Client
                 if(inputTree!=null) inputTree.Remove(input);
                 UnityEngine.Object.Destroy(input.gameObject);
             }
-            input=null; inputTree=null; bench=null; weapon=null; selectedSlot=null; candidates=Array.Empty<Item>(); operationSlots.Clear(); busy=false;
+            input=null; inputTree=null; bench=null; weapon=null; crafting=false; selectedSlot=null; candidates=Array.Empty<Item>(); operationSlots.Clear(); busy=false;
         }
 
         private void Show(string value) { log.LogInfo(value); if(!IsOpen && SurvivalFeedback.Report(value)) { status=null; statusUntil=0; return; } status=value; statusUntil=Time.realtimeSinceStartup+7f; }
@@ -213,10 +217,11 @@ namespace TarkovSurvival.Client
 
         private void DrawPage(float width,float height)
         {
-            GUI.Label(new Rect(20,35,width-40,62),busy?"Saving the weapon change…":status,textStyle);
+            GUI.Label(new Rect(20,35,width-40,62),busy?(crafting?"Crafting…":"Saving the weapon change…"):status,textStyle);
             bool wasEnabled=GUI.enabled; GUI.enabled=wasEnabled&&!busy;
+            if(crafting) { DrawCrafting(width,height); GUI.enabled=wasEnabled; return; }
             var guns=actor.InventoryController.Inventory.Equipment.GetAllItems().OfType<Weapon>().Where(Unheld).ToArray();
-            int rows=weapon==null?guns.Length:selectedSlot==null?weapon.AllSlots.Count():candidates.Length+1;
+            int rows=weapon==null?guns.Length+1:selectedSlot==null?weapon.AllSlots.Count():candidates.Length+1;
             bool holding=actor.HandsController?.Item is Weapon;
             if(holding && GUI.Button(new Rect(20,100,width-40,38),"Put held gun away to work on it",buttonStyle)) _=PutHeldGunAway();
             float top=holding?150:105;
@@ -226,7 +231,9 @@ namespace TarkovSurvival.Client
                 float y=0;
                 if(weapon==null)
                 {
-                    if(guns.Length==0) GUI.Label(new Rect(8,0,width-80,72),"No unheld carried gun. Switch to another item or put the gun in a backpack, then reopen the bench.",textStyle);
+                    if(GUI.Button(new Rect(8,y,width-76,42),"Craft items ("+NativeCrafting.Recipes(log).Count+" recipes)  >",buttonStyle)) OpenCrafting();
+                    y+=54;
+                    if(guns.Length==0) GUI.Label(new Rect(8,y,width-80,72),"No unheld carried gun. Switch to another item or put the gun in a backpack, then reopen the bench.",textStyle);
                     foreach(var gun in guns)
                     {
                         if(GUI.Button(new Rect(8,y,width-76,42),Name(gun),buttonStyle)) _=PrepareGun(gun);
@@ -258,6 +265,62 @@ namespace TarkovSurvival.Client
             { if(selectedSlot!=null) selectedSlot=null; else if(weapon!=null) weapon=null; else Close(); scroll=Vector2.zero; }
             GUI.Label(new Rect(220,height-62,width-245,52),"Only your carried parts. Modding does not repair the gun. The world stays active.",textStyle);
             GUI.enabled=wasEnabled;
+        }
+
+        internal void OpenCrafting() { crafting=true; nextCraftCheck=0; scroll=Vector2.zero; status="Craft from parts in your bags, rig and pockets. Tools are kept; used meds and food don't count."; }
+
+        // The Craft page: every recipe with what it needs; the button is live when you carry it all.
+        private void DrawCrafting(float width,float height)
+        {
+            var recipes=NativeCrafting.Recipes(log);
+            if(Time.realtimeSinceStartup>=nextCraftCheck)
+            {
+                nextCraftCheck=Time.realtimeSinceStartup+1f; craftMissing.Clear();
+                foreach(var recipe in recipes) { try { craftMissing[recipe]=NativeCrafting.Missing(actor,recipe); } catch(Exception error) { craftMissing[recipe]="Unavailable ("+error.GetBaseException().Message+")"; } }
+            }
+            bool wasEnabled=GUI.enabled;
+            float top=105, row=74;
+            scroll=GUI.BeginScrollView(new Rect(16,top,width-32,height-top-76),scroll,new Rect(0,0,width-52,Math.Max(80,recipes.Count*row)));
+            try
+            {
+                float y=0;
+                if(recipes.Count==0) GUI.Label(new Rect(8,0,width-80,72),NativeCrafting.LoadProblem??"No recipes. Add some to BepInEx/config/TarkovSurvival/recipes.json.",textStyle);
+                foreach(var recipe in recipes)
+                {
+                    craftMissing.TryGetValue(recipe,out var missing);
+                    string needs=string.Join(", ",recipe.Ingredients.Select(i=>i.Count+" x "+NativeCrafting.ItemName(i.Template)))+
+                        (recipe.Tools.Count>0?"   Tools: "+string.Join(", ",recipe.Tools.Select(t=>NativeCrafting.ItemName(t.Template))):"")+
+                        (recipe.Power?"   Needs power":"");
+                    GUI.enabled=wasEnabled&&missing==null&&!busy;
+                    if(GUI.Button(new Rect(8,y,230,64),"Craft "+(recipe.Count>1?recipe.Count+" x ":"")+"\n"+NativeCrafting.ItemName(recipe.Product),buttonStyle)) _=CraftRecipe(recipe);
+                    GUI.enabled=wasEnabled;
+                    GUI.Label(new Rect(248,y,width-310,64),needs+(missing!=null?"\n"+missing:""),textStyle);
+                    y+=row;
+                }
+            }
+            finally { GUI.EndScrollView(); GUI.enabled=wasEnabled; }
+            if(GUI.Button(new Rect(20,height-58,180,38),"Back",buttonStyle)) { crafting=false; scroll=Vector2.zero; status="Select a gun you are not holding, or craft items."; }
+            GUI.Label(new Rect(220,height-62,width-245,52),"Recipes: BepInEx/config/TarkovSurvival/recipes.json. The world stays active.",textStyle);
+        }
+
+        internal async Task<bool> CraftRecipe(NativeCrafting.Recipe recipe)
+        {
+            if(busy || !IsOpen || RequiresRecovery || !CanUse(bench)) return false;
+            int expected=generation; var owner=actor; var place=bench; busy=true;
+            try
+            {
+                var result=await NativeCrafting.Craft(world,actor,checkpoint,recipe,()=>generation==expected && actor==owner && IsOpen && CanUse(place),log);
+                if(result.ok)
+                {
+                    // Save the crafted inventory (the pre-craft save already protects against a crash before this).
+                    float until=Time.realtimeSinceStartup+20f;
+                    while(!checkpoint.TryCaptureImportantChange(world,owner) && Time.realtimeSinceStartup<until) await Task.Delay(500);
+                }
+                if(generation==expected) { status=result.message; nextCraftCheck=0; }
+                if(result.ok) SurvivalFeedback.Hammer(owner.Position+Vector3.up);
+                return result.ok;
+            }
+            finally { if(generation==expected) busy=false; }
         }
 
         private void ChooseSlot(Slot slot)

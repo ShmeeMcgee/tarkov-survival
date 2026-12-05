@@ -84,6 +84,8 @@ namespace TarkovSurvival.Client
                 return false;
             }
             var center = new Vector3(floor.point.x, highest + extent.y + .02f, floor.point.z);
+            reason = RoadGuard.Problem(center, new Vector2(extent.x, extent.z).magnitude);
+            if (reason != null) return false;
             if (Vector3.Distance(player.Position, center) < .9f ||
                 System.Linq.Enumerable.Any(Physics.OverlapBox(center, extent, Quaternion.identity, Physics.DefaultRaycastLayers,
                     QueryTriggerInteraction.Ignore), other => !RaidAim.IsWater(other)))

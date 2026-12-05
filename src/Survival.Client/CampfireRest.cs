@@ -14,11 +14,17 @@ namespace TarkovSurvival.Client
     internal static class CampfireRest
     {
         internal static BepInEx.Configuration.ConfigEntry<bool> Enabled;
-        private const float Reach = 3.5f, CalmSeconds = 20f, TickSeconds = 1.5f, PointsPerTick = 1f;
+        private const float Reach = 3.5f, PointsPerTick = 1f;
+        // Edition balance (Dec 3): Soft mends a point every 1.5 s after 20 calm seconds, all the way up. The standard
+        // (hardcore) edition mends a point every 4 s after 30 calm seconds and only up to 60% of each body part -
+        // the fire takes the edge off, medical items still do the real work.
+        private static float CalmSeconds => SurvivalProfile.IsSoft ? 20f : 30f;
+        private static float TickSeconds => SurvivalProfile.IsSoft ? 1.5f : 4f;
+        internal static float Ceiling => SurvivalProfile.IsSoft ? 1f : .6f;
         private static readonly EBodyPart[] Parts = { EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg };
         private static readonly List<Transform> fires = new List<Transform>();
         private static float nextCheck, nextTick, lastHurt = -999f, lastTotal = -1f, shownSince = -1f, nextToast;
-        private static bool resting, mending;
+        private static bool resting, mending, capped;
         private static float current, maximum;
         private static GUIStyle title, line;
         internal static int Mended;            // QA: points given back
@@ -37,13 +43,14 @@ namespace TarkovSurvival.Client
             if (player == null || !(player.HealthController is ActiveHealthController health) || !health.IsAlive) { lastTotal = -1f; return; }
             fires.RemoveAll(fire => fire == null);
             float total = 0f, most = 0f; maximum = 0f;
-            EBodyPart worst = EBodyPart.Chest; bool found = false;
+            EBodyPart worst = EBodyPart.Chest; bool found = false; float ceiling = Ceiling; capped = false;
             foreach (var part in Parts)
             {
                 var value = health.GetBodyPartHealth(part, false);
                 total += value.Current; maximum += value.Maximum;
-                float missing = value.Maximum - value.Current;
+                float missing = value.Maximum * ceiling - value.Current;
                 if (value.Current > 0f && missing > most) { most = missing; worst = part; found = true; }
+                if (ceiling < 1f && value.Current > 0f && value.Current < value.Maximum - .5f && missing < .5f) capped = true;
             }
             current = total;
             if (lastTotal >= 0f && total < lastTotal - .01f) lastHurt = Time.time;
@@ -96,6 +103,7 @@ namespace TarkovSurvival.Client
             string text = mending ? "Wounds mending   " + Mathf.FloorToInt(current) + " / " + Mathf.RoundToInt(maximum)
                 : current >= maximum - .5f ? "You are in good health"
                 : Time.time - lastHurt < CalmSeconds ? "Catch your breath - mending starts once things are calm"
+                : capped ? "Rest has done what it can - the rest needs medical items"
                 : "The rest needs medical items";
             GUI.Label(new Rect(plate.x, plate.y + 32 * scale, plate.width, 24 * scale), text, line);
             GUI.color = previous;

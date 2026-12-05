@@ -167,6 +167,15 @@ if ($IncludeNativeStorageProbe) {
         New-Item -Path $traderTarget -ItemType Directory -Force | Out-Null
         foreach ($file in Get-ChildItem -LiteralPath $traderModels -File | Where-Object { $_.Name -notlike '*_preview.png' -and $_.Name -ne 'traders-sheet.png' }) { Copy-VerifiedModFile $file.FullName $traderTarget }
     }
+    # Real trader looks converter (Dec 3, 2026): built into bin/trader-looks by tools/trader-looks/build_runtime.py.
+    $looks = Join-Path $workspace 'bin/trader-looks'
+    if (Test-Path -LiteralPath (Join-Path $looks 'python/python.exe')) {
+        $looksTarget = Join-Path $plugins 'trader-looks'
+        if (Test-Path -LiteralPath $looksTarget) { Remove-Item -LiteralPath $looksTarget -Recurse -Force }
+        Copy-Item -LiteralPath $looks -Destination $looksTarget -Recurse
+        Write-Output 'Installed the real trader looks converter.'
+    }
+    else { Write-Warning 'bin/trader-looks is missing (run tools/trader-looks/build_runtime.py); real trader looks will not convert.' }
     Write-Output 'Installed native storage, campaign saving and continuous-world client guards.'
 }
 if ($IncludeAutoRespawnPrototype -or $IncludeNativeStorageProbe) {

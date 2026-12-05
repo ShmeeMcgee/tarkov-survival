@@ -4,13 +4,13 @@ Builds the PUBLIC Tarkov Survival release ZIP from the lab's installed, verified
 
 .DESCRIPTION
 Takes the server mod, the gameplay client plugins and their default configs from the installed lab (the build that
-was actually tested), the trader models exactly as installed in the lab (the converted game models with their
-*.look.json files and the textures those reference, plus the TraderLook plugin; Peacekeeper is the MakeHuman model),
-the pinned MIT Redeploy 1.1.2 dependency, the player docs and the installer. Writes manifest.json with SHA-256 for
-every file, verifies the ZIP entry by entry and writes a .sha256 sidecar.
+was actually tested), the MakeHuman trader models plus the trader-look converter (real looks are converted on the
+player's PC from their own live client; no build ever contains Battlestate meshes or textures), the pinned MIT
+Redeploy 1.1.2 dependency, the player docs and the installer. Writes manifest.json with SHA-256 for every file,
+verifies the ZIP entry by entry and writes a .sha256 sidecar.
 
-Per Shmees (Nov 28, 2026): the real trader models ship; playing requires owning the game. Never included: QA
-fixtures (NativePurchaseFixture.dll), Storyteller, _makehuman_backup, profiles, saves, logs, source.
+Never included: QA fixtures (NativePurchaseFixture.dll), Storyteller, TraderLook, converted trader files
+(*.look.json, *.tex, traders/real), profiles, saves, logs, source.
 
 Usage: ./tools/Package-Release.ps1 -LabRoot G:\SPT-Survival-Lab -Version 0.9.0
 #>
@@ -48,46 +48,23 @@ $files['BepInEx/plugins/maschine-Redeploy.Core.dll'] = Join-Path $lab 'BepInEx\p
 foreach ($n in 'TarkovSurvival.Core.dll', 'TarkovSurvival.AutoRespawnPrototype.dll', 'TarkovSurvival.NativeStorageProbe.dll', 'TarkovSurvival.LifecycleProbe.dll', 'menu-background.png') {
     $files["BepInEx/plugins/TarkovSurvival/$n"] = Join-Path $lab "BepInEx\plugins\TarkovSurvival\$n"
 }
-if (!$Public) { $files['BepInEx/plugins/TarkovSurvival-TraderLook/TarkovSurvival.TraderLook.dll'] = Join-Path $lab 'BepInEx\plugins\TarkovSurvival-TraderLook\TarkovSurvival.TraderLook.dll' }
-# trader models exactly as installed in the lab, minus Storyteller and the MakeHuman backups
+# Traders (Dec 3, 2026): no Battlestate meshes or textures in ANY build. Every build ships the MakeHuman models
+# (traders\_makehuman_backup + their PNGs) as the fallback, plus the trader-look converter that turns the player's OWN
+# live client into real looks on their PC (BepInEx/plugins/TarkovSurvival/trader-looks, tools/trader-looks/build_runtime.py).
 $traderDir = Join-Path $lab 'BepInEx\plugins\TarkovSurvival\traders'
 $traders = 'Jaeger', 'Therapist', 'Prapor', 'Skier', 'Mechanic', 'Ragman', 'Fence', 'Peacekeeper'
-$lookStage = Join-Path $OutDir 'look-stage'
-if (Test-Path $lookStage) { Remove-Item $lookStage -Recurse -Force }
-New-Item -ItemType Directory -Path $lookStage -Force | Out-Null
-foreach ($f in Get-ChildItem $traderDir -File) {
-    if ($f.Name -like 'Storyteller*') { continue }
-    $trader = ($f.Name -split '[._]')[0]
-    if ($traders -notcontains $trader) { throw "Unexpected trader file: $($f.Name)" }
-    if ($Public -and $f.Name -like '*.look.json') { continue }
-    if ($Public -and $f.Name -like '*.tsm') {
-        $backup = Join-Path $traderDir "_makehuman_backup\$($f.Name)"
-        if (!(Test-Path $backup)) { throw "No MakeHuman model for $trader" }
-        $files["BepInEx/plugins/TarkovSurvival/traders/$($f.Name)"] = $backup
-        continue
-    }
-    if ($f.Name -like '*.look.json') {
-        # the lab points texture_dir at the dump outside the plugin folder; the release keeps the textures inside it.
-        # TraderLook resolves texture_dir with Path.GetFullPath(Path.Combine(<traders folder>, texture_dir)).
-        $raw = [IO.File]::ReadAllText($f.FullName)
-        $look = $raw | ConvertFrom-Json
-        $srcTex = [IO.Path]::GetFullPath((Join-Path $traderDir $look.texture_dir))
-        $relNew = "textures\\$trader"
-        $escapedOld = [regex]::Escape(($look.texture_dir -replace '\\', '\\'))
-        $new = [regex]::Replace($raw, '"texture_dir":\s*"[^"]*"', ('"texture_dir": "' + $relNew + '"'), 1)
-        if ($new -eq $raw) { throw "texture_dir not rewritten in $($f.Name)" }
-        $staged = Join-Path $lookStage $f.Name
-        [IO.File]::WriteAllText($staged, $new, (New-Object Text.UTF8Encoding $false))
-        $files["BepInEx/plugins/TarkovSurvival/traders/$($f.Name)"] = $staged
-        $refs = [regex]::Matches($raw, '"file":\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
-        foreach ($tex in $refs) {
-            $p = Join-Path $srcTex $tex
-            if (Test-Path $p) { $files["BepInEx/plugins/TarkovSurvival/traders/textures/$trader/$tex"] = $p }
-            else { Write-Warning "$trader references $tex which the lab does not have either; skipped" }
-        }
-    } else {
-        $files["BepInEx/plugins/TarkovSurvival/traders/$($f.Name)"] = $f.FullName
-    }
+foreach ($trader in $traders) {
+    $backup = Join-Path $traderDir "_makehuman_backup\$trader.tsm"
+    if (!(Test-Path $backup)) { throw "No MakeHuman model for $trader" }
+    $files["BepInEx/plugins/TarkovSurvival/traders/$trader.tsm"] = $backup
+    foreach ($png in Get-ChildItem $traderDir -File -Filter "${trader}_*.png") { $files["BepInEx/plugins/TarkovSurvival/traders/$($png.Name)"] = $png.FullName }
+}
+$looksDir = Join-Path $lab 'BepInEx\plugins\TarkovSurvival\trader-looks'
+if (!(Test-Path (Join-Path $looksDir 'python\python.exe'))) { throw 'The trader-look converter is not installed in the lab (Install-LabMod).' }
+foreach ($f in Get-ChildItem $looksDir -Recurse -File) {
+    if ($f.FullName -match '\\__pycache__\\') { continue }
+    $rel = $f.FullName.Substring($looksDir.Length + 1) -replace '\\', '/'
+    $files["BepInEx/plugins/TarkovSurvival/trader-looks/$rel"] = $f.FullName
 }
 $files['BepInEx/plugins/TarkovSurvival/traders/CREDITS.txt'] = Join-Path $workspace 'tools\traders\CREDITS.txt'
 # default configs (kept if the player already has them)
@@ -118,8 +95,10 @@ $files['LICENSES/TarkovSurvival-LICENSE.txt'] = $lic
 # --- safety checks ------------------------------------------------------------------------------------------
 foreach ($k in $files.Keys) {
     if (!(Test-Path -LiteralPath $files[$k] -PathType Leaf)) { throw "Missing source for $k : $($files[$k])" }
-    if ($k -match 'NativePurchaseFixture|Storyteller|_makehuman|\.pdb$|profiles|looted-|base-markers|checkpoints|\.log$') { throw "Refusing to ship $k" }
-    if ($Public -and $k -match 'TraderLook|\.look\.json$|/traders/textures/') { throw "Public build must not ship $k" }
+    $own = $k -notlike '*/trader-looks/python/*'   # third-party package files may contain words like "profiles"
+    if ($own -and $k -match 'NativePurchaseFixture|Storyteller|_makehuman|\.pdb$|profiles|looted-|base-markers|checkpoints|\.log$') { throw "Refusing to ship $k" }
+    if ($k -match 'NativePurchaseFixture|Storyteller|/user/profiles/') { throw "Refusing to ship $k" }
+    if ($k -match 'TraderLook|\.look\.json$|/traders/textures/|/traders/real|\.tex$|\.npz$') { throw "No build may ship converted game assets: $k" }
 }
 # installed Redeploy must match the pinned archive
 Add-Type -AssemblyName System.IO.Compression.FileSystem

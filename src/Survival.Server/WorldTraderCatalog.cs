@@ -135,8 +135,9 @@ public sealed class WorldTraderCatalogRouter(JsonUtil json, SaveServer saves, Te
 
 // Selling at a camp (2026-11-23): unit buy-back prices for carried items, a fixed fraction of the native
 // handbook value (camps pay little; buying back costs far more). Currency, quest and unpriced items are 0 (unsellable).
-public sealed record WorldTraderSellQuoteRequest(string? TraderId, string[]? Templates) : IRequestData;
-public sealed record WorldTraderSellQuoteResponse(bool Available, string? Reason, Dictionary<string, long>? Prices);
+public sealed record WorldTraderSellQuoteRequest(string? TraderId, string[]? Templates, int Standing = 0) : IRequestData;
+public sealed record WorldTraderSellQuoteResponse(bool Available, string? Reason, Dictionary<string, long>? Prices,
+    string[]? Wanted = null, decimal WantedMultiplier = 1m, long WantedSecondsLeft = 0, decimal StandingBonusPerLevel = 0m);
 
 [Injectable]
 public sealed class WorldTraderSellQuoteRouter(JsonUtil json, SaveServer saves, TemplateTable templates) : StaticRouter(json,
@@ -149,22 +150,27 @@ public sealed class WorldTraderSellQuoteRouter(JsonUtil json, SaveServer saves, 
         {
             if (!SurvivalEdition.Matches(saves.GetProfile(id)?.ProfileInfo?.Edition))
                 response = new(false, "Survival profile required.", null);
-            else if (request.TraderId == null || !WorldTraderCatalog.FieldTraders.Contains(request.TraderId) || request.Templates == null || request.Templates.Length is 0 or > 128)
-                response = new(false, "Ask a camp trader for 1 to 128 item types.", null);
+            else if (request.TraderId == null || !WorldTraderCatalog.FieldTraders.Contains(request.TraderId) || request.Templates == null || request.Templates.Length > 128)
+                response = new(false, "Ask a camp trader for up to 128 item types.", null);
             else
             {
                 var values = templates.Handbook.Items.Where(item => item.Price > 0).GroupBy(item => item.Id.ToString())
                     .ToDictionary(group => group.Key, group => group.First().Price!.Value, StringComparer.Ordinal);
                 var prices = new Dictionary<string, long>(StringComparer.Ordinal);
+                // Wanted board: this trader pays more for a few rotating items (WantedBoard.cs, wanted-board.json).
+                var board = WantedBoard.For(Path.GetDirectoryName(typeof(WorldTraderSellQuoteRouter).Assembly.Location)!, request.TraderId,
+                    DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                decimal standing = 1m + board.StandingBonusPerLevel * Math.Clamp(request.Standing, 0, WantedBoard.MaximumStanding);
                 foreach (string template in request.Templates.Distinct(StringComparer.Ordinal))
                 {
                     long price = 0;
                     if (template != "5449016a4bdc2d6f028b456f" && values.TryGetValue(template, out var reference) &&
                         templates.Items.TryGetValue(new MongoId(template), out var native) && native.Properties?.QuestItem != true)
-                        price = Math.Max(1, (long)Math.Floor((decimal)reference * WorldTraderCatalog.SellFraction));
+                        price = Math.Max(1, (long)Math.Floor((decimal)reference * Math.Min(WantedBoard.MaximumShare, WorldTraderCatalog.SellFraction * standing *
+                            (board.Wanted.Contains(template, StringComparer.Ordinal) ? board.Multiplier : 1m))));
                     prices[template] = price;
                 }
-                response = new(true, null, prices);
+                response = new(true, null, prices, board.Wanted, board.Multiplier, board.SecondsLeft, board.StandingBonusPerLevel);
             }
         }
         catch (Exception error) when (error is not OperationCanceledException)

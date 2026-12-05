@@ -25,6 +25,7 @@ Copy-Item -LiteralPath (Join-Path $root 'config/economy.json') -Destination $pac
 Copy-Item -LiteralPath (Join-Path $root 'config/world-traders.json') -Destination $package -Force
 Get-ChildItem -LiteralPath (Join-Path $root 'config') -Filter 'world-traders-*.json' | Copy-Item -Destination $package -Force
 Copy-Item -LiteralPath (Join-Path $root 'config/balance.json') -Destination $package -Force
+Copy-Item -LiteralPath (Join-Path $root 'config/wanted-board.json') -Destination $package -Force
 Copy-Item -LiteralPath (Join-Path $root 'config/trader-builds.json') -Destination $package -Force
 $questPackage = New-Item -ItemType Directory -Force -Path (Join-Path $package 'quests-native')
 foreach ($name in 'survival-quests.json','survival-locales-en.json','survival-bridges.json','quest-campaign.json') {

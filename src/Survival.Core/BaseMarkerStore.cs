@@ -398,14 +398,22 @@ namespace TarkovSurvival
             }
         }
 
-        public static int TriangleRoofSupports(Building triangle, IEnumerable<Building> triangleWalls, IEnumerable<FoundationEdgePiece> edgePieces)
+        public static int TriangleRoofSupports(Building triangle, IEnumerable<Building> triangleWalls, IEnumerable<FoundationEdgePiece> edgePieces) =>
+            TriangleRoofSupports(triangle, triangleWalls, edgePieces, null);
+
+        // An edge of a triangle carries its roof when a full wall stands on it, or (Dec 3) when a pillar stands in both of
+        // its corners - like square foundations: three corner pillars hold a triangle roof with no walls.
+        public static int TriangleRoofSupports(Building triangle, IEnumerable<Building> triangleWalls, IEnumerable<FoundationEdgePiece> edgePieces, IEnumerable<WorldPosition> pillars)
         {
             int supported = 0;
+            var list = pillars?.ToList();
             for (int index = 0; index < 3; index++)
             {
                 var edge = TriangleFoundation.EdgeMidpoint(triangle.Position, index);
+                var (a, b) = TriangleFoundation.EdgeCorners(index);
                 if (triangleWalls.Any(w => w.Kind == "tri-wall" && TriangleFoundation.SameEdge(w.Position, edge)) ||
-                    edgePieces.Any(p => p.Level == 0 && !p.IsHalf && TriangleFoundation.SameEdge(p.Position, edge)))
+                    edgePieces.Any(p => p.Level == 0 && !p.IsHalf && TriangleFoundation.SameEdge(p.Position, edge)) ||
+                    (list != null && TriangleFoundation.PillarAt(triangle.Position, a, list) && TriangleFoundation.PillarAt(triangle.Position, b, list)))
                     supported++;
             }
             return supported;
@@ -421,7 +429,7 @@ namespace TarkovSurvival
                 var triangle = marker.Triangles.SingleOrDefault(t => t.Id == triangleId && t.Position.Map == map);
                 if (triangle == null) { why = "That triangle foundation no longer exists."; return false; }
                 if (marker.TriangleRoofs.Contains(triangleId)) { why = "This triangle already has a roof."; return false; }
-                if (TriangleRoofSupports(triangle, marker.TriangleWalls, marker.EdgePieces) < 2) { why = "A roof needs two full walls on the triangle to rest on."; return false; }
+                if (TriangleRoofSupports(triangle, marker.TriangleWalls, marker.EdgePieces, Pillars(marker)) < 2) { why = "A roof needs two sides of the triangle to rest on: full walls, or a pillar in both corners of a side."; return false; }
                 if (!rules.WoodCosts.TryGetValue("triangle-roof", out int cost)) { why = "Triangle roofs are not available."; return false; }
                 if (total < cost) { why = "You need " + cost + " wood."; return false; }
                 marker.TriangleRoofs.Add(triangleId);
@@ -671,7 +679,14 @@ namespace TarkovSurvival
         // with a ramp; a doorway keeps its door (the door is removed with it and refunded too).
         // kind: "foundation" | "edge" | "door" | "roof" | "ramp" | "floor"; id: the piece id (foundation id for roof/ramp,
         // doorway id for door). refundFraction 0..1 of the piece's current wood cost (rounded down).
-        public bool TryDemolish(string kind, string id, string map, Rules rules, float refundFraction, out int wood, out string reason)
+        public bool TryDemolish(string kind, string id, string map, Rules rules, float refundFraction, out int wood, out string reason) =>
+            Demolish(kind, id, map, rules, refundFraction, true, out wood, out reason);
+
+        // Why demolishing this piece would be refused right now (null = it would go), without changing anything.
+        public string DemolishProblem(string kind, string id, string map, Rules rules) =>
+            Demolish(kind, id, map, rules, 1f, false, out _, out string reason) ? null : reason;
+
+        private bool Demolish(string kind, string id, string map, Rules rules, float refundFraction, bool commit, out int wood, out string reason)
         {
             if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(id) || rules == null)
                 throw new ArgumentException("Demolishing needs a piece kind, id and rules.");
@@ -712,8 +727,8 @@ namespace TarkovSurvival
                                 !FoundationEdgePiece.CanSupportRoof(f.Position, remaining, piece.Level, Pillars(marker), TriWalls(marker))))
                         { why = "It holds up a roof. Remove the roof first."; return false; }
                         if (piece.Level == 0 && marker.Triangles.Any(t => marker.TriangleRoofs.Contains(t.Id) &&
-                                TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces) >= 2 &&
-                                TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces.Where(p => p.Id != id)) < 2))
+                                TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces, Pillars(marker)) >= 2 &&
+                                TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces.Where(p => p.Id != id), Pillars(marker)) < 2))
                         { why = "It holds up a triangle roof. Remove that roof first."; return false; }
                         int refund = Refund(piece.IsHalf ? "halfwall" : piece.IsWall ? "wall" : piece.IsHatch ? "hatch" : piece.IsWindow ? "window" : "doorway") + (piece.DoorId != null ? Refund(piece.IsWindow ? "shutter" : "door") : 0) +
                             (piece.HasBars ? Refund("window-bars") : 0) + (piece.IsReinforced ? Refund("reinforce") : 0);
@@ -779,6 +794,10 @@ namespace TarkovSurvival
                                         !FoundationEdgePiece.CanSupportRoof(f.Position, marker.EdgePieces, level, others, TriWalls(marker))))
                                 { why = "It holds up a roof. Remove the roof first."; return false; }
                             }
+                            if (marker.Triangles.Any(t => marker.TriangleRoofs.Contains(t.Id) && t.Position.Map == map &&
+                                    TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces, Pillars(marker)) >= 2 &&
+                                    TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces, others) < 2))
+                            { why = "It holds up a roof. Remove the roof first."; return false; }
                         }
                         marker.Deployables.Remove(item);
                         total = marker.Wood += Refund(item.Kind);
@@ -818,9 +837,10 @@ namespace TarkovSurvival
                     {
                         var wall = marker.TriangleWalls.SingleOrDefault(p => p.Id == id && p.Position.Map == map);
                         if (wall == null) { why = "That piece no longer exists."; return false; }
-                        var owner = marker.Triangles.SingleOrDefault(t => wall.Name != null && wall.Name.StartsWith(t.Id + "|", StringComparison.Ordinal));
-                        if (owner != null && marker.TriangleRoofs.Contains(owner.Id) &&
-                            TriangleRoofSupports(owner, marker.TriangleWalls.Where(w => w.Id != id), marker.EdgePieces) < 2)
+                        // Any roofed triangle this wall helps hold up (its own, or the neighbour on a shared edge).
+                        if (marker.Triangles.Any(t => marker.TriangleRoofs.Contains(t.Id) && t.Position.Map == map &&
+                                TriangleRoofSupports(t, marker.TriangleWalls, marker.EdgePieces, Pillars(marker)) >= 2 &&
+                                TriangleRoofSupports(t, marker.TriangleWalls.Where(w => w.Id != id), marker.EdgePieces, Pillars(marker)) < 2))
                         { why = "It holds up a roof. Remove the roof first."; return false; }
                         var otherTriWalls = marker.TriangleWalls.Where(w => w.Id != id && w.Kind == "tri-wall").Select(w => w.Position).ToList();
                         if (wall.Kind == "tri-wall" && marker.Foundations.Any(f => marker.RoofSupports.Contains(f.Id) && f.Position.Map == map &&
@@ -873,7 +893,7 @@ namespace TarkovSurvival
                     default:
                         why = "That can't be demolished."; return false;
                 }
-            });
+            }, commit);
             wood = total;
             reason = succeeded ? null : why ?? "That can't be demolished right now.";
             return succeeded;
@@ -1033,6 +1053,19 @@ namespace TarkovSurvival
             return total;
         }
 
+        // Takes this much carried wood, or nothing at all. carried = what you hold afterwards (or now, when refused).
+        public bool TrySpendWood(int amount, out int carried)
+        {
+            if (amount <= 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            int have = 0;
+            bool spent = Change(marker =>
+            {
+                if (marker.Wood < amount) { have = marker.Wood; return false; }
+                have = marker.Wood -= amount; return true;
+            });
+            carried = have; return spent;
+        }
+
         public void ClearCarriedWood() => Change(marker =>
         {
             if (marker.Wood == 0)
@@ -1117,7 +1150,10 @@ namespace TarkovSurvival
             Change(marker => { apply(marker); return true; });
         }
 
-        private bool Change(Func<Marker, bool> apply)
+        private bool Change(Func<Marker, bool> apply) => Change(apply, true);
+
+        // commit = false runs the same checks on a fresh read and never writes (a dry run for hints).
+        private bool Change(Func<Marker, bool> apply, bool commit)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             using (Lock())
@@ -1145,7 +1181,7 @@ namespace TarkovSurvival
                 };
                 if (!apply(marker))
                     return false;
-                SnapshotFile<Marker>.Write(path, marker, path + ".bak");
+                if (commit) SnapshotFile<Marker>.Write(path, marker, path + ".bak");
                 return true;
             }
         }

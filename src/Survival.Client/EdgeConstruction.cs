@@ -273,7 +273,7 @@ namespace TarkovSurvival.Client
         private static GameObject CreateDeployable(Building item)
         {
             var root = new GameObject("Survival deployable " + item.Kind);
-            bool goods = false;
+            bool goods = false; Renderer generatorLight = null, lampBulb = null;
             foreach (var part in Deployable.Parts(item.Kind, item.Position, item.Kind == "palisade-gate" && item.Name == "open"))
             {
                 var box = part.Box;
@@ -351,6 +351,25 @@ namespace TarkovSurvival.Client
                     SurvivalMaterials.Apply(renderer, SurfaceKind.Stone);
                     continue;
                 }
+                if (item.Kind == "generator")
+                {
+                    // Generator (Dec 3): army-green block, black skid and stack; the game's own electric motor, metal fuel
+                    // tank and car battery are laid on their placeholders (which keep a matching tint if that cannot load).
+                    string model = part.Name == "Generator motor" ? "5d1b2fa286f77425227d1674" : part.Name == "Generator tank" ? "5d1b36a186f7742523398433"
+                        : part.Name == "Generator battery" ? "5733279d245977289b77ec24" : null;
+                    if (model != null) { if (CampItem("AddExact", piece, model)) goods = true; Tint(piece, new Color(.2f, .24f, .18f)); continue; }
+                    if (part.Name == "Generator exhaust") piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0);
+                    if (part.Name == "Generator light") { generatorLight = renderer; Tint(piece, new Color(.1f, .1f, .09f)); continue; }
+                    Tint(piece, part.Material == "steel" ? new Color(.24f, .29f, .2f) : new Color(.08f, .08f, .075f));
+                    continue;
+                }
+                if (item.Kind == "lamp" && part.Material != "logs")
+                {
+                    if (part.Name == "Lamp bulb") { lampBulb = renderer; piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0); Tint(piece, new Color(.12f, .12f, .11f)); continue; }
+                    if (part.Name == "Lamp shade") piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0);
+                    Tint(piece, new Color(.16f, .17f, .16f));
+                    continue;
+                }
                 if (part.Material == "glass")
                 {
                     Tint(piece, new Color(1f, .78f, .38f));
@@ -375,7 +394,7 @@ namespace TarkovSurvival.Client
                 {
                     // Round like a real cask; the water is a dull dark blue-grey disc inside the rim.
                     piece.GetComponent<MeshFilter>().sharedMesh = RoundLog(0f, .5f, 0);
-                    if (part.Name == "Barrel water") { Tint(piece, WaterLevel.Full); continue; }
+                    if (part.Name == "Barrel water") { Tint(piece, WaterLevel.Full); piece.AddComponent<WaterLevel>(); continue; }
                     if (part.Name == "Barrel hoop") { Tint(piece, new Color(.13f, .12f, .11f)); continue; }
                 }
                 if (part.Material == "chalk") { Tint(piece, new Color(.86f, .83f, .74f)); continue; }
@@ -384,6 +403,7 @@ namespace TarkovSurvival.Client
             }
             if (item.Kind == "campfire") DressCampfire(root, new Vector3(item.Position.X, item.Position.Y, item.Position.Z));
             if (item.Kind == "spikes") root.AddComponent<SpikeTrap>().Centre = new Vector3(item.Position.X, item.Position.Y, item.Position.Z);
+            if (item.Kind == "generator") { var status = root.AddComponent<GeneratorStatus>(); status.Light = generatorLight; status.At = new Vector3(item.Position.X, item.Position.Y, item.Position.Z); }
             if (Deployable.Light(item.Kind, item.Position, out float x, out float y, out float z, out float range, out float intensity))
             {
                 var holder = new GameObject("Deployable light");
@@ -391,10 +411,19 @@ namespace TarkovSurvival.Client
                 holder.transform.position = new Vector3(x, y, z);
                 var light = holder.AddComponent<Light>();
                 light.type = LightType.Point; light.range = range; light.intensity = intensity; light.shadows = LightShadows.None;
+                if (item.Kind == "lamp")
+                {
+                    // Electric lamp: steady, a cooler white, and lit only while a running generator reaches it (no switch).
+                    light.color = new Color(1f, .93f, .8f); light.enabled = false;
+                    var powered = root.AddComponent<PoweredLamp>(); powered.Lamp = light; powered.Bulb = lampBulb; powered.At = new Vector3(x, y, z);
+                    if (goods) CampItem("ReplaceAll", new object[] { null });
+                    return root;
+                }
                 light.color = item.Kind == "campfire" || item.Kind == "torch" ? new Color(1f, .55f, .2f) : new Color(1f, .78f, .45f);
                 holder.AddComponent<DeployFlicker>().Base = intensity;
                 if (item.Kind == "campfire" || item.Kind == "torch") holder.AddComponent<DeployFlame>().Big = item.Kind == "campfire";
                 if (item.Kind == "campfire") CampfireRest.Register(holder.transform);
+                LightSwitch.Register(holder, root.transform, item.Kind, item.Id);
             }
             if (item.Kind == "sign" && !string.IsNullOrEmpty(item.Name))
             {
@@ -693,6 +722,15 @@ namespace TarkovSurvival.Client
                             if (d < nearest) { nearest = d; point = new Vector3(spot.X, spot.Y, spot.Z); yaw = 0f; carrying = true; }
                         }
                     }
+                // Triangle decks too (Dec 3): a pillar in both corners of a side carries a triangle roof.
+                foreach (var triangle in triangleState.Values)
+                    for (int corner = 0; corner < 3; corner++)
+                    {
+                        var spot = TriangleFoundation.PillarSpot(triangle.Position, corner);
+                        if (Mathf.Abs(spot.Y - hit.point.y) > .25f) continue;
+                        float d = (new Vector2(spot.X, spot.Z) - new Vector2(hit.point.x, hit.point.z)).sqrMagnitude;
+                        if (d < nearest) { nearest = d; point = new Vector3(spot.X, spot.Y, spot.Z); yaw = 0f; carrying = true; }
+                    }
                 snapped |= carrying;
             }
             // Still looking at the piece just built: no red "in the way" ghost drawn over it - say it is done instead.
@@ -714,7 +752,16 @@ namespace TarkovSurvival.Client
                 Width = part.Box.Width, Height = Mathf.Max(.02f, part.Box.Height - lift - .03f), Depth = part.Box.Depth }, null, Deployable.HighWall(kind)));
             bool named = kind != "sign" || Deployable.ValidSignText(SignText);
             string blockedBy = "Something is in the way.";
-            if (Deployable.IsGhost(kind))
+            bool onRoad = false;
+            {
+                // Never on a road or the BTR's route (Dec 3): the footprint is every part's box around the piece's centre.
+                float reach = .5f;
+                foreach (var part in parts)
+                    reach = Mathf.Max(reach, new Vector2(part.Box.X - at.X, part.Box.Z - at.Z).magnitude + Mathf.Max(part.Box.Width, part.Box.Depth) * .5f);
+                string roadWhy = RoadGuard.Problem(point, reach);
+                if (roadWhy != null) { clear = false; blockedBy = roadWhy; onRoad = true; }
+            }
+            if (!onRoad && Deployable.IsGhost(kind))
             {
                 // The world plugin's own placement test decides (asked five times a second): the ghost never promises a spot it refuses.
                 if (Time.realtimeSinceStartup >= nextGhostCheck || ghostCheckedKind != kind)
@@ -901,7 +948,7 @@ namespace TarkovSurvival.Client
             var triangle = triangleState[triangleId];
             bool exists = triangleRoofs.ContainsKey(triangleId);
             var store = openStore();
-            int supports = BaseMarkerStore.TriangleRoofSupports(triangle, store.LoadTriangleWalls(map), store.LoadEdgePieces(map));
+            int supports = BaseMarkerStore.TriangleRoofSupports(triangle, store.LoadTriangleWalls(map), store.LoadEdgePieces(map), StandingPillars(map));
             bool valid = !exists && supports >= 2;
             if (triangleRoofPreview == null) triangleRoofPreview = CreateTriangleRoof(triangle.Position, true);
             triangleRoofPreview.transform.position = new Vector3(triangle.Position.X, triangle.Position.Y + BaseMarkerStore.FoundationHeight + FoundationEdgePiece.StoreyHeight - FoundationEdgePiece.RoofThickness, triangle.Position.Z);
@@ -910,7 +957,7 @@ namespace TarkovSurvival.Client
             triangleRoofPreview.SetActive(true);
             foreach (var part in preview) if (part != null) part.SetActive(false);
             HintValid = valid;
-            Hint = valid ? "Ready - press Build to place." : exists ? "This triangle already has a roof." : "A roof needs two full walls on the triangle to rest on (" + supports + "/2).";
+            Hint = valid ? "Ready - press Build to place." : exists ? "This triangle already has a roof." : "A roof needs two sides of the triangle to rest on - full walls or corner pillars (" + supports + "/2).";
             if (!place) return;
             if (!valid) { show(Hint); return; }
             if (!store.TryPlaceTriangleRoof(triangleId, map, readRules(), out int wood, out string reason)) { show(reason + " Wood: " + wood + "."); return; }
@@ -1193,7 +1240,8 @@ namespace TarkovSurvival.Client
             bool grounded = TriangleGround(snap, out float legs, out string groundWhy);
             // Space above the deck (ground may rise up to 0.25 m into it, as for square foundations).
             var footprint = new Vector3(TriangleFoundation.Inradius * .75f, .6f, TriangleFoundation.Inradius * .75f);
-            bool clear = !overlapping && grounded &&
+            string roadWhy = RoadGuard.Problem(new Vector3(snap.X, snap.Y, snap.Z), TriangleFoundation.Inradius * 2f);
+            bool clear = !overlapping && grounded && roadWhy == null &&
                 BoxClear(new Vector3(snap.X, snap.Y + .27f + .6f, snap.Z), footprint, Quaternion.Euler(0, snap.Yaw, 0), null);
             if (trianglePreview == null) trianglePreview = CreateTriangle(snap, true);
             PlaceTriangle(trianglePreview, snap);
@@ -1202,7 +1250,7 @@ namespace TarkovSurvival.Client
             foreach (var part in preview) if (part != null) part.SetActive(false);
             HintValid = clear;
             Hint = clear ? "Ready - press Build to place." + Stability.Text(Stability.Foundation(legs))
-                : overlapping ? "Another foundation is in the way." : !grounded ? groundWhy : "Something is in the way of the triangle.";
+                : overlapping ? "Another foundation is in the way." : !grounded ? groundWhy : roadWhy ?? "Something is in the way of the triangle.";
             if (!place) return;
             if (!clear) { show(Hint); return; }
             if (!openStore().TryPlaceTriangle(snap, readRules(), out var saved, out int wood, out string reason))
@@ -1348,7 +1396,14 @@ namespace TarkovSurvival.Client
             if (camera == null || !RaidAim.TryHit(RaidAim.CenterRay(camera), player, FoundationPlacement.Range, out var hit))
             {
                 HidePreview();
-                if (PreviewEnabled) { Hint = previewPiece == PreviewPiece.Demolish ? "Aim at a piece you built." : "Aim at your foundation."; HintValid = false; }
+                // Nothing within reach: the same words the piece's own preview uses (yard pieces and lights go on the ground or a wall).
+                if (PreviewEnabled)
+                {
+                    Hint = previewPiece == PreviewPiece.Demolish ? "Aim at a piece you built."
+                        : previewPiece == PreviewPiece.Deploy && DeployKind != null ? (Deployable.WallMounted(DeployKind) ? "Aim at a wall." : "Aim at the ground, a floor or a foundation.")
+                        : "Aim at your foundation.";
+                    HintValid = false;
+                }
                 return;
             }
 
@@ -2102,6 +2157,16 @@ namespace TarkovSurvival.Client
         private readonly Dictionary<GameObject, string> benchIds = new Dictionary<GameObject, string>();
         internal static Func<ISurvivalStorageRemoval> StorageRemover;   // set by the building plugin (world plugin lookup)
         internal static object hintActor;                              // the local player, for the world plugin's checks
+        private string blockedKey, blockedText; private float blockedUntil;
+        private string DemolishBlocked(Func<BaseMarkerStore> openStore, Func<Rules> readRules, string kind, string id, string map)
+        {
+            string key = kind + "|" + id;
+            if (key == blockedKey && Time.realtimeSinceStartup < blockedUntil) return blockedText;
+            blockedKey = key; blockedUntil = Time.realtimeSinceStartup + 1f; blockedText = null;
+            try { blockedText = openStore().DemolishProblem(kind, id, map, readRules()); } catch (Exception) { blockedText = null; }
+            return blockedText;
+        }
+
         private void PreviewDemolish(GameObject target, PlacedDoorway frame, IDictionary<GameObject, Building> foundations, bool place,
                                      Func<BaseMarkerStore> openStore, Func<Rules> readRules, string map, Action<string> show)
         {
@@ -2170,6 +2235,11 @@ namespace TarkovSurvival.Client
             // refund fully only in the first minute.
             bool whole = kind == "deployable" || kind == "workbench";
             float refund = whole ? 1f : RefundFor(graceKey);
+            // Dec 3: say up front when the piece cannot come down (it holds up a roof, has walls on it...) instead of
+            // offering the pick-up and refusing on the click. The save's own rules, run as a dry run once a second.
+            if (place) blockedUntil = 0f;   // the click always asks afresh
+            string blocked = DemolishBlocked(openStore, readRules, kind, id, map);
+            if (blocked != null) { Hint = blocked; HintValid = false; if (place) show(blocked); return; }
             Hint = (whole ? "Pick up " : "Demolish ") + label.ToLowerInvariant() + (refund >= 1f ? " (full refund)" : " (half the wood back)") + " - press Build."; HintValid = true;
             if (!place) return;
             if (!openStore().TryDemolish(kind, id, map, readRules(), refund, out int wood, out string reason))
@@ -2191,7 +2261,7 @@ namespace TarkovSurvival.Client
                 case "triangle-roof": triangleRoofs.Remove(id); UnityEngine.Object.Destroy(victim); break;
                 case "steps": stepPieces.Remove(id); UnityEngine.Object.Destroy(victim); break;
                 case "stairs": stairsPieces.Remove(id); stairsState.Remove(id); stairwells.Remove(id); UnityEngine.Object.Destroy(victim); RefreshStairwellDoorways(); break;
-                case "deployable": deployables.Remove(id); UnityEngine.Object.Destroy(victim); break;
+                case "deployable": deployables.Remove(id); UnityEngine.Object.Destroy(victim); LightSwitch.Forget(id); break;
                 case "workbench": benchIds.Remove(victim); UnityEngine.Object.Destroy(victim); break;
                 case "pitched-roof": pitchedRoofs.Remove(id); UnityEngine.Object.Destroy(victim); break;
             }

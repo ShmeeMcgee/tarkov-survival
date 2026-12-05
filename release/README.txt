@@ -93,8 +93,12 @@ CREDITS AND LICENCES
 --------------------
 Tarkov Survival by Shmees. See LICENSES\TarkovSurvival-LICENSE.txt.
 Automatic respawn uses Redeploy 1.1.2 by maschine (MIT), LICENSES\Redeploy-LICENSE.txt.
-The camp traders use Escape from Tarkov's own trader models, converted for the mod; Peacekeeper's body was built with
-MakeHuman / MPFB from CC0 and CC-BY 4.0 community assets (authors in BepInEx\plugins\TarkovSurvival\traders\CREDITS.txt).
+Real trader looks: the first time you start the game with the mod, it converts the traders' real outfits from YOUR OWN
+live Escape from Tarkov install (read only, on your PC, about a minute in the background); from the next camp you load
+they wear them. No Battlestate models or textures are included in this download. Without a live install (or with
+[Traders] RealTraderLooks = false) the traders use the mod's own characters, built with MakeHuman / MPFB from CC0 and
+CC-BY 4.0 community assets (authors in BepInEx\plugins\TarkovSurvival\traders\CREDITS.txt); Peacekeeper always does.
+Details: BepInEx\plugins\TarkovSurvival\trader-looks\README.txt.
 Built with BepInEx and Harmony.
 
 Tarkov Survival is a fan-made mod for single-player SPT. It is not affiliated with or endorsed by Battlestate

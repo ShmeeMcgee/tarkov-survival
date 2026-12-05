@@ -82,6 +82,34 @@ internal static class WorldTraderPresets
         }
     }
 
+    // Armour and helmets with no default preset (newer variants, such as the Arctic-cover 6B47) would arrive as an empty
+    // shell: their protection sits in built-in inserts in required slots. Give them the default insert of every required
+    // slot that names one (Dec 4).
+    private static void AddBuiltInInserts(string itemsFile, Dictionary<string, string> result)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(itemsFile));
+        var all = doc.RootElement;
+        foreach (var entry in all.EnumerateObject())
+        {
+            if (result.ContainsKey(entry.Name)) continue;
+            if (!entry.Value.TryGetProperty("_props", out var props) || !props.TryGetProperty("Slots", out var slots) || slots.ValueKind != JsonValueKind.Array) continue;
+            StringBuilder? sb = null; int index = 0;
+            foreach (var slot in slots.EnumerateArray())
+            {
+                if (!slot.TryGetProperty("_required", out var required) || required.ValueKind != JsonValueKind.True) continue;
+                if (!slot.TryGetProperty("_name", out var name) || !slot.TryGetProperty("_props", out var slotProps) ||
+                    !slotProps.TryGetProperty("filters", out var filters) || filters.ValueKind != JsonValueKind.Array || filters.GetArrayLength() == 0) continue;
+                if (!filters[0].TryGetProperty("Plate", out var plate) || plate.ValueKind != JsonValueKind.String) continue;
+                string insert = plate.GetString()!;
+                if (insert.Length == 0 || !all.TryGetProperty(insert, out _)) continue;
+                sb ??= new StringBuilder("[{\"_id\":\"gear\",\"_tpl\":").Append(JsonSerializer.Serialize(entry.Name)).Append('}');
+                sb.Append(",{\"_id\":\"insert").Append(index++).Append("\",\"_tpl\":").Append(JsonSerializer.Serialize(insert))
+                  .Append(",\"parentId\":\"gear\",\"slotId\":").Append(JsonSerializer.Serialize(name.GetString())).Append('}');
+            }
+            if (sb != null) result[entry.Name] = sb.Append(']').ToString();
+        }
+    }
+
     private static Dictionary<string, string> Load()
     {
         lock (gate)
@@ -104,6 +132,7 @@ internal static class WorldTraderPresets
                     }
             }
             AddAmmoBoxes(Path.GetFullPath(Path.Combine(modDir, "..", "..", "..", "SPT_Data", "database", "templates", "items.json")), result);
+            AddBuiltInInserts(Path.GetFullPath(Path.Combine(modDir, "..", "..", "..", "SPT_Data", "database", "templates", "items.json")), result);
             // Custom camp builds (tools/make_whacky_builds.py: Mechanic's guns) replace the default preset of their template.
             string builds = Path.Combine(modDir, "trader-builds.json");
             if (File.Exists(builds))

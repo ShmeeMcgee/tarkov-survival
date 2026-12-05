@@ -10,20 +10,60 @@ using UnityEngine;
 namespace TarkovSurvival.Client
 {
     // The water barrel is more than dressing: look at it from close by and press the door key to drink. One drink gives
-    // back a fixed amount of hydration; the barrel then needs a while to fill again (per barrel, for this raid only).
+    // back a fixed amount of hydration; the barrel then needs a while to fill again (per barrel; the time is saved, so a restart does not refill it).
     internal static class RainBarrel
     {
         internal static ConfigEntry<bool> Enabled;
-        internal const float Gives = 25f, RefillSeconds = 600f;
-        private static readonly Dictionary<string, float> readyAt = new Dictionary<string, float>(StringComparer.Ordinal);
+        // Edition balance (Dec 3): the Soft edition keeps the generous barrel; the standard (hardcore) edition still
+        // drinks, but less per drink and the barrel takes longer to fill, so it supports a base without replacing water.
+        internal static float Gives => SurvivalProfile.IsSoft ? 25f : 15f;
+        internal static float RefillSeconds => SurvivalProfile.IsSoft ? 600f : 900f;
+        // When each barrel is full again, in real (UTC) seconds, kept on disk (Dec 3) so a restart does not refill it.
+        private static Dictionary<string, double> readyAt;
+        private static string ReadyPath => System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "TarkovSurvival", "barrels.txt");
+        private static double Now => (DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+        private static Dictionary<string, double> Ready()
+        {
+            if (readyAt != null) return readyAt;
+            readyAt = new Dictionary<string, double>(StringComparer.Ordinal);
+            try
+            {
+                if (System.IO.File.Exists(ReadyPath))
+                    foreach (var line in System.IO.File.ReadAllLines(ReadyPath))
+                    {
+                        int split = line.LastIndexOf('=');
+                        if (split > 0 && double.TryParse(line.Substring(split + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double at))
+                            readyAt[line.Substring(0, split)] = at;
+                    }
+            }
+            catch (Exception) { }
+            return readyAt;
+        }
+        private static void SaveReady()
+        {
+            try
+            {
+                double now = Now; var lines = new List<string>();
+                foreach (var pair in Ready()) if (pair.Value > now) lines.Add(pair.Key + "=" + pair.Value.ToString("F0", System.Globalization.CultureInfo.InvariantCulture));
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ReadyPath));
+                string temp = ReadyPath + ".tmp";
+                System.IO.File.WriteAllLines(temp, lines);
+                if (System.IO.File.Exists(ReadyPath)) System.IO.File.Delete(ReadyPath);
+                System.IO.File.Move(temp, ReadyPath);
+            }
+            catch (Exception) { }
+        }
         internal static int Drinks;   // QA counter
 
-        // A piece's root sits at the world origin with its parts placed in world space: tell barrels apart by their body.
+        // A piece's root sits at the world origin with its parts placed in world space: tell barrels apart by their body
+        // (and by map, now that the times are saved).
         private static string Key(Transform barrel)
         {
             var body = barrel.Find("Barrel body");
             var at = body != null ? body.position : barrel.position;
-            return Mathf.RoundToInt(at.x * 10) + ":" + Mathf.RoundToInt(at.y * 10) + ":" + Mathf.RoundToInt(at.z * 10);
+            string map = "";
+            try { map = Comfort.Common.Singleton<GameWorld>.Instance?.LocationId ?? ""; } catch (Exception) { }
+            return map + ":" + Mathf.RoundToInt(at.x * 10) + ":" + Mathf.RoundToInt(at.y * 10) + ":" + Mathf.RoundToInt(at.z * 10);
         }
 
         internal static Transform Root(Transform hit)
@@ -35,7 +75,7 @@ namespace TarkovSurvival.Client
 
         // Seconds until this barrel can be drunk from again (0 = now).
         internal static float Wait(Transform barrel) =>
-            readyAt.TryGetValue(Key(barrel), out float at) ? Mathf.Max(0f, at - Time.realtimeSinceStartup) : 0f;
+            Ready().TryGetValue(Key(barrel), out double at) ? (float)Math.Max(0d, at - Now) : 0f;
 
         internal static bool On => Enabled == null || Enabled.Value;
 
@@ -60,12 +100,14 @@ namespace TarkovSurvival.Client
                     NotificationManager.DisplayMessageNotification("You are not thirsty.", ENotificationDurationType.Default, ENotificationIconType.Default, null);
                     return;
                 }
-                health.ChangeHydration(Gives);
-                readyAt[Key(barrel)] = Time.realtimeSinceStartup + RefillSeconds;
+                float gives = Gives, refill = RefillSeconds;
+                health.ChangeHydration(gives);
+                Ready()[Key(barrel)] = Now + refill;
+                SaveReady();
                 var water = barrel.Find("Barrel water");
-                if (water != null) (water.GetComponent<WaterLevel>() ?? water.gameObject.AddComponent<WaterLevel>()).Drunk(RefillSeconds);
+                if (water != null) (water.GetComponent<WaterLevel>() ?? water.gameObject.AddComponent<WaterLevel>()).Drunk(refill);
                 Drinks++;
-                NotificationManager.DisplayMessageNotification("You drink from the rain barrel. Water +" + Mathf.RoundToInt(Gives) + ".", ENotificationDurationType.Default, ENotificationIconType.Default, null);
+                NotificationManager.DisplayMessageNotification("You drink from the water barrel. Water +" + Mathf.RoundToInt(gives) + ".", ENotificationDurationType.Default, ENotificationIconType.Default, null);
                 SurvivalFeedback.Sound(EUISoundType.MenuStock);
             }
             catch (Exception) { }
@@ -79,6 +121,20 @@ namespace TarkovSurvival.Client
         internal static readonly Color Full = new Color(.24f, .32f, .36f), Empty = new Color(.035f, .028f, .022f);
         private float from, until; private MaterialPropertyBlock block;
         internal void Drunk(float refill) { from = Time.realtimeSinceStartup; until = from + refill; enabled = true; Paint(0f); }
+        // After a load: a barrel still filling picks up where its saved time says.
+        private void Start()
+        {
+            try
+            {
+                var root = RainBarrel.Root(transform);
+                float wait = root != null ? RainBarrel.Wait(root) : 0f;
+                if (wait <= 0f) { enabled = false; return; }
+                float refill = Mathf.Max(wait, RainBarrel.RefillSeconds);
+                until = Time.realtimeSinceStartup + wait; from = until - refill;
+                Paint(Mathf.Clamp01(1f - wait / refill));
+            }
+            catch (Exception) { enabled = false; }
+        }
         private void Paint(float t)
         {
             var renderer = GetComponent<Renderer>(); if (renderer == null) return;

@@ -10,7 +10,7 @@ namespace TarkovSurvival
     public static class Deployable
     {
         public static readonly string[] Kinds = { "table", "chair", "shelf", "lantern", "campfire", "rug", "sign", "barricade", "pillar", "wall-lantern", "palisade", "palisade-gate",
-            "bench", "crate", "fence", "torch", "canopy", "target", "stool", "rack", "woodpile", "banner", "spikes", "barrel", "chopblock" };
+            "bench", "crate", "fence", "torch", "canopy", "target", "stool", "rack", "woodpile", "banner", "spikes", "barrel", "chopblock", "generator", "lamp" };
         // High walls and gates line up with each other.
         public static bool HighWall(string kind) => kind == "palisade" || kind == "palisade-gate";
         // Pieces mounted on a wall: their position is the point on the wall face, their yaw faces out of the wall.
@@ -21,7 +21,7 @@ namespace TarkovSurvival
             ["table"] = 6, ["chair"] = 3, ["shelf"] = 5, ["lantern"] = 3, ["campfire"] = 4, ["rug"] = 2, ["sign"] = 3,
             ["barricade"] = 6, ["pillar"] = 3, ["halfwall"] = 4, ["pitched-roof"] = 10, ["wall-lantern"] = 2, ["hatch"] = 8, ["triangle-roof"] = 4, ["window-bars"] = 3, ["steps"] = 4, ["palisade"] = 20, ["palisade-gate"] = 30,
             ["bench"] = 4, ["crate"] = 4, ["fence"] = 4, ["torch"] = 2, ["canopy"] = 8, ["target"] = 3, ["reinforce"] = 6,
-            ["stool"] = 2, ["rack"] = 4, ["woodpile"] = 6, ["banner"] = 4, ["spikes"] = 8, ["barrel"] = 5, ["chopblock"] = 3
+            ["stool"] = 2, ["rack"] = 4, ["woodpile"] = 6, ["banner"] = 4, ["spikes"] = 8, ["barrel"] = 5, ["chopblock"] = 3, ["generator"] = 12, ["lamp"] = 3
         };
 
         // Placement previews only (never saved as deployables): the storage box and the weapon workbench are built by the
@@ -61,6 +61,8 @@ namespace TarkovSurvival
                 case "spikes": return "Wooden spikes";
                 case "barrel": return "Water barrel";
                 case "chopblock": return "Chopping block";
+                case "generator": return "Generator";
+                case "lamp": return "Electric lamp";
                 default: return kind;
             }
         }
@@ -107,6 +109,8 @@ namespace TarkovSurvival
                 case "spikes": return (1.6f, .75f, 1.6f);
                 case "barrel": return (.7f, .95f, .7f);
                 case "chopblock": return (1.1f, .5f, .8f);
+                case "generator": return (1.1f, .9f, .7f);
+                case "lamp": return (.35f, 2.1f, .45f);
                 default: throw new ArgumentException("Unknown deployable.", nameof(kind));
             }
         }
@@ -291,6 +295,28 @@ namespace TarkovSurvival
                     foreach (float y in new[] { .08f, .42f, .76f }) Add("Barrel hoop", 0, y, 0, .655f, .05f, .655f, "soot", false);
                     Add("Barrel water", 0, .895f, 0, .54f, .012f, .54f, "soot", false);
                     break;
+                case "generator":
+                    // Generator (Dec 3): a steel skid with an engine block, the game's own electric motor (alternator),
+                    // metal fuel tank and car battery laid on it by the client (the "Generator ..." placeholders), and an
+                    // exhaust stack. Only the skid and block are solid - that is what you aim at to refuel or switch it.
+                    Add("Generator skid", 0, 0, 0, 1.1f, .08f, .7f, "soot", true);
+                    Add("Generator block", -.2f, .08f, 0, .5f, .4f, .5f, "steel", true);
+                    Add("Generator head", -.2f, .48f, 0, .36f, .1f, .3f, "soot", false);
+                    Add("Generator motor", .3f, .08f, 0, .4f, .3f, .3f, "steel", false);
+                    Add("Generator tank", -.2f, .58f, 0, .44f, .3f, .2f, "steel", false);
+                    Add("Generator battery", .32f, .38f, .05f, .26f, .2f, .18f, "steel", false);
+                    Add("Generator exhaust", -.48f, .08f, -.27f, .06f, .82f, .06f, "soot", false);
+                    Add("Generator light", .08f, .3f, .26f, .06f, .06f, .02f, "glass", false);
+                    break;
+                case "lamp":
+                    // Electric lamp (Dec 3): a pole with an arm, a steel shade and the game's own light bulb under it.
+                    // Lit only while a running generator is in reach.
+                    Add("Lamp post", 0, 0, 0, .08f, 2.0f, .08f, "logs", true);
+                    Add("Lamp foot", 0, 0, 0, .32f, .05f, .32f, "logs", false);
+                    Add("Lamp arm", 0, 1.94f, .12f, .04f, .04f, .3f, "soot", false);
+                    Add("Lamp shade", 0, 1.86f, .3f, .22f, .08f, .22f, "soot", false);
+                    Add("Lamp bulb", 0, 1.74f, .3f, .08f, .12f, .08f, "glass", false);
+                    break;
                 case "spikes":
                     // A square frame of four logs on the ground and nine sharpened stakes standing in it (uneven heights).
                     // Only the frame is solid (ankle high: you step over it, and it is what you aim at to take it down).
@@ -326,6 +352,12 @@ namespace TarkovSurvival
             if (kind == "lantern") { y = at.Y + 1.5f; range = 6f; intensity = 1.2f; return true; }
             if (kind == "campfire") { y = at.Y + .5f; range = 8f; intensity = 1.8f; return true; }
             if (kind == "torch") { y = at.Y + 1.72f; range = 7f; intensity = 1.5f; return true; }
+            if (kind == "lamp")
+            {
+                int quarter = Quarter(at.Yaw); float ox = 0, oz = .3f;
+                for (int turn = 0; turn < quarter; turn++) { float t = ox; ox = oz; oz = -t; }
+                x = at.X + ox; z = at.Z + oz; y = at.Y + 1.68f; range = 14f; intensity = 2.2f; return true;
+            }
             if (kind == "wall-lantern")
             {
                 int quarter = Quarter(at.Yaw); float ox = 0, oz = .3f;

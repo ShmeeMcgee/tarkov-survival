@@ -101,6 +101,10 @@ namespace TarkovSurvival.Client
                     { LastRefusal = "The foundation needs level ground and a clear footprint."; return false; }
                 }
 
+            // Never on a road or the BTR's route (Dec 3): a base must not block the BTR.
+            string road = RoadGuard.Problem(new Vector3(position.X, position.Y, position.Z), Size.x * .71f);
+            if (road != null) { LastRefusal = road; return false; }
+
             var center = Center(position) + Vector3.up * .055f;
             var half = Size * .5f - new Vector3(.015f, .03f, .015f);
             {

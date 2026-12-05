@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.7")]
+    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.8")]
     [BepInDependency("com.SPT.core", "4.1.6")]
     public sealed class NativeStorageProbe : BaseUnityPlugin, ISurvivalStoragePlacement, ISurvivalStorageRemoval, ISurvivalWorkbench
     {
@@ -33,6 +33,7 @@ namespace TarkovSurvival.Client
         private bool watchesMoves;
         private NativeCheckpointProbe checkpoint;
         private NativeScavReplenishmentPrototype scavPrototype;
+        private BaseRaid baseRaid; private SupplyDrop supplyDrop; private Generator generator; private Salvage salvage;
         private NativeLootRestock lootRestock;
         private NativeBossSchedule bossSchedule;
         private NativeContinue continueMenu;
@@ -145,13 +146,16 @@ namespace TarkovSurvival.Client
             testDurableStorageMoves = Config.Bind("Probe", "TestDurableStorageMoves", false,
                 "Developer test only - leave off.");
             checkpoint = new NativeCheckpointProbe(Config, Logger);
+            RealTraderLooks.Start(Config, Logger);
             NativeSecurePouch.Configure(Config);
             scavPrototype = new NativeScavReplenishmentPrototype(Config, Logger, checkpoint);
+            baseRaid = new BaseRaid(Config, Logger); supplyDrop = new SupplyDrop(Config, Logger);
             lootRestock = new NativeLootRestock(Config, Logger);
             bossSchedule = new NativeBossSchedule(Logger);
             continueMenu = new NativeContinue(Logger);
             harmony = new Harmony("com.shmees.tarkovsurvival.world");
             workbench = new NativeWorkbench(Config,checkpoint,Logger,harmony);
+            generator = new Generator(Config, checkpoint, Logger); salvage = new Salvage(Config, checkpoint, Logger, harmony); TraderStanding.Bind(Config, Logger);
             objectiveBridge = new NativeQuestObjectiveBridge(Config, Logger);
             NativeQuestPickupCheckpoint.Attach(harmony, checkpoint, Logger);
             NativeTransitAccess.Attach(Config, harmony, Logger);
@@ -267,6 +271,7 @@ namespace TarkovSurvival.Client
             bool craft = Input.GetKeyDown(craftKey.Value);
             var player = world?.MainPlayer;
             scavPrototype?.Tick(world, player);
+            baseRaid?.Tick(world, player); supplyDrop?.Tick(world, player); generator?.Tick(world, player); salvage?.Tick(world, player);
             lootRestock?.Tick(world, player);
             bossSchedule?.Tick(world, player);
             SurvivalMaterials.Tick(Logger);

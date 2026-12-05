@@ -54,6 +54,9 @@ namespace TarkovSurvival.Client
         {
             var batch = pending.ToList();
             pending.Clear();
+            // Placeholders destroyed mid-way (a map change while shelf items loaded) never reached Finish: drop their entries.
+            exact.RemoveWhere(placeholder => placeholder == null);
+            foreach (var gone in filled.Keys.Where(placeholder => placeholder == null).ToList()) filled.Remove(gone);
             if (batch.Count == 0) return;
             try
             {

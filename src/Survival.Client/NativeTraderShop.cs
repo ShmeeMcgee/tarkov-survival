@@ -58,7 +58,16 @@ namespace TarkovSurvival.Client
         // Sell tab (2026-11-23): server-quoted buy-back prices per template for carried items.
         private bool selling, sellLoading;
         private Dictionary<string, long> sellPrices = new Dictionary<string, long>(StringComparer.Ordinal);
+        // Wanted board (Dec 3): what this trader pays extra for right now, from the server's sell quote.
+        private string[] wanted = new string[0]; private float wantedMultiplier = 1f; private float wantedUntil;
+        internal string[] WantedForQa => wanted; internal float WantedMultiplierForQa => wantedMultiplier;
         private Vector2 sellScroll;
+        // Barter page (Dec 4): swaps from barters.json for this trader, run through the crafting pipeline.
+        private bool bartering, barterBusy; private Vector2 barterScroll; private float nextBarterCheck;
+        private readonly Dictionary<NativeCrafting.Recipe, string> barterMissing = new Dictionary<NativeCrafting.Recipe, string>();
+        internal static int Barters;   // QA counter
+        private float standingBonus;   // per rank, from the server's sell quote (0 until the Sell page has asked)
+        internal string StandingForQa => actor == null ? null : TraderStanding.Describe(actor.ProfileId, contact.ShopTrader, standingBonus);
         internal bool IsOpen => !ReferenceEquals(actor, null);
 
         internal NativeTraderShop(ConfigFile config, NativeWorldTraderTasks contact, NativeCheckpointProbe checkpoint, ManualLogSource log)
@@ -184,7 +193,7 @@ namespace TarkovSurvival.Client
 
         // Successful trades read green, refusals and failures red, everything else neutral.
         private GUIStyle StatusStyle(string message) =>
-            message.StartsWith("Purchased", StringComparison.Ordinal) || message.StartsWith("Sold", StringComparison.Ordinal) ? SurvivalSkin.GoodText :
+            message.StartsWith("Purchased", StringComparison.Ordinal) || message.StartsWith("Sold", StringComparison.Ordinal) || message.StartsWith("Traded", StringComparison.Ordinal) ? SurvivalSkin.GoodText :
             message.IndexOf("fail", StringComparison.OrdinalIgnoreCase) >= 0 || message.IndexOf("could not", StringComparison.OrdinalIgnoreCase) >= 0 ||
             message.IndexOf("not enough", StringComparison.OrdinalIgnoreCase) >= 0 || message.IndexOf("can't", StringComparison.OrdinalIgnoreCase) >= 0 || message.IndexOf("unavailable", StringComparison.OrdinalIgnoreCase) >= 0 ? SurvivalSkin.BadText : text;
 
@@ -192,17 +201,21 @@ namespace TarkovSurvival.Client
         {
             long rubles = KnownRubles(); bool idle = !loading && !coordinator.IsBusy && !NativeTraderPurchasePrototype.RequiresRecovery;
             GUI.Label(new Rect(20, 32, width - 40, 28), "Roubles carried: " + rubles.ToString("N0", CultureInfo.CurrentCulture) + " ₽", SurvivalSkin.Header);
-            GUI.Label(new Rect(20, 64, width - 40, 48), "Search carried containers before buying and leave room for purchases. The world keeps running while you trade.", SurvivalSkin.Hint);
+            GUI.Label(new Rect(20, 62, width - 40, 24), "Leave room in your bags for purchases. The world keeps running while you trade.", SurvivalSkin.Hint);
+            string standing = actor == null ? null : TraderStanding.Describe(actor.ProfileId, contact.ShopTrader, standingBonus);
+            if (standing != null) GUI.Label(new Rect(20, 86, width - 40, 24), standing, SurvivalSkin.Hint);
             bool oldEnabled = GUI.enabled; GUI.enabled = oldEnabled && idle;
-            if (GUI.Button(new Rect(20, 120, 140, 32), "Tasks", button))
+            if (GUI.Button(new Rect(20, 120, 122, 32), "Tasks", button))
             { var current = world; var buyer = actor; string trader = contact.ShopTrader; Close(); contact.OpenFor(current, buyer, trader); GUI.enabled = oldEnabled; return; }
-            if (GUI.Button(new Rect(172, 120, 140, 32), "Refresh", button)) { if (selling) RefreshSellPrices(); else Refresh(false); }
-            if (GUI.Button(new Rect(324, 120, 140, 32), selling ? "Buy" : "Sell", button)) { selling = !selling; status = null; if (selling) RefreshSellPrices(); }
+            if (GUI.Button(new Rect(150, 120, 122, 32), "Refresh", button)) { if (selling) RefreshSellPrices(); else Refresh(false); }
+            if (GUI.Button(new Rect(280, 120, 122, 32), selling ? "Buy" : "Sell", button)) { selling = !selling; bartering = false; status = null; if (selling) RefreshSellPrices(); }
+            if (GUI.Button(new Rect(410, 120, 122, 32), bartering ? "Shop" : "Barter", button)) { bartering = !bartering; selling = false; status = null; nextBarterCheck = 0; }
             GUI.enabled = oldEnabled;
             string restock = RestockText();
             if (restock != null) GUI.Label(new Rect(width - 300, 34, 280, 26), restock, SurvivalSkin.Hint);
+            if (bartering) { DrawBarter(width, height, oldEnabled && idle); return; }
             if (selling) { DrawSell(width, height, oldEnabled && idle); return; }
-            if (GUI.Button(new Rect(476, 120, Math.Max(120, width - 496), 32), SortNames[SortMode], button)) { SortMode = (SortMode + 1) % SortNames.Length; SurvivalFeedback.Sound(EFT.UI.EUISoundType.MenuDropdownSelect); }
+            if (GUI.Button(new Rect(540, 120, Math.Max(100, width - 560), 32), SortNames[SortMode], button)) { SortMode = (SortMode + 1) % SortNames.Length; SurvivalFeedback.Sound(EFT.UI.EUISoundType.MenuDropdownSelect); }
             var shown = catalog;
             int count = shown?.Offers.Count ?? 0;
             int Left(NativeTraderCatalogOffer candidate) => stock != null && stock.Remaining.TryGetValue(candidate.Id, out var remaining) ? remaining : 0;
@@ -251,7 +264,16 @@ namespace TarkovSurvival.Client
         private void DrawSell(float width, float height, bool idle)
         {
             var items = Sellables();
-            sellScroll = GUI.BeginScrollView(new Rect(12, 164, width - 24, height - 280), sellScroll, new Rect(0, 0, width - 48, Math.Max(1, items.Count * 48)));
+            float top = 164;
+            if (wanted.Length > 0 && wantedMultiplier > 1.01f)
+            {
+                float left = wantedUntil - Time.realtimeSinceStartup;
+                if (left <= 0 && !sellLoading) RefreshSellPrices();   // the board has changed: ask again
+                GUI.Label(new Rect(20, 158, width - 40, 26), "Wanted now (pays x" + wantedMultiplier.ToString("0.#", CultureInfo.CurrentCulture) + "): " +
+                    string.Join(", ", wanted.Select(NativeCrafting.ItemName)) + (left > 0 ? "  -  changes in " + Mathf.Max(1, Mathf.CeilToInt(left / 60f)) + " min" : ""), SurvivalSkin.GoodText);
+                top = 190;
+            }
+            sellScroll = GUI.BeginScrollView(new Rect(12, top, width - 24, height - 116 - top), sellScroll, new Rect(0, 0, width - 48, Math.Max(1, items.Count * 48)));
             bool oldEnabled = GUI.enabled;
             try
             {
@@ -261,10 +283,11 @@ namespace TarkovSurvival.Client
                     var item = items[index]; float y = index * 48;
                     int count = Math.Max(1, item.StackObjectsCount);
                     long unit = sellPrices.TryGetValue(item.TemplateId.ToString(), out var quoted) ? quoted : -1;
-                    string label = item.ShortName.Localized() + (count > 1 ? " ×" + count : "");
+                    bool isWanted = wantedMultiplier > 1.01f && Array.IndexOf(wanted, item.TemplateId.ToString()) >= 0;
+                    string label = item.ShortName.Localized() + (count > 1 ? " ×" + count : "") + (isWanted ? "   - WANTED" : "");
                     GUI.Box(new Rect(0, y, width - 48, 42), GUIContent.none, SurvivalSkin.Row);
                     SurvivalIcons.Draw(new Rect(6, y + 3, 36, 36), item);
-                    GUI.Label(new Rect(50, y + 7, width - 350, 28), label, text);
+                    GUI.Label(new Rect(50, y + 7, width - 350, 28), label, isWanted ? SurvivalSkin.GoodText : text);
                     GUI.enabled = oldEnabled && idle && !sellLoading && unit > 0;
                     string price = unit < 0 ? "…" : unit == 0 ? "Not wanted" : "Sell — " + (unit * count).ToString("N0", CultureInfo.CurrentCulture) + " ₽";
                     if (GUI.Button(new Rect(width - 284, y + 4, 228, 34), price, button)) Sell(item, unit);
@@ -276,6 +299,104 @@ namespace TarkovSurvival.Client
             if (GUI.Button(new Rect(width * .5f - 90, height - 48, 180, 32), "Back", button)) Close();
         }
 
+        private void DrawBarter(float width, float height, bool idle)
+        {
+            var offers = TraderBarters.For(NativeTraderRoster.NameOf(contact.ShopTrader), log);
+            bool wood = offers.Any(offer => TraderBarters.WoodFor(offer) > 0); const float top = 0;
+            if (Time.realtimeSinceStartup >= nextBarterCheck)
+            {
+                if (wood) { try { woodCarried = WoodStore(actor).LoadWood(); } catch (Exception) { woodCarried = 0; } }
+                nextBarterCheck = Time.realtimeSinceStartup + .5f; barterMissing.Clear();
+                foreach (var offer in offers) { try { barterMissing[offer] = StandingProblem(offer) ?? WoodProblem(offer) ?? NativeCrafting.Missing(actor, offer); } catch (Exception) { barterMissing[offer] = "Unavailable"; } }
+            }
+            GUI.Label(new Rect(20, 158, width - 40, 26), "Swap salvage and barter goods for supplies. No roubles needed.", SurvivalSkin.Hint);
+            barterScroll = GUI.BeginScrollView(new Rect(12, 190, width - 24, height - 306), barterScroll, new Rect(0, 0, width - 48, Math.Max(1, top + offers.Count * 100)));
+            bool oldEnabled = GUI.enabled;
+            try
+            {
+                if (offers.Count == 0) GUI.Label(new Rect(8, 0, width - 72, 60), TraderBarters.LoadProblem ?? "This trader has nothing to swap right now.", SurvivalSkin.Hint);
+                for (int index = 0; index < offers.Count; index++)
+                {
+                    var offer = offers[index]; float y = top + index * 100;
+                    barterMissing.TryGetValue(offer, out string missing);
+                    GUI.Box(new Rect(0, y - 4, width - 48, 90), GUIContent.none, SurvivalSkin.Row);
+                    SurvivalIcons.Draw(new Rect(8, y + 2, 72, 72), offer.Product);
+                    GUI.Label(new Rect(88, y, width - 360, 28), (offer.Count > 1 ? offer.Count + " x " : "") + NativeCrafting.ItemName(offer.Product) +
+                        (TraderStanding.Enabled && TraderBarters.StandingFor(offer) > 0 ? "  -  " + TraderStanding.RankName(TraderBarters.StandingFor(offer)) + " offer" : ""), SurvivalSkin.Header);
+                    GUI.Label(new Rect(88, y + 30, width - 360, 26), "Give: " + string.Join(", ", (TraderBarters.WoodFor(offer) > 0 ? new[] { TraderBarters.WoodFor(offer) + " wood" } : new string[0]).Concat(offer.Ingredients.Select(part => part.Count + " x " + NativeCrafting.ItemName(part.Template)))), text);
+                    GUI.Label(new Rect(88, y + 56, width - 360, 26), missing == null ? "You have everything for this." : missing, missing == null ? SurvivalSkin.GoodText : SurvivalSkin.Hint);
+                    GUI.enabled = oldEnabled && idle && !barterBusy && missing == null;
+                    if (GUI.Button(new Rect(width - 264, y + 22, 200, 40), "Trade", button)) _ = Barter(offer);
+                    GUI.enabled = oldEnabled;
+                }
+            }
+            finally { GUI.enabled = oldEnabled; GUI.EndScrollView(); }
+            if (status != null) GUI.Label(new Rect(20, height - 106, width - 40, 48), status, StatusStyle(status));
+            if (GUI.Button(new Rect(width * .5f - 90, height - 48, 180, 32), "Back", button)) Close();
+        }
+
+        private int woodCarried;
+        private static TarkovSurvival.BaseMarkerStore WoodStore(Player player) =>
+            new TarkovSurvival.BaseMarkerStore(System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "TarkovSurvival", "base-markers"), player.ProfileId);
+
+        // Firewood barters: an offer may also take carried wood (a counter, not an item).
+        private string WoodProblem(NativeCrafting.Recipe offer)
+        {
+            int need = TraderBarters.WoodFor(offer);
+            return need <= 0 || woodCarried >= need ? null : "Needs " + need + " wood (you carry " + woodCarried + ").";
+        }
+
+        // Offers marked with a standing rank are only for players this trader knows well enough (standing off = open to all).
+        private string StandingProblem(NativeCrafting.Recipe offer)
+        {
+            int need = TraderBarters.StandingFor(offer);
+            if (need <= 0 || !TraderStanding.Enabled || actor == null) return null;
+            int have = TraderStanding.Rank(actor.ProfileId, contact.ShopTrader);
+            return have >= need ? null : "Needs " + TraderStanding.RankName(need) + " standing (yours: " + TraderStanding.RankName(have) + ").";
+        }
+
+        internal async System.Threading.Tasks.Task<string> Barter(NativeCrafting.Recipe offer)
+        {
+            if (!IsOpen || barterBusy || loading || coordinator.IsBusy) return null;
+            string locked = StandingProblem(offer);
+            if (locked != null) { status = locked; SurvivalFeedback.Sound(EFT.UI.EUISoundType.ErrorMessage); return locked; }
+            barterBusy = true; int request = generation; var buyer = actor;
+            int woodCost = TraderBarters.WoodFor(offer); bool woodTaken = false, done = false; var woodStore = woodCost > 0 ? WoodStore(buyer) : null;
+            try
+            {
+                // Wood is taken first, all or nothing, and given back in the finally block if the swap does not go through.
+                if (woodCost > 0)
+                {
+                    string short1 = NativeCrafting.Missing(buyer, offer);
+                    if (short1 != null) { status = short1; SurvivalFeedback.Sound(EFT.UI.EUISoundType.ErrorMessage); return short1; }
+                    if (!woodStore.TrySpendWood(woodCost, out int left))
+                    {
+                        woodCarried = left; string shortWood = "Needs " + woodCost + " wood (you carry " + left + ").";
+                        status = shortWood; SurvivalFeedback.Sound(EFT.UI.EUISoundType.ErrorMessage); return shortWood;
+                    }
+                    woodTaken = true;
+                }
+                var result = await NativeCrafting.Craft(world, buyer, checkpoint, offer, () => IsOpen && generation == request && actor == buyer, log);
+                done = result.ok;
+                string name = (offer.Count > 1 ? offer.Count + " x " : "") + NativeCrafting.ItemName(offer.Product);
+                string said = result.ok ? "Traded for " + name + "." : result.message.Replace("crafted", "traded").Replace("Crafting", "Trading");
+                if (result.ok)
+                {
+                    Barters++;
+                    string rank = TraderStanding.Earn(buyer.ProfileId, contact.ShopTrader, 0, true);
+                    if (rank != null) said += "  " + NativeTraderRoster.NameOf(contact.ShopTrader) + " now sees you as: " + rank + ".";
+                }
+                if (IsOpen && generation == request) { status = said; nextBarterCheck = 0; }
+                SurvivalFeedback.Sound(result.ok ? EFT.UI.EUISoundType.TradeOperationComplete : EFT.UI.EUISoundType.ErrorMessage);
+                return said;
+            }
+            finally
+            {
+                if (woodTaken && !done) { try { woodStore.GrantWood(woodCost); } catch (Exception error) { log?.LogError("Barter: could not give " + woodCost + " wood back: " + error.Message); } }
+                barterBusy = false;
+            }
+        }
+
         private async void RefreshSellPrices()
         {
             if (!IsOpen || sellLoading) return;
@@ -283,14 +404,18 @@ namespace TarkovSurvival.Client
             try
             {
                 var templates = Sellables().Select(item => item.TemplateId.ToString()).Distinct().Take(128).ToArray();
-                if (templates.Length == 0) { sellPrices.Clear(); return; }
-                string body = new Newtonsoft.Json.Linq.JObject { ["TraderId"] = contact.ShopTrader, ["Templates"] = new Newtonsoft.Json.Linq.JArray(templates) }.ToString(Newtonsoft.Json.Formatting.None);
+                if (templates.Length == 0) sellPrices.Clear();
+                string body = new Newtonsoft.Json.Linq.JObject { ["TraderId"] = contact.ShopTrader, ["Templates"] = new Newtonsoft.Json.Linq.JArray(templates), ["Standing"] = TraderStanding.Rank(actor.ProfileId, contact.ShopTrader) }.ToString(Newtonsoft.Json.Formatting.None);
                 var reply = Newtonsoft.Json.Linq.JObject.Parse(await SPT.Common.Http.RequestHandler.PostJsonAsync("/survival/trader/sellquote", body));
                 if (!IsOpen || generation != request) return;
                 if (reply["Available"]?.Type != Newtonsoft.Json.Linq.JTokenType.Boolean || !(bool)reply["Available"]) { status = "Selling is unavailable right now."; return; }
                 var prices = new Dictionary<string, long>(StringComparer.Ordinal);
                 foreach (var pair in (Newtonsoft.Json.Linq.JObject)reply["Prices"]) prices[pair.Key] = Math.Max(0, (long)pair.Value);
                 sellPrices = prices;
+                wanted = reply["Wanted"] is Newtonsoft.Json.Linq.JArray list ? list.Select(entry => (string)entry).Where(entry => !string.IsNullOrEmpty(entry)).ToArray() : new string[0];
+                standingBonus = reply["StandingBonusPerLevel"] != null ? (float)reply["StandingBonusPerLevel"] : 0f;
+                wantedMultiplier = reply["WantedMultiplier"] != null ? (float)reply["WantedMultiplier"] : 1f;
+                wantedUntil = Time.realtimeSinceStartup + (reply["WantedSecondsLeft"] != null ? (long)reply["WantedSecondsLeft"] : 0L);
             }
             catch (Exception error) { if (IsOpen && generation == request) { status = "Selling is unavailable right now."; log?.LogWarning("Sell quote failed: " + error.Message); } }
             finally { if (generation == request) sellLoading = false; }
@@ -299,7 +424,13 @@ namespace TarkovSurvival.Client
         private void Sell(Item item, long unitPrice)
         {
             if (!IsOpen || loading || sellLoading || coordinator.IsBusy) return;
+            long total = unitPrice * Math.Max(1, item.StackObjectsCount); string seller = actor.ProfileId, buyer = contact.ShopTrader;
             status = NativeTraderSale.Execute(world, actor, checkpoint, item, unitPrice, contact, log);
+            if (status != null && status.StartsWith("Sold", StringComparison.Ordinal))
+            {
+                string rank = TraderStanding.Earn(seller, buyer, total, false);
+                if (rank != null) status += "  " + NativeTraderRoster.NameOf(buyer) + " now sees you as: " + rank + ".";
+            }
             SurvivalFeedback.Sound(status != null && status.StartsWith("Sold", StringComparison.Ordinal) ? EFT.UI.EUISoundType.TradeOperationComplete : EFT.UI.EUISoundType.ErrorMessage);
             RefreshSellPrices();
         }
@@ -345,7 +476,7 @@ namespace TarkovSurvival.Client
             coordinator?.Dispose(); coordinator = null;
             if (!ReferenceEquals(input, null)) ReleaseInput();
             input = null; tree = null; world = null; actor = null; catalog = null; presented = null; stock = null; loading = false;
-            selling = false; sellLoading = false; sellPrices.Clear();
+            selling = false; bartering = false; sellLoading = false; sellPrices.Clear();
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

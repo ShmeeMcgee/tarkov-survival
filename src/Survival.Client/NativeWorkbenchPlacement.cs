@@ -26,6 +26,8 @@ namespace TarkovSurvival.Client
             }
             if(high-low>.18f) { LastFailure="The ground is too uneven for the workbench here."; return false; }
             candidate.Y=high+.02f;
+            string road = RoadGuard.Problem(new Vector3(candidate.X, candidate.Y, candidate.Z), .7f);
+            if (road != null) { LastFailure=road; return false; }
             if (!terrain.CanStandAt(candidate)) { LastDetail=terrain.LastRejection; LastFailure="There is not enough room for the workbench here."; return false; }
             var center = new Vector3(candidate.X, candidate.Y + BaseMarkerStore.WorkbenchHeight/2, candidate.Z);
             var half = new Vector3(BaseMarkerStore.WorkbenchWidth/2-.015f, BaseMarkerStore.WorkbenchHeight/2-.04f,

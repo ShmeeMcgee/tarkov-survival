@@ -944,7 +944,7 @@ internal static class CoreVerification
         Check(!store.TryDemolish("triangle", second.Id, "woods", rules, 1f, out _, out reason) && reason.Contains("Walls"), "a triangle with walls is not demolished");
         Check(new BaseMarkerStore(directory, "abcdef00000000000000000e").LoadTriangleWalls("woods").Count == 2, "triangle walls save and reload");
         // Triangle roofs rest on two full walls; a half wall does not hold one up.
-        Check(!store.TryPlaceTriangleRoof(second.Id, "woods", rules, out _, out reason) && reason.Contains("two full walls"), "one wall cannot hold a triangle roof");
+        Check(!store.TryPlaceTriangleRoof(second.Id, "woods", rules, out _, out reason) && reason.Contains("two sides"), "one wall cannot hold a triangle roof");
         Check(store.TryPlaceTriangleWall(second.Id, 2, "woods", false, rules, out var thirdWall, out _, out _), "a second wall on the triangle");
         before = store.LoadWood();
         Check(store.TryPlaceTriangleRoof(second.Id, "woods", rules, out wood, out reason) && wood == before - rules.WoodCosts["triangle-roof"], "two walls hold a triangle roof");
@@ -957,6 +957,46 @@ internal static class CoreVerification
         Check(store.TryDemolish("triangle-wall", sideWall.Id, "woods", rules, 1f, out _, out _) && store.TryDemolish("triangle-wall", backWall.Id, "woods", rules, 1f, out _, out _) &&
               store.LoadTriangleWalls("woods").Count == 0, "triangle walls come down");
         Check(store.TryDemolish("triangle", second.Id, "woods", rules, 1f, out _, out _) && store.LoadTriangles("woods").Count == 1, "a triangle can be demolished");
+        // Corner pillars on a triangle (Dec 3): a side carries the roof when both of its corners have a pillar.
+        Check(TriangleFoundation.EdgeCorners(0) == (1, 2) && TriangleFoundation.EdgeCorners(1) == (0, 1) && TriangleFoundation.EdgeCorners(2) == (0, 2), "triangle edge corners");
+        for (int index = 0; index < 3; index++)
+        {
+            var (a, b) = TriangleFoundation.EdgeCorners(index);
+            var mid = TriangleFoundation.EdgeMidpoint(triangle.Position, index);
+            var pa = TriangleFoundation.PillarSpot(triangle.Position, a); var pb = TriangleFoundation.PillarSpot(triangle.Position, b);
+            Check(Math.Abs((pa.X + pb.X) * .5f - mid.X) < .35f && Math.Abs((pa.Z + pb.Z) * .5f - mid.Z) < .35f, "triangle pillar corners " + a + "," + b + " flank edge " + index);
+        }
+        var triPillars = new System.Collections.Generic.List<string>();
+        foreach (int corner in new[] { 0, 1 })
+        {
+            Check(store.TryPlaceDeployable("pillar", TriangleFoundation.PillarSpot(triangle.Position, corner), null, rules, out var triPillar, out wood, out reason), "triangle pillar " + corner + " " + reason);
+            triPillars.Add(triPillar?.Id);
+        }
+        Check(!store.TryPlaceTriangleRoof(triangle.Id, "woods", rules, out _, out reason) && reason.Contains("pillar"), "two triangle pillars (one side) hold no roof");
+        Check(store.TryPlaceDeployable("pillar", TriangleFoundation.PillarSpot(triangle.Position, 2), null, rules, out var thirdPillar, out wood, out reason), "triangle pillar 2 " + reason);
+        triPillars.Add(thirdPillar?.Id);
+        Check(store.TryPlaceTriangleRoof(triangle.Id, "woods", rules, out wood, out reason), "three corner pillars hold a triangle roof " + reason);
+        Check(!store.TryDemolish("deployable", triPillars[0], "woods", rules, 1f, out _, out reason) && reason.Contains("roof"), "a pillar under a triangle roof stays");
+        Check(new BaseMarkerStore(directory, "abcdef00000000000000000e").LoadTriangleRoofs("woods").Contains(triangle.Id), "a triangle roof on pillars survives a reload");
+        int woodBeforeDry = store.LoadWood(), roofsBeforeDry = store.LoadTriangleRoofs("woods").Count;
+        Check(store.DemolishProblem("deployable", triPillars[0], "woods", rules)?.Contains("roof") == true, "dry run: a pillar under a roof reports why");
+        Check(store.DemolishProblem("triangle-roof", triangle.Id, "woods", rules) == null && store.LoadTriangleRoofs("woods").Count == roofsBeforeDry && store.LoadWood() == woodBeforeDry,
+            "dry run: a removable roof reports nothing and nothing changes");
+        Check(store.TryDemolish("triangle-roof", triangle.Id, "woods", rules, 1f, out _, out _) &&
+              triPillars.All(id => store.TryDemolish("deployable", id, "woods", rules, 1f, out _, out _)), "roof off, then the triangle pillars come down");
+        // A full wall on a triangle's back edge is the square's wall too: it helps hold the square's roof and stays while that roof stands.
+        Check(store.TryPlaceFoundation(new WorldPosition { Map = "woods", X = 300, Y = 5, Z = 300 }, rules, out var hut, out _), "shared wall: square");
+        var hutSnap = TriangleFoundation.Snaps(new[] { hut }, Array.Empty<Building>()).Single(snap => snap.X > hut.Position.X + .5f);
+        Check(store.TryPlaceTriangle(hutSnap, rules, out var porch, out _, out reason), "shared wall: triangle on the east edge " + reason);
+        Check(store.TryPlaceEdgePiece(hut.Id, FoundationEdge.West, "woods", "wall", rules, out var hutWest, out _) && !store.TryPlaceRoof(hut.Id, "woods", rules, out _),
+              "shared wall: one square wall holds no roof");
+        Check(store.TryPlaceTriangleWall(porch.Id, 0, "woods", false, rules, out var sharedWall, out _, out reason) && store.TryPlaceRoof(hut.Id, "woods", rules, out _),
+              "shared wall: the triangle's back wall completes the square's roof support " + reason);
+        Check(!store.TryDemolish("triangle-wall", sharedWall.Id, "woods", rules, 1f, out _, out reason) && reason.Contains("roof next to it"), "shared wall: it stays under the square roof");
+        Check(store.DemolishProblem("triangle-wall", sharedWall.Id, "woods", rules)?.Contains("roof next to it") == true, "shared wall: dry run says why");
+        Check(store.TryDemolish("roof", hut.Id, "woods", rules, 1f, out _, out reason) && store.TryDemolish("triangle-wall", sharedWall.Id, "woods", rules, 1f, out _, out _) &&
+              store.TryDemolish("edge", hutWest.Id, "woods", rules, 1f, out _, out _) && store.TryDemolish("triangle", porch.Id, "woods", rules, 1f, out _, out _) &&
+              store.TryDemolish("foundation", hut.Id, "woods", rules, 1f, out _, out _), "shared wall: roof, walls, triangle and square come down " + reason);
         Check(Stability.Foundation(0) == 100 && Stability.Foundation(1.5f) == 70 && Stability.Level(1) == 75, "stability: ground 100%, 1.5 m legs 70%, upper storey 75%");
         // Foundation steps: one set per outer edge, not where another foundation continues, the foundation stays while they stand.
         Check(store.TryPlaceFoundation(new WorldPosition { Map = "woods", X = 200, Y = 5, Z = 200 }, rules, out var stepFoundation, out _), "steps: foundation");

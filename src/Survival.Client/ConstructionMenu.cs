@@ -179,6 +179,9 @@ namespace TarkovSurvival.Client
                     Section("Lights", new Color(.85f, .62f, .25f), ref y, contentWidth);
                     foreach (string kind in new[] { "lantern", "wall-lantern", "torch", "campfire" })
                         Recipe(Deployable.Title(kind), kind, "deploy-" + kind, ref y, contentWidth, false);
+                    Section("Power", new Color(.3f, .4f, .26f), ref y, contentWidth);
+                    Recipe(Deployable.Title("generator") + " (runs on fuel tanks, powers lamps and recipes nearby)", "generator", "deploy-generator", ref y, contentWidth, false);
+                    Recipe(Deployable.Title("lamp") + " (lit while a running generator is near)", "lamp", "deploy-lamp", ref y, contentWidth, false);
                     Section("Signs", new Color(.45f, .35f, .25f), ref y, contentWidth);
                     GUI.Label(new Rect(8, y + 6, 120, 28), "Sign text", textStyle);
                     EdgeConstruction.SignText = GUI.TextField(new Rect(132, y, contentWidth - 140, 38), EdgeConstruction.SignText ?? "", Deployable.MaximumSignLength, nameStyle);
@@ -284,7 +287,8 @@ namespace TarkovSurvival.Client
         {
             ("Campfire", "campfire", "deploy-campfire"), ("Torch", "torch", "deploy-torch"), ("Lantern", "lantern", "deploy-lantern"), ("Wall lantern", "wall-lantern", "deploy-wall-lantern"),
             ("Picket fence", "fence", "deploy-fence"), ("Canopy", "canopy", "deploy-canopy"), ("Firewood pile", "woodpile", "deploy-woodpile"), ("Banner", "banner", "deploy-banner"),
-            ("Barricade", "barricade", "deploy-barricade"), ("High wall", "palisade", "deploy-palisade"), ("High gate", "palisade-gate", "deploy-palisade-gate"), ("Spikes", "spikes", "deploy-spikes"), ("Barrel", "barrel", "deploy-barrel"), ("Chopping block", "chopblock", "deploy-chopblock"), ("Demolish", null, "demolish")
+            ("Barricade", "barricade", "deploy-barricade"), ("High wall", "palisade", "deploy-palisade"), ("High gate", "palisade-gate", "deploy-palisade-gate"), ("Spikes", "spikes", "deploy-spikes"), ("Barrel", "barrel", "deploy-barrel"), ("Chopping block", "chopblock", "deploy-chopblock"),
+            ("Generator", "generator", "deploy-generator"), ("Electric lamp", "lamp", "deploy-lamp"), ("Demolish", null, "demolish")
         };
         private static readonly (string Label, string Recipe, string Action)[] Furnishing =
         {

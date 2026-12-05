@@ -6,7 +6,8 @@ You may not sell it, bundle it with other downloads, or redistribute it (modifie
 https://shmees.dev/tarkov-survival.html. The compiled files and the mod's own data (quests, story, configs,
 building pieces, camp layouts) are provided as-is, without warranty of any kind.
 
-Third-party parts keep their own licences: Redeploy by maschine (MIT, see Redeploy-LICENSE.txt) and the
-MakeHuman / MPFB body used for Peacekeeper (CC0 and CC-BY 4.0, see BepInEx\plugins\TarkovSurvival\traders\CREDITS.txt).
-The trader models and textures are Escape from Tarkov's own, converted for use inside the game you own; they remain
-the property of Battlestate Games and are provided for personal use with your own copy of the game only.
+Third-party parts keep their own licences: Redeploy by maschine (MIT, see Redeploy-LICENSE.txt), the MakeHuman / MPFB
+trader bodies and clothing (CC0 and CC-BY 4.0, see BepInEx\plugins\TarkovSurvival\traders\CREDITS.txt), and the Python
+runtime and packages of the trader-look converter (see BepInEx\plugins\TarkovSurvival\trader-looks\python\LICENSE.txt
+and python\site-packages\_licences). This release contains no Escape from Tarkov models, textures or other Battlestate
+Games assets; real trader looks are converted on the player's PC from their own installed copy of the game.

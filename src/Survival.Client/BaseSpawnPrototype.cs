@@ -75,7 +75,15 @@ namespace TarkovSurvival.Client
             this.showWoodCounter = showWoodCounter;
             menus = new ConstructionMenu(craftingMenuKey, buildingMenuKey, QueueMenuAction, LoadRules,
                 player => Store(player).LoadWood(), player => Store(player).LoadBedrolls(),
-                (player, id, name) => Store(player).RenameBedroll(id, name, out string error) ? null : error);
+                (player, id, name) =>
+                {
+                    if (!Store(player).RenameBedroll(id, name, out string error)) return error;
+                    // The look label follows a rename at once.
+                    string saved = System.Linq.Enumerable.FirstOrDefault(Store(player).LoadBedrolls(), bed => bed.Id == id)?.Name;
+                    foreach (var bed in bedrolls)
+                        if (bed != null && bed.name == "Tarkov Survival Bedroll " + id && !string.IsNullOrWhiteSpace(saved)) UsePrompt.BedrollNames[bed] = saved.Trim();
+                    return null;
+                });
             wheel = new BuildWheel(QueueMenuAction, LoadRules, player => Store(player).LoadWood(), KeyLabel.Of(buildingMenuKey));
         }
 
@@ -238,6 +246,7 @@ namespace TarkovSurvival.Client
                             : (worldPlugin.Instance as ISurvivalWorkbench)?.WorkbenchPlacementProblem(hintPlayer);
                     };
                 woodVisible = showWoodCounter.Value;
+                if (woodVisible) WayHome(); else homeText = null;
                 if (woodVisible && Time.realtimeSinceStartup >= nextWoodRead)
                 {
                     nextWoodRead = Time.realtimeSinceStartup + 1f;
@@ -292,6 +301,8 @@ namespace TarkovSurvival.Client
                 doors.MaintainShadows(placedFoundations.Keys);
                 UsePrompt.Update(player, doors, BuildMode, doorUseKey.Value, bedrolls);
                 bool useDoor = Input.GetKeyDown(doorUseKey.Value);
+                // A light straight ahead takes the key first (lights stand inside rooms, next to doors and barrels).
+                if (useDoor && !BuildMode && UsePrompt.LightAhead && LightSwitch.TryToggle(player)) useDoor = false;
                 if (useDoor && !BuildMode) RainBarrel.TryDrink(player);
                 if (doors.PreviewEnabled || useDoor)
                     doors.Update(player, placedFoundations, () => Store(player), LoadRules, world.LocationId,
@@ -314,6 +325,8 @@ namespace TarkovSurvival.Client
                     log.LogInfo($"Base marker placement rejected on {world.LocationId}. {terrain.DescribeRejectionAt(requested)}");
                     return;
                 }
+                string roadWhy = RoadGuard.Problem(new Vector3(safe.X, safe.Y, safe.Z), 1.1f);
+                if (roadWhy != null) { Show(roadWhy); return; }
                 if (!store.TryCraftBedroll(safe, rules, out int wood, out string reason))
                 {
                     Show(reason + $" You have {wood} wood.");
@@ -483,14 +496,17 @@ namespace TarkovSurvival.Client
         private void DisplayBedrolls(IReadOnlyList<Building> saved, string map)
         {
             ClearBedrolls();
+            int number = 0;
             foreach (var placement in saved)
             {
+                number++;
                 var position = placement.Position;
                 if (!string.Equals(position.Map, map, StringComparison.OrdinalIgnoreCase)) continue;
                 // A proper camp bed instead of one flat slab: ground sheet, sleeping mat, a wool blanket folded back,
                 // a pillow at the head and a strapped blanket roll at the foot. All primitives, no collision.
                 var bedroll = new GameObject("Tarkov Survival Bedroll " + placement.Id);
                 bedrolls.Add(bedroll);
+                UsePrompt.BedrollNames[bedroll] = string.IsNullOrWhiteSpace(placement.Name) ? "Bedroll " + number : placement.Name.Trim();
                 bedroll.transform.SetPositionAndRotation(new Vector3(position.X, position.Y, position.Z), Quaternion.Euler(0, position.Yaw, 0));
                 BedPart(bedroll, PrimitiveType.Cube, "Ground sheet", new Vector3(0, .012f, 0), new Vector3(.92f, .024f, 2.02f), Vector3.zero, new Color(.30f, .33f, .24f));
                 BedPart(bedroll, PrimitiveType.Cube, "Sleeping mat", new Vector3(0, .055f, 0), new Vector3(.72f, .07f, 1.84f), Vector3.zero, new Color(.62f, .58f, .46f));
@@ -532,6 +548,7 @@ namespace TarkovSurvival.Client
             foreach (var bedroll in bedrolls)
                 if (bedroll != null) UnityEngine.Object.Destroy(bedroll);
             bedrolls.Clear();
+            UsePrompt.BedrollNames.Clear();
         }
 
         public void Unload()
@@ -584,6 +601,47 @@ namespace TarkovSurvival.Client
             return costs != null && costs.TryGetValue(recipe, out int cost) ? hint.TrimEnd('.') + ". " + cost + " wood (you have " + displayedWood.Value + ")." : hint;
         }
 
+        // Way home (Dec 3): under the wood counter, how far and which way your nearest bedroll on this map is, told
+        // relative to where you look ("ahead", "to your left", "behind you"...). Hidden near the base (40 m), in build
+        // mode and with menus open. Setting HUD/WayHome.
+        internal static ConfigEntry<bool> WayHomeEnabled;
+        internal static string WayHomeText;   // QA: the line last drawn
+        private GUIStyle homeStyle;
+        private string homeText; private float nextHome;
+        private static readonly string[] Sides = { "ahead", "ahead right", "to your right", "behind you, right", "behind you", "behind you, left", "to your left", "ahead left" };
+        private string WayHome()
+        {
+            if ((WayHomeEnabled != null && !WayHomeEnabled.Value) || !Redeploy.Services.RespawnSessionState.IsInRaid) { WayHomeText = homeText = null; return null; }
+            if (Time.realtimeSinceStartup < nextHome) return homeText;
+            nextHome = Time.realtimeSinceStartup + .25f;
+            homeText = null;
+            try
+            {
+                var player = hintPlayer;
+                if (player == null || bedrolls.Count == 0) return null;
+                var camera = RaidAim.CameraFor(player);
+                Vector3 feet = player.Position, best = default; float bestSq = float.MaxValue;
+                foreach (var bed in bedrolls)
+                {
+                    if (bed == null) continue;
+                    float sq = (bed.transform.position - feet).sqrMagnitude;
+                    if (sq < bestSq) { bestSq = sq; best = bed.transform.position; }
+                }
+                if (bestSq == float.MaxValue || bestSq < 40f * 40f) return null;
+                Vector3 to = best - feet; to.y = 0f;
+                if (camera == null) return null;
+                Vector3 look = camera.transform.forward; look.y = 0f;
+                if (look.sqrMagnitude < .0001f || to.sqrMagnitude < .0001f) return null;
+                float angle = Vector3.SignedAngle(look.normalized, to.normalized, Vector3.up);
+                int side = Mathf.RoundToInt(((angle + 360f) % 360f) / 45f) % 8;
+                int metres = Mathf.RoundToInt(Mathf.Sqrt(bestSq) / 10f) * 10;
+                homeText = "Base  " + metres + " m  ·  " + Sides[side];
+            }
+            catch (Exception) { homeText = null; }
+            finally { WayHomeText = homeText; }
+            return homeText;
+        }
+
         private GUIStyle hintStyle, chipStyle, deltaStyle;
         private int woodDelta; private float woodDeltaUntil;
         private IReadOnlyDictionary<string, int> costs;
@@ -628,6 +686,13 @@ namespace TarkovSurvival.Client
                     var tint = GUI.color; GUI.color = new Color(1f, 1f, 1f, fade);
                     GUI.Box(new Rect(Screen.width * .5f + 86, 12, 64, 28), (woodDelta > 0 ? "+" : "") + woodDelta, deltaStyle);
                     GUI.color = tint;
+                }
+                string home = homeText;   // worked out in Update (WayHome)
+                if (home != null && !BuildMode && !wheel.IsOpen && !menus.IsOpen)
+                {
+                    if (homeStyle == null) { homeStyle = new GUIStyle(SurvivalSkin.Notice) { fontSize = 13, alignment = TextAnchor.MiddleCenter }; homeStyle.normal.textColor = SurvivalSkin.DimText; }
+                    float hw = Mathf.Max(160, homeStyle.CalcSize(new GUIContent(home)).x + 24);
+                    GUI.Box(new Rect((Screen.width - hw) * .5f, 44, hw, 22), home, homeStyle);
                 }
             }
             if (Event.current.type == EventType.Repaint && Time.realtimeSinceStartup < statusUntil)

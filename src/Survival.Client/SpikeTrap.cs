@@ -16,8 +16,19 @@ namespace TarkovSurvival.Client
     {
         internal const float OwnDamage = 10f, OtherDamage = 30f, Tick = .25f, Half = .8f;
         internal static int Stabbed, OthersStabbed;   // QA counters
-        internal static string LastVictim, LastError; // QA
-        private static float nextWarning;
+        internal static string LastVictim, LastError, LastAlarm; // QA
+        private static float nextWarning, nextAlarm;
+        private static readonly string[] Sides = { "ahead", "ahead right", "to your right", "behind you, right", "behind you", "behind you, left", "to your left", "ahead left" };
+        // Which way, told relative to where you look (Tarkov has no compass on screen), like the way-home line.
+        private static string Relative(Player you, Vector3 to)
+        {
+            var camera = RaidAim.CameraFor(you);
+            if (camera == null || to.sqrMagnitude < 1f) return "away";
+            var look = camera.transform.forward; look.y = 0f;
+            if (look.sqrMagnitude < .0001f) return "away";
+            float angle = Vector3.SignedAngle(look.normalized, to.normalized, Vector3.up);
+            return Sides[Mathf.RoundToInt(((angle + 360f) % 360f) / 45f) % 8];
+        }
         private readonly Dictionary<string, Vector3> last = new Dictionary<string, Vector3>(StringComparer.Ordinal);
         private float next; private int side;
         internal Vector3 Centre;
@@ -70,6 +81,15 @@ namespace TarkovSurvival.Client
                 {
                     nextWarning = Time.time + 6f;
                     SurvivalFeedback.Report("Spikes! They cannot tell friend from foe - walk around them.");
+                }
+                // Dec 3: someone else on your spikes is news - say so once in a while, with how far away and which way.
+                if (!player.IsYourPlayer && world.MainPlayer != null && Time.time >= nextAlarm)
+                {
+                    nextAlarm = Time.time + 20f;
+                    var to = centre - world.MainPlayer.Position; to.y = 0f;
+                    LastAlarm = to.magnitude < 2f ? "Something stepped on your spikes - right beside you."
+                        : "Something stepped on your spikes - " + Mathf.RoundToInt(to.magnitude) + " m, " + Relative(world.MainPlayer, to) + ".";
+                    SurvivalFeedback.Report(LastAlarm);
                 }
                 return true;
             }

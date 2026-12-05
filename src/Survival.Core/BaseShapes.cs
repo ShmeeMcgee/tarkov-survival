@@ -101,6 +101,30 @@ namespace TarkovSurvival
             }
         }
 
+        // Corner pillars on a triangle deck (Dec 3): corner c (0 = apex, 1 and 2 as in Corners) moved in along its bisector
+        // so a 20 cm post stays on the deck - twice the square deck's inset, because a triangle's corner is only 60 degrees.
+        public static WorldPosition PillarSpot(WorldPosition triangle, int corner)
+        {
+            var (cx, cz) = Corners(triangle).ElementAt(corner);
+            float dx = triangle.X - cx, dz = triangle.Z - cz, length = (float)Math.Sqrt(dx * dx + dz * dz);
+            float inset = FoundationEdgePiece.PillarInset * 2f;
+            return new WorldPosition { Map = triangle.Map, X = cx + dx / length * inset, Z = cz + dz / length * inset,
+                Y = triangle.Y + BaseMarkerStore.FoundationHeight };
+        }
+
+        // The two corners at the ends of edge index (0 = back, 1 and 2 = sides; see EdgeMidpoint).
+        public static (int, int) EdgeCorners(int index) => index == 0 ? (1, 2) : index == 1 ? (0, 1) : (0, 2);
+
+        public static bool PillarAt(WorldPosition triangle, int corner, IEnumerable<WorldPosition> pillars)
+        {
+            if (pillars == null) return false;
+            var spot = PillarSpot(triangle, corner);
+            foreach (var pillar in pillars)
+                if (pillar != null && pillar.Map == spot.Map && Math.Abs(pillar.X - spot.X) < .12f && Math.Abs(pillar.Z - spot.Z) < .12f && Math.Abs(pillar.Y - spot.Y) < .15f)
+                    return true;
+            return false;
+        }
+
         // Outward edge normals (yaw) of a triangle: the back edge and the two side edges.
         public static IEnumerable<float> EdgeYaws(float yaw)
         {

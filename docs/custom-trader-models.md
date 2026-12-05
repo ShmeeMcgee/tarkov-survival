@@ -41,3 +41,15 @@ spec map.
 MakeHuman base mesh/MPFB: CC0 for exported assets. Asset packs from the MakeHuman community are CC0 or CC-BY;
 CC-BY authors used by the shipped traders are credited in the in-game CREDITS page and listed in
 `tools/traders/CREDITS.txt`.
+
+## Real trader looks (2026-12-03)
+The traders' real outfits are converted on each player's PC from their own live client; no build ships them.
+- Converter: `tools/trader-looks/real_trader_looks.py` (+ `eft-skeleton.json`), shipped with a private Python in
+  `BepInEx/plugins/TarkovSurvival/trader-looks` (built by `tools/trader-looks/build_runtime.py`).
+- Run by `src/Survival.Client/RealTraderLooks.cs` once per live client build; output `traders/real/` (`<Trader>.tsm`,
+  `<Trader>.look.json`, `textures/*.tex`, `real-looks.json`, `convert.log`).
+- `.look.json`: `submeshes[i]` = {part, cutout, name, shader, floats, colors, keywords, textures{prop: {file, width,
+  height, format (Unity TextureFormat id), mips, linear, scale, offset}}}, in the same order as the .tsm submeshes.
+- Loading: `CustomTraderModels.Load` prefers the real files; `RealTraderLooks.Materials` uses the original shader if the
+  SPT client has it, else a legacy cutout shader (cut-out parts) or the native body shader.
+- Manual run: `python real_trader_looks.py --eft <live EFT> --out <traders/real> [--only Prapor]`.

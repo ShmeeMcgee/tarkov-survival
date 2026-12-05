@@ -22,7 +22,10 @@ namespace TarkovSurvival.Client
             public Mesh Mesh;
             public Texture2D[] Textures;
             public bool[] Alpha;
+            public RealTraderLooks.Look Look;   // real trader look converted on this PC (null: the mod's own model)
+            public Material[] Materials;
         }
+        private static int cacheGeneration;
 
         private static readonly Dictionary<string, Model> cache = new Dictionary<string, Model>(StringComparer.OrdinalIgnoreCase);
         private static Texture2D matteSpec;
@@ -57,7 +60,8 @@ namespace TarkovSurvival.Client
                 renderer.rootBone = byName.TryGetValue("Base HumanPelvis", out var pelvis) ? pelvis : bones[0];
                 renderer.updateWhenOffscreen = true;
                 renderer.shadowCastingMode = ShadowCastingMode.On;
-                renderer.sharedMaterials = Enumerable.Range(0, model.Textures.Length).Select(i => MaterialFor(template, model.Textures[i], model.Alpha[i], spot.Name + " " + i)).ToArray();
+                if (model.Look != null && model.Materials == null) model.Materials = RealTraderLooks.Materials(model.Look, template, spot.Name, log);
+                renderer.sharedMaterials = model.Materials ?? Enumerable.Range(0, model.Textures.Length).Select(i => MaterialFor(template, model.Textures[i], model.Alpha[i], spot.Name + " " + i)).ToArray();
 
                 foreach (var native in nativeRenderers) native.enabled = false;
                 if (template != null && !loggedTemplate)
@@ -74,7 +78,7 @@ namespace TarkovSurvival.Client
                     }
                     log.LogInfo("Trader template material " + template.shader.name + ": " + string.Join(", ", details));
                 }
-                log.LogInfo(spot.Name + " custom model applied: " + model.Mesh.vertexCount + " vertices, " + model.Textures.Length + " materials, template shader " + (template == null ? "none" : template.shader.name) + ".");
+                log.LogInfo(spot.Name + (model.Look != null ? " real look applied: " : " custom model applied: ") + model.Mesh.vertexCount + " vertices, " + model.Textures.Length + " materials, template shader " + (template == null ? "none" : template.shader.name) + ".");
                 return true;
             }
             catch (Exception error)
@@ -137,14 +141,27 @@ namespace TarkovSurvival.Client
 
         private static Model Load(string trader, ManualLogSource log)
         {
+            if (cacheGeneration != RealTraderLooks.Generation) { cache.Clear(); cacheGeneration = RealTraderLooks.Generation; }
             if (cache.TryGetValue(trader, out var cached)) return cached;
+            Model model = null;
+            if (RealTraderLooks.Has(trader))
+            {
+                try { model = Parse(trader, Path.Combine(RealTraderLooks.Folder, trader + ".tsm"), RealTraderLooks.ReadLook(trader)); }
+                catch (Exception error) { log.LogWarning(trader + " real look could not load (" + error.Message + "); the mod's model is used."); }
+            }
             string file = Path.Combine(Folder, trader + ".tsm");
-            if (!File.Exists(file)) { cache[trader] = null; return null; }
+            if (model == null && File.Exists(file)) model = Parse(trader, file, null, log);
+            cache[trader] = model;
+            return model;
+        }
+
+        private static Model Parse(string trader, string file, RealTraderLooks.Look look, ManualLogSource log = null)
+        {
             using (var reader = new BinaryReader(File.OpenRead(file)))
             {
                 if (new string(reader.ReadChars(4)) != "TSM1" || reader.ReadUInt32() != 1) throw new InvalidDataException("not a TSM1 v1 model");
                 string Text() { int length = reader.ReadUInt16(); return System.Text.Encoding.UTF8.GetString(reader.ReadBytes(length)); }
-                var model = new Model();
+                var model = new Model { Look = look };
                 int boneCount = (int)reader.ReadUInt32();
                 if (boneCount <= 0 || boneCount > 256) throw new InvalidDataException("bad bone count");
                 model.Bones = new string[boneCount]; model.Rest = new Matrix4x4[boneCount];
@@ -184,12 +201,12 @@ namespace TarkovSurvival.Client
                     var indices = new int[indexCount];
                     for (int i = 0; i < indexCount; i++) { indices[i] = (int)reader.ReadUInt32(); if (indices[i] >= vertexCount) throw new InvalidDataException("bad index"); }
                     mesh.SetTriangles(indices, s);
-                    model.Textures[s] = LoadTexture(Path.Combine(Folder, texture), log, model.Alpha[s]);
+                    model.Textures[s] = look != null ? null : LoadTexture(Path.Combine(Folder, texture), log, model.Alpha[s]);
                 }
                 mesh.RecalculateBounds();
                 mesh.RecalculateTangents();
                 model.Mesh = mesh;
-                cache[trader] = model;
+                if (look != null && look.Submeshes.Length != subCount) throw new InvalidDataException("the look has " + look.Submeshes.Length + " materials for " + subCount + " submeshes");
                 return model;
             }
         }

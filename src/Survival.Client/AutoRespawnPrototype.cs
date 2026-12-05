@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.7")]
+    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.8")]
     [BepInDependency("com.maschine.Redeploy", "1.1.2")]
     public sealed class AutoRespawnPrototype : BaseUnityPlugin
     {
@@ -88,7 +88,7 @@ namespace TarkovSurvival.Client
                     OffNumpad(Config.Bind("Controls", "PreviewFoundation", KeyCode.F3, "Toggle the wood foundation preview."), KeyCode.Keypad3),
                     OffNumpad(Config.Bind("Controls", "PlacePiece", KeyCode.J, "Build the previewed wood piece."), KeyCode.Keypad4),
                     OffNumpad(Config.Bind("Controls", "CycleBuildingPiece", KeyCode.Comma, "Cycle the doorway, wall, roof, ramp and floor previews."), KeyCode.Keypad5),
-                    OffNumpad(Config.Bind("Controls", "UseDoor", KeyCode.F6, "Open or close the aimed-at wood door or high gate."), KeyCode.Keypad6),
+                    OffNumpad(Config.Bind("Controls", "UseDoor", KeyCode.F6, "Open or close the aimed-at wood door or high gate; also drinks from a water barrel and puts out or lights your lanterns, torches and campfires."), KeyCode.Keypad6),
                     Config.Bind("HUD", "ShowWoodCounter", true, "Show saved carried wood at the top of the screen during Survival gameplay."),
                     OffNumpad(Config.Bind("Controls", "OpenCraftingMenu", KeyCode.F2, "Open the in-world crafting recipe menu."), KeyCode.Keypad1),
                     OffNumpad(Config.Bind("Controls", "OpenBuildingMenu", KeyCode.F1, "Open the in-world building piece menu."), KeyCode.KeypadEnter));
@@ -109,9 +109,12 @@ namespace TarkovSurvival.Client
             }
             else
                 log.LogWarning("Base marker spawn hook unavailable. The regular respawn flow remains active.");
-            UsePrompt.Enabled = Config.Bind("Controls", "KeyPrompts", true, "Show the key to press under the crosshair when you look at your door, gate, workbench or storage box.");
-            RainBarrel.Enabled = Config.Bind("Barrel", "Drinking", true, "Drink from a water barrel you built with the door key: +25 water, then the barrel takes ten minutes to fill again.");
-            CampfireRest.Enabled = Config.Bind("Campfire", "RestHealing", true, "Standing by a campfire you built slowly mends your wounds (not bleeding, fractures or lost limbs).");
+            RoadGuard.Bind(Config);
+            LightSwitch.Enabled = Config.Bind("Lights", "Switch", true, "Look at a lantern, torch or campfire you built and press the door key to put it out or light it again (it stays that way across loads; turning this off lights them all).");
+            BaseSpawnPrototype.WayHomeEnabled =Config.Bind("HUD", "WayHome", true, "Under the wood counter, show how far your nearest bedroll on this map is and which way to walk (hidden within 40 m of it).");
+            UsePrompt.Enabled = Config.Bind("Controls", "KeyPrompts", true, "Show the key to press under the crosshair when you look at your door, gate, workbench, storage box, water barrel or light (and a bedroll's name).");
+            RainBarrel.Enabled = Config.Bind("Barrel", "Drinking", true, "Drink from a water barrel you built with the door key. Soft edition: +25 water, ten minutes to fill again. Standard edition: +15 water, fifteen minutes.");
+            CampfireRest.Enabled = Config.Bind("Campfire", "RestHealing", true, "Standing by a campfire you built slowly mends your wounds (not bleeding, fractures or lost limbs). Standard edition: slower, and only up to 60% of each body part.");
             BaseBallistics.Log = Logger;
             BaseBallistics.Install(harmony);
             log.LogInfo("Automatic same-raid respawn prototype attached.");

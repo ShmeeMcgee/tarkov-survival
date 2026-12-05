@@ -113,7 +113,7 @@ namespace TarkovSurvival.Client
 
         // Gear sold at camps must arrive complete (armour with native inserts, guns with parts): the server returns
         // the game's default preset for the template; the tree is rebuilt with fresh IDs (not found-in-raid).
-        private static async System.Threading.Tasks.Task<Newtonsoft.Json.Linq.JArray> FetchPreset(string template)
+        internal static async System.Threading.Tasks.Task<Newtonsoft.Json.Linq.JArray> FetchPreset(string template)
         {
             try
             {

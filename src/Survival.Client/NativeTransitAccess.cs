@@ -369,14 +369,14 @@ namespace TarkovSurvival.Client
             if (sleeping)
             {
                 if (Vector3.Distance(player.Position, sleepFrom) > 1.5f) { sleeping = false; SurvivalFeedback.Report("You got up: you moved."); return; }
-                if (Health(player) < sleepHealth - .5f) { sleeping = false; SurvivalFeedback.Report("You woke with a start: you were hit."); return; }
+                if (Health(player) < sleepHealth - .5f) { sleeping = false; SurvivalFeedback.Report("You woke with a start: you are losing health."); return; }   // a hit or a bleed
                 if (Time.realtimeSinceStartup >= sleepAt) { sleeping = false; Wake(world, player); }
                 return;
             }
             if (leaving != null)
             {
                 if (Vector3.Distance(player.Position, leaveFrom) > 1.5f) { leaving = null; SurvivalFeedback.Report("Fast travel cancelled: you moved."); return; }
-                if (Health(player) < leaveHealth - .5f) { leaving = null; SurvivalFeedback.Report("Fast travel cancelled: you were hit."); return; }
+                if (Health(player) < leaveHealth - .5f) { leaving = null; SurvivalFeedback.Report("Fast travel cancelled: you are losing health."); return; }   // a hit or a bleed
                 if (Time.realtimeSinceStartup >= leaveAt) { var row = leaving; leaving = null; Go(world, player, row.Map, row.Title); }
                 return;
             }

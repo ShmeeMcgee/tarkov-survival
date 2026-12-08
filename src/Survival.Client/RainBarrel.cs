@@ -22,6 +22,18 @@ namespace TarkovSurvival.Client
         private static Dictionary<string, double> readyAt;
         private static string ReadyPath => System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "TarkovSurvival", "barrels.txt");
         private static double Now => (DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+        // Seasons (Dec 7): while it rains, barrels that are filling fill twice as fast (each second of rain takes one
+        // extra second off their wait). Saved at most once a minute.
+        private static float rainSaveAt;
+        internal static int RainFilled;   // QA: seconds taken off by rain
+        internal static void Rain(float seconds)
+        {
+            var ready = Ready(); double now = Now; bool changed = false;
+            foreach (var key in new List<string>(ready.Keys))
+                if (ready[key] > now) { ready[key] = Math.Max(now, ready[key] - seconds); changed = true; RainFilled += (int)seconds; }
+            if (changed && Time.realtimeSinceStartup >= rainSaveAt) { rainSaveAt = Time.realtimeSinceStartup + 60f; SaveReady(); }
+        }
+
         private static Dictionary<string, double> Ready()
         {
             if (readyAt != null) return readyAt;

@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.8")]
+    [BepInPlugin("com.shmees.tarkovsurvival.world", "Shmees-TarkovSurvivalWorld", "0.9.9")]
     [BepInDependency("com.SPT.core", "4.1.6")]
     public sealed class NativeStorageProbe : BaseUnityPlugin, ISurvivalStoragePlacement, ISurvivalStorageRemoval, ISurvivalWorkbench
     {
@@ -261,6 +261,7 @@ namespace TarkovSurvival.Client
             try { fastTravel?.Update(world, world?.MainPlayer); } catch (Exception error) { ReportWorldTaskIssue(error); }
             try { NativeSecurePouch.EnsureStarter(world, world?.MainPlayer, checkpoint, Logger); }
             catch (Exception error) { ReportWorldTaskIssue(error); }
+            try { SoftDeathKit.Log = Logger; SoftDeathKit.Tick(); SeasonSync.Tick(Logger); } catch (Exception error) { ReportWorldTaskIssue(error); }
             NativeMoveProbe.ClearOutside(world);
             if (crate != null && !ReferenceEquals(crateWorld, world))
                 RemoveCrate();

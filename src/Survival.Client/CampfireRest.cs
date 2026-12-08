@@ -32,6 +32,15 @@ namespace TarkovSurvival.Client
 
         internal static void Register(Transform fire) { if (fire != null) fires.Add(fire); }
 
+        // Seasons (Dec 7): a lit campfire you built within reach of these feet keeps the winter cold off.
+        internal static bool NearFire(Vector3 feet, float reach)
+        {
+            fires.RemoveAll(fire => fire == null);
+            foreach (var fire in fires)
+                if (fire.gameObject.activeInHierarchy && (fire.position - feet).sqrMagnitude <= reach * reach && Mathf.Abs(fire.position.y - feet.y) < 3f) return true;
+            return false;
+        }
+
         internal static void Update()
         {
             if (Time.time < nextCheck) return;

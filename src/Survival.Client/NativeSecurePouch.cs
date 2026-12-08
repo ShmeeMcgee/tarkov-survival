@@ -80,6 +80,7 @@ namespace TarkovSurvival.Client
             if (empty.GetSlot(EquipmentSlot.Pockets).AddWithoutRestrictions(pockets).Failed)
                 throw new InvalidDataException("Could not create fresh intrinsic pockets.");
             AddStarterHatchet(empty);
+            SoftDeathKit.Give(empty, factory);   // Soft edition only (Dec 7): pistol, chest rig, backpack
             if (retained == null) return empty;
             SecurePouchSnapshot.Validate(retained);
             var records = FlatItemRecords.Read(NativeInventorySnapshot.Capture(empty)).ToList();

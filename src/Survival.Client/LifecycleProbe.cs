@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.diagnostics", "Shmees-TarkovSurvivalDiagnostics", "0.9.8")]
+    [BepInPlugin("com.shmees.tarkovsurvival.diagnostics", "Shmees-TarkovSurvivalDiagnostics", "0.9.9")]
     [BepInDependency("com.SPT.core", "4.1.6")]
     public sealed class LifecycleProbe : BaseUnityPlugin
     {

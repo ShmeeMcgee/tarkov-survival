@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace TarkovSurvival.Client
 {
-    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.8")]
+    [BepInPlugin("com.shmees.tarkovsurvival.building", "Shmees-TarkovSurvivalBuilding", "0.9.9")]
     [BepInDependency("com.maschine.Redeploy", "1.1.2")]
     public sealed class AutoRespawnPrototype : BaseUnityPlugin
     {
@@ -115,16 +115,18 @@ namespace TarkovSurvival.Client
             UsePrompt.Enabled = Config.Bind("Controls", "KeyPrompts", true, "Show the key to press under the crosshair when you look at your door, gate, workbench, storage box, water barrel or light (and a bedroll's name).");
             RainBarrel.Enabled = Config.Bind("Barrel", "Drinking", true, "Drink from a water barrel you built with the door key. Soft edition: +25 water, ten minutes to fill again. Standard edition: +15 water, fifteen minutes.");
             CampfireRest.Enabled = Config.Bind("Campfire", "RestHealing", true, "Standing by a campfire you built slowly mends your wounds (not bleeding, fractures or lost limbs). Standard edition: slower, and only up to 60% of each body part.");
+            SoftDeathKit.Log = Logger;
+            SoftDeathKit.Enabled = Config.Bind("Respawn", "SoftKit", true, "Soft edition: after a death you come back with the axe plus a Makarov PM (loaded), a few spare rounds, a Scav Vest and a Scav backpack. Standard edition is unchanged.");
             BaseBallistics.Log = Logger;
             BaseBallistics.Install(harmony);
             log.LogInfo("Automatic same-raid respawn prototype attached.");
         }
 
-        private void Update() { bases?.Update(); try { CampfireRest.Update(); } catch (Exception) { } try { SurvivalStory.Update(); } catch (Exception error) { log.LogWarning("Story intro: " + error.Message); }
+        private void Update() { bases?.Update(); try { SoftDeathKit.Tick(); } catch (Exception) { } try { SurvivalSeasons.Update(); } catch (Exception error) { log.LogWarning("Seasons: " + error.Message); } try { CampfireRest.Update(); } catch (Exception) { } try { SurvivalStory.Update(); } catch (Exception error) { log.LogWarning("Story intro: " + error.Message); }
             try { SurvivalEnding.Update(); } catch (Exception error) { log.LogWarning("Story ending: " + error.Message); } }
         private void OnGUI()
         {
-            using (SurvivalSkin.Use()) { bases?.DrawStatus(); SurvivalStory.Draw(); SurvivalEnding.Draw(); TargetPractice.Draw(); CampfireRest.Draw(); UsePrompt.Draw(); }
+            using (SurvivalSkin.Use()) { bases?.DrawStatus(); SurvivalStory.Draw(); SurvivalEnding.Draw(); TargetPractice.Draw(); CampfireRest.Draw(); SurvivalSeasons.Draw(); UsePrompt.Draw(); }
         }
 
         private void OnDestroy()
@@ -166,6 +168,7 @@ namespace TarkovSurvival.Client
                 if (axe == null || axeSlot.AddWithoutRestrictions(axe).Failed)
                     throw new InvalidOperationException("Could not give the starter hatchet.");
             }
+            SoftDeathKit.Give(equipment, factory);   // Soft edition only: pistol, chest rig, backpack
             AccessTools.FieldRefAccess<EFT.InventoryLogic.Inventory, InventoryEquipment>(nameof(EFT.InventoryLogic.Inventory.Equipment))(
                 __0.Inventory) = equipment;
             __0.Inventory.TotalWeight.SetDirty();
